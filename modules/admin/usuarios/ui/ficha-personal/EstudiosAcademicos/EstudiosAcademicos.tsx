@@ -1,0 +1,336 @@
+import {
+  Box,
+  Button,
+  Card,
+  CardContent,
+  DialogContent,
+  Grid,
+  Typography,
+  useMediaQuery,
+  useTheme,
+} from '@mui/material'
+import {
+  CustomDataTable,
+  CustomDialog,
+  IconoTooltip,
+} from '../../../../../../common/components/ui'
+import { ReactNode, useEffect, useState } from 'react'
+import { EstudiosAcademicosCRUDType } from '../../../types/ficha-personal/fichaPersonalType'
+import { imprimir } from '../../../../../../common/utils/imprimir'
+import { Constantes, Roles } from '../../../../../../config'
+import { useAlerts, useSession } from '../../../../../../common/hooks'
+import { InterpreteMensajes } from '../../../../../../common/utils'
+import { Paginacion } from '../../../../../../common/components/ui/Paginacion'
+import { ColumnaType } from '../../../../../../common/types'
+import { IconoBoton } from '../../../../../../common/components/ui/botones/IconoBoton'
+import { FormEstudiosAcademicos } from './formEstudiosAcademicos'
+import PdfPreview from '../../../../../../common/components/ui/preview/PdfPreview'
+import { DocumentoType } from '../../../../permisos/types/permisosCRUDTypes'
+import { ArchivoType } from '../../../../../../common/components/ui/form'
+import { useAuth } from '../../../../../../context/auth'
+import { LibreriaFechas } from '../../../../../../common/lib/libreria-fechas'
+import CustomDialogActions from '@/common/components/ui/CustomDialogActions'
+
+interface EstudiosAcademicosType {
+  idFichaPersonal?: string
+}
+
+export const EstudiosAcademicos = ({
+  idFichaPersonal,
+}: EstudiosAcademicosType) => {
+  const { estaAutenticado, rolUsuario } = useAuth()
+  const theme = useTheme()
+  const xs = useMediaQuery(theme.breakpoints.only('xs'))
+  const [limite, setLimite] = useState<number>(10)
+  const [pagina, setPagina] = useState<number>(1)
+  const [total, setTotal] = useState<number>(0)
+  const [verPdf, setVerPdf] = useState<boolean>(false)
+  const [pdf, setPdf] = useState<ArchivoType | null | undefined>(null)
+  const { sesionPeticion } = useSession()
+  const { Alerta } = useAlerts()
+  const [estudioAcademico, setEstudioAcademicos] =
+    useState<EstudiosAcademicosCRUDType | null>(null)
+
+  const [loading, setLoading] = useState<boolean>(false)
+  const [verForm, setVerForm] = useState<boolean>(false)
+  const acciones: Array<ReactNode> = [
+    <IconoTooltip
+      id={'actualizarEstudiosAcademicos'}
+      titulo={'Actualizar'}
+      key={`actualizarEstudiosAcademicos`}
+      accion={async () => {
+        await obtenerEstudiosAcademicos()
+      }}
+      icono={'refresh'}
+      name={'Actualizar Estudios Academicos'}
+    />,
+    estaAutenticado && rolUsuario?.idRol === Roles.USUARIO && (
+      <IconoBoton
+        key={`agregaEstudiaAcademico`}
+        id={'agregarEstudioAcademico'}
+        texto={'Agregar'}
+        descripcion={'Agregar Estudio Academico'}
+        variante={xs ? 'icono' : 'boton'}
+        icono={'add_circle_outline'}
+        accion={() => {
+          setVerForm(true)
+        }}
+      />
+    ),
+  ]
+
+  const [estudiosAcademicos, setEstudiosAcademicos] = useState<
+    Array<EstudiosAcademicosCRUDType>
+  >([])
+  const contenidoTabla: Array<Array<ReactNode>> = estudiosAcademicos.map(
+    (estudio, indexEstudio) => [
+      <Typography
+        key={`${estudio.id}-${indexEstudio}-tipo`}
+        variant={'subtitle2'}
+      >
+        {estudio.nivel}
+      </Typography>,
+      <Typography
+        key={`${estudio.id}-${indexEstudio}-otro`}
+        variant={'subtitle2'}
+      >
+        {estudio.otro ? estudio.otro : '-'}
+      </Typography>,
+      <Typography
+        key={`${estudio.id}-${indexEstudio}-nombre`}
+        variant={'subtitle2'}
+      >
+        {estudio.areaEstudio}
+      </Typography>,
+      <Typography
+        key={`${estudio.id}-${indexEstudio}-fechaEmision`}
+        variant={'subtitle2'}
+      >
+        {LibreriaFechas.formatearDDMMYYYY(estudio.fechaEmision)}
+      </Typography>,
+      <Typography
+        key={`${estudio.id}-${indexEstudio}-institucion`}
+        variant={'subtitle2'}
+      >
+        {estudio.institucion}
+      </Typography>,
+      <Grid key={`${estudio.id}-${indexEstudio}-acciones`}>
+        <IconoTooltip
+          id={'verPDF'}
+          color={'primary'}
+          titulo={'Ver PDF'}
+          accion={() => {
+            verPdfFunction(estudio)
+          }}
+          icono={'picture_as_pdf'}
+          name={'verPDf'}
+        />
+        {estaAutenticado && rolUsuario?.idRol === Roles.USUARIO && (
+          <>
+            <IconoTooltip
+              id={'Editar'}
+              color={'success'}
+              titulo={'Editar'}
+              accion={() => {
+                editarEstudio(estudio)
+              }}
+              icono={'edit'}
+              name={'Editar'}
+            />
+            <IconoTooltip
+              id={'eliminar'}
+              color={'error'}
+              titulo={'Borrar'}
+              accion={() => {
+                eliminar(estudio)
+              }}
+              icono={'delete'}
+              name={'Eliminar'}
+            />
+          </>
+        )}
+      </Grid>,
+    ]
+  )
+
+  const columnas: Array<ColumnaType> = [
+    { campo: 'nive/tipo estudio', nombre: 'Nivel o tipo estudio' },
+    { campo: 'otro', nombre: 'Otro estudio' },
+    { campo: 'Area de estudio', nombre: 'Área de estudio' },
+    { campo: 'Fecha de Certificado', nombre: 'Fecha certificado' },
+    {
+      campo: 'Establecimiento de Estudio',
+      nombre: 'Establecimiento de Estudio',
+    },
+    { campo: 'acciones', nombre: 'Acciones' },
+  ]
+
+  const obtenerDocumentoPorNombre = async (documento: DocumentoType) => {
+    try {
+      const respuesta = await sesionPeticion({
+        url: `${Constantes.baseUrl}/documentos/${documento.nombre}`,
+        responseType: 'blob',
+      })
+      const adjunto = new File([respuesta], documento.nombrePublico, {
+        type: 'application/pdf',
+      })
+      if (adjunto) {
+        const newFile: ArchivoType = {
+          nombre: adjunto.name,
+          espacio: adjunto.size,
+          tipo: adjunto.type,
+          imgUrlLocal: URL.createObjectURL(adjunto),
+        }
+        return newFile
+      }
+      return null
+    } catch (error) {
+      imprimir(`Error al detalles del permiso`, error)
+    }
+  }
+
+  const verPdfFunction = async (estudio: EstudiosAcademicosCRUDType) => {
+    if (estudio.documento[0]) {
+      const file = await obtenerDocumentoPorNombre(estudio.documento[0])
+      if (file) {
+        setPdf(file)
+        setVerPdf(true)
+      }
+    }
+  }
+
+  const cancelVerPDF = () => {
+    setPdf(null)
+    setVerPdf(false)
+  }
+  const editarEstudio = (estudio: EstudiosAcademicosCRUDType) => {
+    setEstudioAcademicos(estudio)
+    setVerForm(true)
+  }
+  const cancelarForm = () => {
+    setEstudioAcademicos(null)
+    setVerForm(false)
+    setVerPdf(false)
+  }
+  const acciconCorrecta = async () => {
+    setEstudioAcademicos(null)
+    setVerForm(false)
+    await obtenerEstudiosAcademicos()
+  }
+
+  const eliminar = async (estudio: EstudiosAcademicosCRUDType) => {
+    try {
+      await sesionPeticion({
+        url: `${Constantes.baseUrl}/estudios-academicos/activarDesctivar/${estudio.id}`,
+        tipo: 'DELETE',
+      })
+      Alerta({ mensaje: `Registro eliminado correctament`, variant: 'success' })
+    } catch (error) {
+      imprimir(`Error al eliminar el registro`, error)
+      Alerta({ mensaje: `${InterpreteMensajes(error)}`, variant: 'error' })
+    } finally {
+      await obtenerEstudiosAcademicos()
+    }
+  }
+
+  const obtenerEstudiosAcademicos = async () => {
+    setLoading(true)
+    try {
+      const respuesta = await sesionPeticion({
+        url: `${Constantes.baseUrl}/estudios-academicos/ficha-personal/academico/${idFichaPersonal}`,
+      })
+      setEstudiosAcademicos(respuesta.datos.filas)
+      setTotal(respuesta.datos.total)
+    } catch (error) {
+      imprimir(
+        `Error al guardar o actualizar datos de estudios academicos`,
+        error
+      )
+      Alerta({ mensaje: `${InterpreteMensajes(error)}`, variant: 'error' })
+    } finally {
+      setLoading(false)
+    }
+  }
+  useEffect(() => {
+    obtenerEstudiosAcademicos()
+      .then(() => {})
+      .catch(() => {})
+      .finally(() => {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  return (
+    <>
+      <CustomDialog
+        isOpen={verPdf}
+        handleClose={cancelVerPDF}
+        maxWidth="md"
+        title={'Documento adjunto'}
+      >
+        <DialogContent dividers>
+          <Grid item xs={12}>
+            <PdfPreview archivo={pdf} />
+          </Grid>
+        </DialogContent>
+        <CustomDialogActions>
+          <Button variant={'outlined'} onClick={cancelVerPDF}>
+            Cerrar
+          </Button>
+        </CustomDialogActions>
+      </CustomDialog>
+      {verForm ? (
+        <Grid
+          container
+          item
+          xs={12}
+          justifyContent="center"
+          alignItems="center"
+        >
+          <Card sx={{ borderRadius: '5px' }}>
+            {idFichaPersonal && (
+              <CardContent sx={{ m: xs ? undefined : 3 }}>
+                <FormEstudiosAcademicos
+                  idFichaPersonal={idFichaPersonal}
+                  accionCancelar={cancelarForm}
+                  accionGuardar={acciconCorrecta}
+                  estudioAcademico={
+                    estudioAcademico ? estudioAcademico : undefined
+                  }
+                  titulo={`${
+                    estudioAcademico ? 'Edición' : 'Registro'
+                  } de Estudio Académico`}
+                />
+              </CardContent>
+            )}
+          </Card>
+        </Grid>
+      ) : (
+        <Grid item container direction="row">
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              width: '100%',
+            }}
+          >
+            <CustomDataTable
+              cargando={loading}
+              acciones={acciones}
+              columnas={columnas}
+              contenidoTabla={contenidoTabla}
+              paginacion={
+                <Paginacion
+                  pagina={pagina}
+                  limite={limite}
+                  total={total}
+                  cambioPagina={setPagina}
+                  cambioLimite={setLimite}
+                />
+              }
+            />
+          </Box>
+        </Grid>
+      )}
+    </>
+  )
+}
