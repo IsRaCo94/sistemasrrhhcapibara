@@ -1,0 +1,145 @@
+###################################################################################################
+#                                                                                                 #
+#   Rama Develop                                                                                  #
+#                                                                                                 #
+###################################################################################################
+
+Generar imagen de la aplicación:
+  image: hub.agcs.agetic.gob.bo/grc-kaniko/executor:debug
+  stage: build
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: on_success
+      allow_failure: false
+  tags:
+    - runner-k8s-dev
+  script:
+    - /adas/adas-cli ci build --group recursos-humanos/control-registro-personal --environment dev-control-registro-personal --project $CI_PROJECT_NAME --tag $CI_COMMIT_TAG --build-target app --secrets k8s
+
+Desplegar la aplicación en ArgoCD:
+  image: hub.agcs.agetic.gob.bo/dockerhub-proxy/alpine/curl:8.14.1
+  stage: deploy
+  dependencies:
+    - Generar imagen de la aplicación
+  needs:
+    - job: Generar imagen de la aplicación
+      artifacts: false
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: on_success
+      allow_failure: false
+  tags:
+    - runner-k8s-dev
+  script:
+    - /adas/adas-cli ci deploy --group recursos-humanos/control-registro-personal --environment dev-control-registro-personal --project $CI_PROJECT_NAME
+
+Crear registro de la versión:
+  image: hub.agcs.agetic.gob.bo/dockerhub-proxy/alpine/curl:8.14.1
+  stage: release
+  needs:
+    - job: Desplegar la aplicación en ArgoCD
+      artifacts: false
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: on_success
+      allow_failure: false
+  tags:
+    - runner-k8s-dev
+  script:
+    - /adas/adas-cli ci release register
+
+Setup de la base de datos:
+  image: hub.agcs.agetic.gob.bo/kaniko/executor:v1.23.1-debug
+  stage: setup
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: manual
+  tags:
+    - runner-k8s-dev
+  script:
+    - /adas/adas-cli ci build --group recursos-humanos/control-registro-personal --environment dev-control-registro-personal --project $CI_PROJECT_NAME --dockerfile dockerfile.setup --build-target setup --secrets k8s --nopush
+  when: manual
+
+Ejecutar seeds:
+  image: hub.agcs.agetic.gob.bo/kaniko/executor:v1.23.1-debug
+  stage: setup
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: manual
+  tags:
+    - runner-k8s-dev
+  script:
+    - /adas/adas-cli ci build --group recursos-humanos/control-registro-personal --environment dev-control-registro-personal --project $CI_PROJECT_NAME --dockerfile dockerfile.setup --build-target seeds --secrets k8s --nopush
+  when: manual
+
+Ejecutar extra seeds:
+  image: hub.agcs.agetic.gob.bo/kaniko/executor:v1.23.1-debug
+  stage: setup
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: manual
+  tags:
+    - runner-k8s-dev
+  script:
+    - /adas/adas-cli ci build --group recursos-humanos/control-registro-personal --environment dev-control-registro-personal --project $CI_PROJECT_NAME --dockerfile dockerfile.setup --build-target extra-seeds --secrets k8s --nopush
+  when: manual
+
+###################################################################################################
+#                                                                                                 #
+#   Rama Test                                                                                     #
+#                                                                                                 #
+###################################################################################################
+
+Test - Desplegar la aplicación en ArgoCD:
+  image: hub.agcs.agetic.gob.bo/dockerhub-proxy/alpine:3.22.0
+  stage: deploy
+  dependencies:
+    - Generar imagen de la aplicación
+  needs:
+    - job: Generar imagen de la aplicación
+      artifacts: false
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: manual
+      allow_failure: false
+  tags:
+    - runner-k8s-dev
+  script:
+    - /adas/adas-cli ci update-deploy --project $CI_PROJECT_NAME --src-env dev-control-registro-personal --dst-env test-control-registro-personal --git-ref $CI_COMMIT_TAG --build-target app --secrets k8s
+  when: manual
+
+Test - Setup de la base de datos:
+  image: hub.agcs.agetic.gob.bo/dockerhub-proxy/alpine:3.22.0
+  stage: setup
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: manual
+  tags:
+    - runner-k8s-dev
+  script:
+    - /adas/adas-cli ci run-command --command "npm run setup" --project $CI_PROJECT_NAME --environment test-control-registro-personal --git-ref $CI_COMMIT_TAG
+  when: manual
+
+Test - Ejecutar seeds:
+  image: hub.agcs.agetic.gob.bo/dockerhub-proxy/alpine:3.22.0
+  stage: setup
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: manual
+  tags:
+    - runner-k8s-dev
+  script:
+    - /adas/adas-cli ci run-command --command "npm run seeds:run" --project $CI_PROJECT_NAME --environment test-control-registro-personal --git-ref $CI_COMMIT_TAG
+  when: manual
+
+Test - Ejecutar extra seeds:
+  image: hub.agcs.agetic.gob.bo/dockerhub-proxy/alpine:3.22.0
+  stage: setup
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: manual
+  tags:
+    - runner-k8s-dev
+  script:
+    - /adas/adas-cli ci run-command --command "npm run extra-seeds:run" --project $CI_PROJECT_NAME --environment test-control-registro-personal --git-ref $CI_COMMIT_TAG
+  when: manual
