@@ -625,7 +625,7 @@ export const ModalMisAsitencias = ({
       </DialogContent>
       <CustomDialogActions>
         <Button variant={'outlined'} onClick={accionCancelar}>
-          Cancelar
+          Cerrar
         </Button>
       </CustomDialogActions>
     </>

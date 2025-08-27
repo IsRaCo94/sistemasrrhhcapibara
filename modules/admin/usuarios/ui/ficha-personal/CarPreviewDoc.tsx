@@ -106,7 +106,7 @@ export const CardPreviewDoc = ({
         maxWidth="lg"
         title={'Documento adjunto'}
       >
-        <DialogContent dividers>
+        <DialogContent>
           <Grid item xs={12}>
             <PdfPreview archivo={pdf} />
           </Grid>

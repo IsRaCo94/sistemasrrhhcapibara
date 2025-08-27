@@ -128,7 +128,7 @@ export const FormIdiomas = ({
       accionGuardar()
     } catch (error) {
       imprimir(
-        `Error al guardar o actualizar datos de estudios academicos`,
+        `Error al guardar o actualizar datos de estudios académicos`,
         error
       )
       Alerta({ mensaje: `${InterpreteMensajes(error)}`, variant: 'error' })
@@ -280,13 +280,12 @@ export const FormIdiomas = ({
                 control={control}
                 label="Otro Idioma"
                 name="otro"
-                placeholder="clingon..."
                 rules={{
                   required: 'Este campo es obligatorio.',
                   validate: (value) => {
                     const regex = /^[a-zA-Z0-9\p{L}\p{M}\-/+ ]+$/u
                     if (!regex.test(value)) {
-                      return 'El volor no es permitido.'
+                      return 'Este campo contiene caracteres no permitidos.'
                     }
                   },
                 }}
@@ -304,7 +303,7 @@ export const FormIdiomas = ({
                 validate: (value) => {
                   const regex = /^[a-zA-Z0-9\p{L}\p{M}\-/+ ]+$/u
                   if (!regex.test(value)) {
-                    return 'El volor no es permitido.'
+                    return 'Este campo contiene caracteres no permitidos.'
                   }
                 },
               }}
@@ -321,7 +320,7 @@ export const FormIdiomas = ({
                 validate: (val?: string) => {
                   if (val) {
                     if (!LibreriaFechas.validarFecha(val)) {
-                      return 'fecha no valida'
+                      return 'La fecha no es válida.'
                     }
                     if (
                       LibreriaFechas.fechaAntesDe(
@@ -337,7 +336,7 @@ export const FormIdiomas = ({
                         val
                       )
                     )
-                      return 'No puedes ingresar fechas futuras.'
+                      return 'No se puede ingresar una fecha futura.'
                   }
                 },
               }}

@@ -245,16 +245,15 @@ export const FormEstudiosAcademicos = ({
               <FormInputText
                 id="otro"
                 control={control}
-                label="otro tipo de estudio"
+                label="Otro tipo de estudio"
                 name="otro"
                 textoToolTip="En este campo puede registros otros cursos y/o estudios que realizo"
-                placeholder="curso, egresado"
                 rules={{
                   required: 'Este campo es obligatorio.',
                   validate: (value) => {
-                    const regex = /^[a-zA-Z0-9\-/+ ]+$/
+                    const regex = /^[a-zA-Z0-9\p{L}\p{M}\-/+ ]+$/u
                     if (!regex.test(value)) {
-                      return 'El volor no es permitido.'
+                      return 'Este campo contiene caracteres no permitidos.'
                     }
                   },
                 }}
@@ -272,7 +271,7 @@ export const FormEstudiosAcademicos = ({
                 validate: (value) => {
                   const regex = /^[a-zA-Z0-9\p{L}\p{M}\-/+ ]+$/u
                   if (!regex.test(value)) {
-                    return 'El volor no es permitido.'
+                    return 'Este campo contiene caracteres no permitidos.'
                   }
                 },
               }}
@@ -305,7 +304,7 @@ export const FormEstudiosAcademicos = ({
                         val
                       )
                     )
-                      return 'No puedes ingresar fechas futuras.'
+                      return 'No se puede ingresar una fecha futura.'
                   }
                 },
               }}
@@ -323,7 +322,7 @@ export const FormEstudiosAcademicos = ({
                 validate: (value) => {
                   const regex = /^[a-zA-Z0-9\p{L}\p{M}\-/+ ]+$/u
                   if (!regex.test(value)) {
-                    return 'El volor no es permitido.'
+                    return 'Este campo contiene caracteres no permitidos.'
                   }
                 },
               }}
@@ -341,7 +340,7 @@ export const FormEstudiosAcademicos = ({
                 validate: (value) => {
                   const regex = /^[0-9]+$/
                   if (!regex.test(value)) {
-                    return 'El valor debe contener solo números'
+                    return 'Este campo debe contener solo números.'
                   }
                 },
               }}

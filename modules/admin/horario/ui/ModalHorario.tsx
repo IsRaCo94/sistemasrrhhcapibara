@@ -495,7 +495,7 @@ export const VistaModalHorario = ({
         onSubmit={handleSubmit(guardarActualizarHorario)}
         style={{ justifySelf: 'center' }}
       >
-        <DialogContent dividers>
+        <DialogContent>
           <Grid container direction={'column'} justifyContent="space-evenly">
             {stepperPasos(pasoActivo)}
           </Grid>

@@ -2,7 +2,7 @@ import type { NextPage } from 'next'
 import { Button, Grid } from '@mui/material'
 import { useAuth } from '../../context/auth'
 import { LayoutUser } from '../../common/components/layouts'
-import { InterpreteMensajes, siteName, titleCase } from '../../common/utils'
+import { InterpreteMensajes, siteName } from '../../common/utils'
 import { ModalFichaPersonal } from '../../modules/admin/usuarios/ui'
 import { useAlerts, useSession } from '../../common/hooks'
 import { useEffect, useState } from 'react'
@@ -12,7 +12,6 @@ import { imprimir } from '../../common/utils/imprimir'
 import { FullScreenLoading } from '../../common/components/ui/FullScreenLoading'
 
 const FichaPersonalUser: NextPage = () => {
-  const { usuario } = useAuth()
   const { sesionPeticion } = useSession()
   const [loading, setLoading] = useState<boolean>(true)
   const { Alerta } = useAlerts()
@@ -45,11 +44,7 @@ const FichaPersonalUser: NextPage = () => {
   }, [estaAutenticado])
   return (
     <>
-      <LayoutUser
-        title={`Perfil - ${titleCase(
-          usuario?.persona.nombres ?? ''
-        )} - ${siteName()}`}
-      >
+      <LayoutUser title={`Datos Laborales - ${siteName()}`}>
         <Grid container direction="row">
           {!usuarioEdicion && !loading && (
             <Grid
@@ -63,7 +58,7 @@ const FichaPersonalUser: NextPage = () => {
             >
               {' '}
               <Button variant="contained" onClick={obtenerUsuariosPeticion}>
-                Intertar de Nuevo
+                Intentar nuevamente
               </Button>
             </Grid>
           )}

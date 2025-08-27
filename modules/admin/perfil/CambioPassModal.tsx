@@ -86,7 +86,7 @@ export const CambioPassModal = ({
 
   return (
     <form onSubmit={handleSubmit(validarPass)}>
-      <DialogContent dividers>
+      <DialogContent>
         <Grid container direction={'column'} justifyContent="space-evenly">
           <Typography
             variant="subtitle2"

@@ -229,7 +229,7 @@ export const VistaModalInformeComision = ({
 
   return (
     <form onSubmit={handleSubmit(enviarInformeComisionOficial)}>
-      <DialogContent dividers>
+      <DialogContent>
         <Grid container spacing={1}>
           <Grid item container spacing={1}>
             <Grid item xs={12}>

@@ -1,12 +1,5 @@
 import { useEffect } from 'react'
-import {
-  Box,
-  // Grid,
-  Paper,
-  Typography,
-  useMediaQuery,
-  useTheme,
-} from '@mui/material'
+import { Box, Paper, Typography, useMediaQuery, useTheme } from '@mui/material'
 import Link from 'next/link'
 import { ConfiguracionAplicacion, Constantes } from '@/config'
 import Image from 'next/image'
@@ -37,13 +30,13 @@ const CabeceraInicio = () => {
   )
 
   const siglaEntidadPiePagina = (
-    <Typography sx={{color: xs ? 'GrayText' :'white',}} variant="caption">
+    <Typography sx={{ color: xs ? 'GrayText' : 'white' }} variant="caption">
       <Link
         href={`${Constantes.urlEntidad}`}
         target="_blank"
         rel="noopener noreferrer"
         style={{
-          color: xs ? 'GrayText' :'inherit',
+          color: xs ? 'GrayText' : 'inherit',
           textDecoration: 'none',
         }}
       >
@@ -118,8 +111,7 @@ const CabeceraInicio = () => {
               mr: xs ? 0 : 2,
             }}
           >
-            <Box
-            >
+            <Box>
               <Image
                 src={logoCapibara}
                 alt={`${Constantes.siteName}`}
@@ -143,7 +135,7 @@ const CabeceraInicio = () => {
                 ? 'Inicie sesión con sus credenciales de acceso.'
                 : 'Inicie sesión con su cuenta de Ciudadanía Digital.'}
             </Typography>
-            <Typography variant="h4" sx={{ my: {xs: 2, md:4} }}></Typography>
+            <Typography variant="h4" sx={{ my: { xs: 2, md: 4 } }}></Typography>
             {!xs && version}
           </Box>
 

@@ -13,7 +13,7 @@ export const MensajeAlerta = ({
 }: mensajeAlertaProps) => {
   return (
     <>
-      <DialogContent dividers>
+      <DialogContent>
         <ListItemText
           primary={
             <Typography

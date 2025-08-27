@@ -1,6 +1,6 @@
 {
   "name": "nextjs-typescript",
-  "version": "1.10.2",
+  "version": "1.13.4",
   "description": "Frontend base con Next.js, MUI v5 y TypeScript",
   "author": "Imanol",
   "private": true,

@@ -278,7 +278,7 @@ export const ModalDetalleOmision = ({
 
   return (
     <>
-      <DialogContent dividers>
+      <DialogContent>
         <Grid container spacing={2} direction="row">
           <Grid item xs={12} sm={12} md={6}>
             <Typography variant={'subtitle2'} color={'GrayText'}>

@@ -259,8 +259,9 @@ export const Flujos = ({
                 <Button
                   variant={'contained'}
                   onClick={() => aceptarAlertaEliminarFlujo(dato.id)}
+                  color='error'
                 >
-                  Aceptar
+                  Si, eliminar
                 </Button>
               </Grid>
             </AlertDialog>

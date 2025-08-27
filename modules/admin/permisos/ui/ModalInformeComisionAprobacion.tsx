@@ -97,7 +97,7 @@ export const VistaModalInformeComisionAprobacion = ({
 
   return (
     <form onSubmit={handleSubmit(guardarActualizarRespaldosAsistencia)}>
-      <DialogContent dividers>
+      <DialogContent>
         <Grid container spacing={1} sx={{ px: 1 }}>
           <ComisionPrevisualizacion
             informe={informe}

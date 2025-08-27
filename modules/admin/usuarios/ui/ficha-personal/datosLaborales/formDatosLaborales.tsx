@@ -639,7 +639,7 @@ export const FormDatosLaborales = ({
                     validate: (value) => {
                       const regex = /^(?:[0-9]+|-)$/
                       if (!regex.test(value) || value === 0) {
-                        return 'El valor debe contener solo números mayores que 0.'
+                        return 'Este campo debe contener solo números mayores a 0.'
                       }
                     },
                   }}

@@ -61,7 +61,7 @@ export const ModalDetalleRespaldoAsistencia = ({
 
   return (
     <>
-      <DialogContent dividers>
+      <DialogContent>
         <Grid container direction={'column'} justifyContent="space-evenly">
           <Grid container direction="row" spacing={{ xs: 2, sm: 1, md: 2 }}>
             <Grid item xs={12} sm={6} md={3}>
@@ -213,7 +213,7 @@ export const ModalDetalleRespaldoAsistencia = ({
           disabled={loadingModal}
           onClick={accionCancelar}
         >
-          Cancelar
+          Cerrar
         </Button>
       </CustomDialogActions>
     </>

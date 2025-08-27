@@ -706,7 +706,7 @@ export const VistaModalRegistro = ({
   }
   return (
     <>
-      <DialogContent dividers>
+      <DialogContent>
         <Alert severity="info">
           <AlertTitle>
             <strong>Información de Asistencia</strong>

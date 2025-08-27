@@ -20,10 +20,10 @@ const LoginCiudadania = () => {
     >
       <Grid item sx={{ mx: 5 }}>
         <Image
-          src={`${Constantes.sitePath}/cd3-logo-light.svg`}
+          src={`${Constantes.sitePath}/cd3-logo.svg`}
           alt={`${Constantes.siteName}`}
-          width={75}
-          height={113}
+          width={204}
+          height={84}
           priority
         />
       </Grid>
@@ -36,7 +36,7 @@ const LoginCiudadania = () => {
             accion={() => {
               window.location.href = `${Constantes.baseUrl}/ciudadania-auth`
             }}
-            forzarColor="#2B3486"
+            // forzarColor="#2B3486"
           >
             <Typography variant="subtitle2" color={'#fff'}>
               Ingresar

@@ -50,7 +50,7 @@ export const EstudiosAcademicos = ({
   const { Alerta } = useAlerts()
   const [estudioAcademico, setEstudioAcademicos] =
     useState<EstudiosAcademicosCRUDType | null>(null)
-
+  const [actualizar, setActualizar] = useState(false)
   const [loading, setLoading] = useState<boolean>(false)
   const [verForm, setVerForm] = useState<boolean>(false)
   const acciones: Array<ReactNode> = [
@@ -238,6 +238,10 @@ export const EstudiosAcademicos = ({
     try {
       const respuesta = await sesionPeticion({
         url: `${Constantes.baseUrl}/estudios-academicos/ficha-personal/academico/${idFichaPersonal}`,
+        params: {
+          pagina: pagina,
+          limite: limite,
+        },
       })
       setEstudiosAcademicos(respuesta.datos.filas)
       setTotal(respuesta.datos.total)
@@ -251,12 +255,14 @@ export const EstudiosAcademicos = ({
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    if (actualizar) obtenerEstudiosAcademicos()
+  }, [limite, pagina])
+
   useEffect(() => {
     obtenerEstudiosAcademicos()
-      .then(() => {})
-      .catch(() => {})
-      .finally(() => {})
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setActualizar(true)
   }, [])
 
   return (
@@ -267,7 +273,7 @@ export const EstudiosAcademicos = ({
         maxWidth="md"
         title={'Documento adjunto'}
       >
-        <DialogContent dividers>
+        <DialogContent>
           <Grid item xs={12}>
             <PdfPreview archivo={pdf} />
           </Grid>

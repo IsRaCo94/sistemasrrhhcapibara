@@ -38,7 +38,13 @@ const CalculoPorDias: React.FC<Props> = ({
   actualizar,
   cas,
 }) => {
-  const [agregarCalculo, setAgregarCalculo] = useState(false)
+  const [agregarCalculo, setAgregarCalculo] = useState(true)
+
+  const obtenerAnioAtras = (): number => {
+    const anioActual = new Date().getFullYear()
+    return anioActual - 3
+  }
+  const validarAnio = obtenerAnioAtras()
 
   const totalDiasPorGestion = calculoSistema.reduce((total, solicitud) => {
     return total + solicitud.diasGestion
@@ -52,22 +58,54 @@ const CalculoPorDias: React.FC<Props> = ({
     return total + solicitud.totalDias
   }, 0)
 
-  if (!calculoSistema || calculoSistema.length === 0) {
+  if (!calculoSistema || (calculoSistema.length === 0 && agregarCalculo)) {
     return (
-      <Grid
-        container
-        spacing={0}
-        direction="column"
-        alignItems="center"
-        justifyContent="center"
-        sx={{ my: 1 }}
-      >
-        <Grid item xs={3} xl={4}>
-          <Typography variant="subtitle1" component="h2">
-            Sin registros
-          </Typography>
+      <>
+        {validarAnio <= gestion && (
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              mr: 3,
+              mb: 1,
+            }}
+          >
+            <Button
+              size="small"
+              variant="contained"
+              sx={{
+                borderRadius: '50%',
+                minWidth: 40,
+                width: 40,
+                height: 40,
+                padding: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+              onClick={() => {
+                setAgregarCalculo(!agregarCalculo)
+              }}
+            >
+              <AddIcon fontSize="small" />
+            </Button>
+          </Box>
+        )}
+        <Grid
+          container
+          spacing={0}
+          direction="column"
+          alignItems="center"
+          justifyContent="center"
+          sx={{ my: 1 }}
+        >
+          <Grid item xs={3} xl={4}>
+            <Typography variant="subtitle1" component="h2">
+              Sin registros
+            </Typography>
+          </Grid>
         </Grid>
-      </Grid>
+      </>
     )
   }
 
@@ -102,7 +140,7 @@ const CalculoPorDias: React.FC<Props> = ({
             <AddIcon fontSize="small" />
           </Button>
         </Box>
-        {agregarCalculo ? (
+        {!agregarCalculo ? (
           <AgregarSaldoVacacion
             accionCancelar={() => setAgregarCalculo(!agregarCalculo)}
             accionCorrecta={() => {
@@ -179,7 +217,7 @@ const CalculoPorDias: React.FC<Props> = ({
           <AddIcon fontSize="small" />
         </Button>
       </Box>
-      {agregarCalculo ? (
+      {!agregarCalculo ? (
         <AgregarSaldoVacacion
           accionCancelar={() => setAgregarCalculo(!agregarCalculo)}
           accionCorrecta={() => {

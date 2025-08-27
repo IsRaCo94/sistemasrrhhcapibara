@@ -639,7 +639,7 @@ export const VistaModalRefrigerioReporte = ({
         </Grid>
       </AlertDialog>
       <form onSubmit={handleSubmit(descargarArchivo)}>
-        <DialogContent dividers>
+        <DialogContent>
           <Grid container direction={'column'} justifyContent="space-evenly">
             {!existePeriodos && (
               <Alert severity="warning">

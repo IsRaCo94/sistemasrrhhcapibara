@@ -888,7 +888,7 @@ export const ModalDetalleAprobacion = ({
               </DialogContent>
               <CustomDialogActions>
                 <Button variant={'outlined'} onClick={accionCancelar}>
-                  Cerrar
+                  Cancelar
                 </Button>
                 {permiso?.estado === EstadoPermisos.APROBADO && (
                   <>

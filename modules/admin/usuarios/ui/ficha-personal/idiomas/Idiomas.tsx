@@ -50,6 +50,7 @@ export const Idiomas = ({ idFichaPersonal }: IdiomasType) => {
   const [pdf, setPdf] = useState<ArchivoType | null | undefined>(null)
   const [loading, setLoading] = useState<boolean>(false)
   const [idiomas, setIdiomas] = useState<Array<EstudiosAcademicosCRUDType>>([])
+  const [actualizar, setActualizar] = useState(false)
   const acciones: Array<ReactNode> = [
     <IconoTooltip
       id={'actualizarIdiomas'}
@@ -231,6 +232,10 @@ export const Idiomas = ({ idFichaPersonal }: IdiomasType) => {
     try {
       const respuesta = await sesionPeticion({
         url: `${Constantes.baseUrl}/estudios-academicos/ficha-personal/idioma/${idFichaPersonal}`,
+        params: {
+          pagina: pagina,
+          limite: limite,
+        },
       })
       setIdiomas(respuesta.datos.filas)
       setTotal(respuesta.datos.total)
@@ -246,11 +251,12 @@ export const Idiomas = ({ idFichaPersonal }: IdiomasType) => {
   }
 
   useEffect(() => {
+    if (actualizar) obtenerIdiomas()
+  }, [limite, pagina])
+
+  useEffect(() => {
     obtenerIdiomas()
-      .then(() => {})
-      .catch(() => {})
-      .finally(() => {})
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setActualizar(true)
   }, [])
 
   return (
@@ -261,7 +267,7 @@ export const Idiomas = ({ idFichaPersonal }: IdiomasType) => {
         maxWidth="md"
         title={'Documento adjunto'}
       >
-        <DialogContent dividers>
+        <DialogContent>
           <Grid item xs={12}>
             <PdfPreview archivo={pdf} />
           </Grid>
@@ -290,7 +296,7 @@ export const Idiomas = ({ idFichaPersonal }: IdiomasType) => {
                   idioma={idioma ? idioma : undefined}
                   titulo={`${
                     idioma ? 'Edición' : 'Registro'
-                  } de Estudio en Idióma`}
+                  } de estudio en idioma`}
                 />
               </CardContent>
             )}

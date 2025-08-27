@@ -613,7 +613,7 @@ export const VistaModalReporte = ({
         </Grid>
       </AlertDialog>
       <form onSubmit={handleSubmit(previsualizarReporte)}>
-        <DialogContent dividers>
+        <DialogContent>
           <Grid container direction={'column'} justifyContent="space-evenly">
             {estadoCerrado && (
               <Grid>

@@ -209,7 +209,7 @@ export default function SincronizarHuellas({
   return (
     <>
       <AlertaSincronizacion />
-      <DialogContent dividers>
+      <DialogContent>
         <Grid
           container
           direction={'column'}

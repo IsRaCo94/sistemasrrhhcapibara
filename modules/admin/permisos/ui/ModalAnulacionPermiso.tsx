@@ -851,11 +851,11 @@ export const ModalAnulacionPermiso = ({
   return (
     <>
       <form>
-        <DialogContent dividers>
+        <DialogContent>
           <Grid container>
             <Grid container direction="row" spacing={2}>
               <Grid item xs={12} sm={12} md={12}>
-                <Typography variant={'subtitle1'} fontWeight={600}>
+                <Typography variant={'subtitle2'} fontWeight={600}>
                   Participantes
                 </Typography>
               </Grid>
@@ -893,14 +893,14 @@ export const ModalAnulacionPermiso = ({
                         true
                       )}
                     </Typography>
-                    <Typography variant="caption">
+                    <Typography variant="subtitle2" color={'text.secondary'}>
                       {(flujoAprobacion?.de?.puesto?.nombre + '').toUpperCase()}
                     </Typography>
                   </Card>
                 </Grid>
               </Grid>
               <Grid item xs={12} sm={12} md={12}>
-                <Typography variant={'subtitle1'} fontWeight={600}>
+                <Typography variant={'subtitle2'} fontWeight={600}>
                   Datos de la solicitud de salida
                 </Typography>
               </Grid>
@@ -1079,7 +1079,7 @@ export const ModalAnulacionPermiso = ({
         <CustomDialogActions>
           <Grid item justifyContent={'center'}>
             <Button variant={'outlined'} onClick={accionCancelar}>
-              Cerrar
+              Cancelar
             </Button>
           </Grid>
           <Grid

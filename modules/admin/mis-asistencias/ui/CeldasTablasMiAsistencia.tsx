@@ -1,5 +1,4 @@
 import { Icono } from '@/common/components/ui'
-import { LibreriaCadena } from '@/common/lib/libreria-cadena'
 import { LibreriaFechas } from '@/common/lib/libreria-fechas'
 import {
   EstadoPermisos,
@@ -828,22 +827,30 @@ export const CeldaFuncionario = ({
   primerApellido,
   segundoApellido,
   unidadOrganizacional,
+  puesto,
 }: {
   nombres: string
   primerApellido: string
   segundoApellido: string
   unidadOrganizacional: string
+  puesto?: string
 }) => {
   const capitalizarNombreCompleto = () => {
-    return LibreriaCadena.capitalizarTexto(
+    return (
       `${nombres} ${primerApellido} ${segundoApellido}`
     )
+    // return LibreriaCadena.capitalizarTexto(
+    //   `${nombres} ${primerApellido} ${segundoApellido}`
+    // )
   }
   return (
     <Box padding={'2px'}>
       <Typography variant="subtitle2">{capitalizarNombreCompleto()}</Typography>
       <Typography variant="subtitle2" color={'text.secondary'}>
-        {LibreriaCadena.capitalizarTexto(unidadOrganizacional)}
+        {puesto}
+      </Typography>
+      <Typography variant="subtitle2" color={'teal'}>
+        {unidadOrganizacional}
       </Typography>
     </Box>
   )

@@ -15,7 +15,6 @@ import {
   Box,
   Button,
   DialogContent,
-  Divider,
   Grid,
   Typography,
 } from '@mui/material'
@@ -23,6 +22,7 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { puestoType } from '@/common/components/ui/baseTree/base-tree-types'
 import { LibreriaFechas } from '@/common/lib/libreria-fechas'
+import { LibreriaCadena } from '../../../../common/lib/libreria-cadena'
 import { UsuarioCRUDType } from '../../usuarios/types/usuariosCRUDTypes'
 import { AlertDialog, CustomDialog } from '@/common/components/ui'
 
@@ -251,7 +251,7 @@ export const ModalAsignacionInterinato = ({
         handleClose={accionCancelarWrap}
       >
         <form>
-          <DialogContent dividers>
+          <DialogContent>
             <Grid container spacing={2}>
               <Grid item xs={12}>
                 <Typography variant="subtitle2" color={'text.secondary'}>
@@ -302,15 +302,17 @@ export const ModalAsignacionInterinato = ({
                   <Typography variant="subtitle2" color={'text.secondary'}>
                     Rol del titular
                   </Typography>
-                  <Typography variant="subtitle2" color={'text.secondary'}>
+                  <Typography variant="subtitle2">
                     {!puesto?.asignacion.rol
                       ? 'Sin Rol'
-                      : puesto?.asignacion.rol?.rol}
+                      : LibreriaCadena.reemplazarGuionBajoPorEspacio(
+                          puesto?.asignacion.rol?.rol
+                        )}
                   </Typography>
                 </Grid>
               )}
               <Grid item xs={12}>
-                <Divider />
+                {/* <Divider /> */}
               </Grid>
               {(typeof puesto?.asignacion === 'string' ||
                 !puesto?.asignacion.idAsignacionOriginal) && (

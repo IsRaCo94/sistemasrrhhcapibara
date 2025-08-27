@@ -43,6 +43,7 @@ export const ExperienciaLaboral = ({
   const xs = useMediaQuery(theme.breakpoints.only('xs'))
   const [limite, setLimite] = useState<number>(10)
   const [pagina, setPagina] = useState<number>(1)
+  const [actualizar, setActualizar] = useState(false)
   const [total, setTotal] = useState<number>(0)
   const [verForm, setVerForm] = useState<boolean>(false)
   const { sesionPeticion } = useSession()
@@ -252,6 +253,10 @@ export const ExperienciaLaboral = ({
     try {
       const respuesta = await sesionPeticion({
         url: `${Constantes.baseUrl}/experiencia-labroral/ficha-personal/${idFichaPersonal}`,
+        params: {
+          pagina: pagina,
+          limite: limite,
+        },
       })
       setExperienciasLaboral(respuesta.datos.filas)
       setTotal(respuesta.datos.total)
@@ -262,12 +267,13 @@ export const ExperienciaLaboral = ({
       setLoading(false)
     }
   }
+  useEffect(() => {
+    if (actualizar) obtenerExperienciaLaboral()
+  }, [limite, pagina])
 
   useEffect(() => {
     obtenerExperienciaLaboral()
-      .then(() => {})
-      .catch(() => {})
-      .finally(() => {})
+    setActualizar(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -279,7 +285,7 @@ export const ExperienciaLaboral = ({
         maxWidth="md"
         title={'Documento adjunto'}
       >
-        <DialogContent dividers>
+        <DialogContent>
           <Grid item xs={12}>
             <PdfPreview archivo={pdf} />
           </Grid>

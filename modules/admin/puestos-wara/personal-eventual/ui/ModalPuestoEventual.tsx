@@ -120,7 +120,7 @@ export const ModalPuestoEventual = ({
 
   return (
     <form onSubmit={handleSubmit(guardarPuestoEventual)}>
-      <DialogContent dividers>
+      <DialogContent>
         <Grid container justifyContent="space-evenly" spacing={2}>
           <Grid item xs={12} sm={12} md={12}>
             <FormInputText

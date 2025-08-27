@@ -300,7 +300,7 @@ export const VistaModalEstructuraOrganizacionalReporte = ({
         </Grid>
       </AlertDialog>
       <form onSubmit={handleSubmit(previsualizarArchivoPeticion)}>
-        <DialogContent dividers>
+        <DialogContent>
           <Grid container direction={'row'} justifyContent="center" spacing={2}>
             <Grid item xs={12} sm={12} md={6}>
               <FormInputDropdown

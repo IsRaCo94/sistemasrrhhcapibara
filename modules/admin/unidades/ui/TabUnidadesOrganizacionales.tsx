@@ -266,7 +266,6 @@ export const TabUnidadesOrganizacionales = () => {
       <Typography
         key={`${unidad.id}-${indexUnidad}-ubicacion`}
         variant={'subtitle2'}
-        textAlign={'end'}
       >
         {unidad.ubicacion}
       </Typography>,
@@ -358,12 +357,12 @@ export const TabUnidadesOrganizacionales = () => {
                   xs={12}
                   container
                   direction={'row'}
-                  sx={{
-                    m: 1,
-                    borderLeft: 'solid 4px green',
-                    borderRadius: '5px',
-                    p: 1,
-                  }}
+                  // sx={{
+                  //   m: 1,
+                  //   borderLeft: 'solid 4px green',
+                  //   borderRadius: '5px',
+                  //   p: 1,
+                  // }}
                 >
                   <Grid item xs={12} md={8} container direction={'column'}>
                     <Box display={'flex'} alignItems={'center'}>
@@ -432,7 +431,7 @@ export const TabUnidadesOrganizacionales = () => {
                         Tipo Asignación:
                       </Typography>
                       <Typography variant="subtitle2">
-                        {asignacionItem.asignacion}
+                        {asignacionItem.tipoAsignacion}
                       </Typography>
                     </Box>
                     {asignacionItem.unidadOrganizacionalComision && (
@@ -473,7 +472,8 @@ export const TabUnidadesOrganizacionales = () => {
                     />
                     {asignacionItem.estado !==
                       EstadosAsignacionPuesto.AUSENTE && (
-                      <IconoTooltipButton
+                      <IconoTooltip
+                        name={`${unidad.id}-${indexUnidad}-btn-delete`}
                         id={`${unidad.id}-${indexUnidad}-btn-delete`}
                         icono="person_remove_alt_1"
                         titulo="Remover asignación"
@@ -484,6 +484,7 @@ export const TabUnidadesOrganizacionales = () => {
                             asignacion: asignacionItem,
                           })
                         }}
+                        color="error"
                       />
                     )}
                     {asignacionItem.asignacion ==
@@ -660,8 +661,9 @@ export const TabUnidadesOrganizacionales = () => {
               removerAsignacion()
               cerrarModalRemoverAsignacion()
             }}
+            color="error"
           >
-            Aceptar
+            Si, remover
           </Button>
         </Grid>
       </AlertDialog>

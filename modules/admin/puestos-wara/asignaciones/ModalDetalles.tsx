@@ -2,13 +2,11 @@ import { puestoType } from '@/common/components/ui/baseTree/base-tree-types'
 import { convertBase64ToBlob } from '@/common/utils/images'
 import {
   Avatar,
-  Box,
   Button,
   Card,
   CardContent,
   DialogContent,
   Grid,
-  Paper,
   Typography,
 } from '@mui/material'
 import { AsignacionCRUDType } from './types'
@@ -77,162 +75,197 @@ export const CardAsignacion = ({
   const datosAsignacion: AsignacionCRUDType = asignacion
   return (
     <>
-      <DialogContent dividers sx={{ p: '0', px: 4 }}>
-        <Card>
-          <Paper>
-            <CardContent sx={{ p: '0' }}>
-              <Grid
-                container
-                direction="column"
-                spacing={{ xs: 2, sm: 1, md: 2 }}
-              >
-                <Grid item xl={6} md={6} xs={12}>
-                  <Box
-                    sx={{
-                      width: '100%',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      transition: 'all 0.1s ease-out !important',
-                    }}
-                  >
-                    <Grid
-                      container
-                      display={'flex'}
-                      direction={'column'}
-                      alignItems={'center'}
-                      paddingY={2}
-                      spacing={1.5}
-                    >
-                      <Grid item>
-                        <Avatar
-                          sx={{ width: '150px', height: '150px' }}
-                          src={
-                            datosAsignacion.funcionario.foto
-                              ? URL.createObjectURL(
-                                  convertBase64ToBlob(
-                                    datosAsignacion.funcionario.foto
-                                  )
-                                )
-                              : ''
-                          }
-                        />
-                      </Grid>
-
-                      <Grid
-                        item
-                        display={'flex'}
-                        direction={'column'}
-                        alignItems={'center'}
-                      >
-                        <Typography variant={'subtitle2'}>
-                          {LibreriaCadena.concatenarElementos(
-                            [
-                              `${datosAsignacion.funcionario.nombres}
-                              ${datosAsignacion.funcionario.primerApellido}
-                              ${datosAsignacion.funcionario.segundoApellido}`,
-                            ],
-                            true
-                          )}
-                        </Typography>
-                        <Typography
-                          variant="subtitle2"
-                          color={'text.secondary'}
-                        >
-                          {` CI: ${datosAsignacion.funcionario.nroDocumento} TEL: ${datosAsignacion.funcionario.telefono}`}
-                        </Typography>
-                        <Typography variant={'subtitle2'} color={'teal'}>
-                          {puesto?.nombre ?? ''}
-                        </Typography>
-                      </Grid>
-                    </Grid>
-                  </Box>
-                </Grid>
-                <Grid
-                  item
-                  xl={6}
-                  md={6}
-                  xs={12}
-                  sx={{
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    borderTop: '1px solid gray',
-                  }}
-                >
+      <DialogContent sx={{ paddingY: 0 }}>
+        <Card sx={{ paddingY: 0 }}>
+          <CardContent
+            sx={{
+              paddingX: { md: 0, xs: 4 },
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <Grid
+              container
+              direction="column"
+              spacing={{ xs: 2, sm: 1, md: 2 }}
+            >
+              <>
+                <Grid container display={'flex'} direction={'row'}>
                   <Grid
-                    container
-                    direction={'row'}
-                    sx={{
-                      justifyContent: {
-                        md: 'space-around',
-                        sx: 'space-between',
-                      },
-                    }}
-                    spacing={2}
+                    item
+                    xl={5}
+                    md={5}
+                    xs={12}
+                    display={'flex'}
+                    justifyContent={'center'}
+                    alignItems={'center'}
                   >
-                    <Grid item justifyContent="space-between">
+                    <Avatar
+                      sx={{ width: '150px', height: '150px' }}
+                      src={
+                        datosAsignacion.funcionario.foto
+                          ? URL.createObjectURL(
+                              convertBase64ToBlob(
+                                datosAsignacion.funcionario.foto
+                              )
+                            )
+                          : ''
+                      }
+                    />
+                  </Grid>
+
+                  <Grid
+                    item
+                    container
+                    display={'flex'}
+                    direction={'column'}
+                    xl={7}
+                    md={7}
+                    xs={12}
+                    gap={1}
+                  >
+                    <Grid item>
                       <Typography
                         variant={'subtitle2'}
                         color={'text.secondary'}
                       >
-                        Rol
+                        Puesto
                       </Typography>
                       <Typography variant={'subtitle2'}>
-                        {LibreriaCadena.reemplazarGuionBajoPorEspacio(
-                          datosAsignacion.rol?.rol ?? 'Usuario'
+                        {puesto?.nombre ?? ''}
+                      </Typography>
+                    </Grid>
+                    <Grid item>
+                      <Typography
+                        variant={'subtitle2'}
+                        color={'text.secondary'}
+                      >
+                        Funcionario
+                      </Typography>
+                      <Typography variant={'subtitle2'}>
+                        {LibreriaCadena.concatenarElementos(
+                          [
+                            `${datosAsignacion.funcionario.nombres}
+                              ${datosAsignacion.funcionario.primerApellido}
+                              ${datosAsignacion.funcionario.segundoApellido}`,
+                          ],
+                          true
                         )}
                       </Typography>
                     </Grid>
-                    <Grid item justifyContent="space-between">
-                      <Typography
-                        variant={'subtitle2'}
-                        color={'text.secondary'}
-                      >
-                        Nro. de ítem
-                      </Typography>
-                      <Typography variant={'subtitle2'}>
-                        {datosAsignacion.nroItem}
-                      </Typography>
+                    <Grid
+                      item
+                      container
+                      display={'flex'}
+                      direction={{ md: 'row', xs: 'column' }}
+                      gap={{ md: 5, xs: 1 }}
+                      flexWrap={'wrap'}
+                    >
+                      <Grid item>
+                        <Typography
+                          variant={'subtitle2'}
+                          color={'text.secondary'}
+                        >
+                          CI
+                        </Typography>
+                        <Typography variant="subtitle2">
+                          {`${datosAsignacion.funcionario.nroDocumento}`}
+                        </Typography>
+                      </Grid>
+                      <Grid item>
+                        <Typography
+                          variant={'subtitle2'}
+                          color={'text.secondary'}
+                        >
+                          Teléfono
+                        </Typography>
+                        <Typography variant="subtitle2">
+                          {`${datosAsignacion.funcionario.telefono}`}
+                        </Typography>
+                      </Grid>
+                      <Grid item justifyContent="space-between">
+                        <Typography
+                          variant={'subtitle2'}
+                          color={'text.secondary'}
+                        >
+                          Nro. de ítem
+                        </Typography>
+                        <Typography variant={'subtitle2'}>
+                          {datosAsignacion.nroItem}
+                        </Typography>
+                      </Grid>
                     </Grid>
-                    <Grid item justifyContent="space-between">
-                      <Typography
-                        variant={'subtitle2'}
-                        color={'text.secondary'}
-                      >
-                        Asignación
-                      </Typography>
-                      <Typography variant={'subtitle2'}>
-                        {datosAsignacion.asignacion}
-                      </Typography>
+                    <Grid
+                      item
+                      container
+                      display={'flex'}
+                      direction={{ md: 'row', xs: 'column' }}
+                      gap={{ md: 5, xs: 1 }}
+                      flex={'wrap'}
+                    >
+                      <Grid item justifyContent="space-between">
+                        <Typography
+                          variant={'subtitle2'}
+                          color={'text.secondary'}
+                        >
+                          Rol
+                        </Typography>
+                        <Typography variant={'subtitle2'}>
+                          {LibreriaCadena.reemplazarGuionBajoPorEspacio(
+                            datosAsignacion.rol?.rol ?? 'USUARIO'
+                          )}
+                        </Typography>
+                      </Grid>
+                      <Grid item justifyContent="space-between">
+                        <Typography
+                          variant={'subtitle2'}
+                          color={'text.secondary'}
+                        >
+                          Asignación
+                        </Typography>
+                        <Typography variant={'subtitle2'}>
+                          {datosAsignacion.asignacion !== '-'
+                            ? datosAsignacion.asignacion
+                            : datosAsignacion.tipoAsignacion}
+                        </Typography>
+                      </Grid>
                     </Grid>
-                    {datosAsignacion.fechaInicio &&
-                      datosAsignacion.fechaFin && (
-                        <>
-                          <Grid item>
-                            <Grid container direction={'column'}>
-                              <Typography
-                                variant={'subtitle2'}
-                                color={'text.secondary'}
-                              >{`Tiempo de ${datosAsignacion.asignacion.toLocaleLowerCase()}`}</Typography>
-                              <Grid item justifyContent="space-between">
-                                <Typography variant={'subtitle2'}>
-                                  {`${LibreriaFechas.formatearDDMMYYYY(
-                                    datosAsignacion.fechaInicio
-                                  )} - ${LibreriaFechas.formatearDDMMYYYY(
-                                    datosAsignacion.fechaFin
-                                  )}`}
-                                </Typography>
+                    <Grid
+                      item
+                      container
+                      direction={'row'}
+                      display={'flex'}
+                      gap={5}
+                    >
+                      {datosAsignacion.fechaInicio &&
+                        datosAsignacion.fechaFin && (
+                          <>
+                            <Grid item>
+                              <Grid container direction={'column'}>
+                                <Typography
+                                  variant={'subtitle2'}
+                                  color={'text.secondary'}
+                                >{`Tiempo de ${datosAsignacion.asignacion.toLocaleLowerCase()}`}</Typography>
+                                <Grid item justifyContent="space-between">
+                                  <Typography variant={'subtitle2'}>
+                                    {`${LibreriaFechas.formatearDDMMYYYY(
+                                      datosAsignacion.fechaInicio
+                                    )} - ${LibreriaFechas.formatearDDMMYYYY(
+                                      datosAsignacion.fechaFin
+                                    )}`}
+                                  </Typography>
+                                </Grid>
                               </Grid>
                             </Grid>
-                          </Grid>
-                        </>
-                      )}
+                          </>
+                        )}
+                    </Grid>
                   </Grid>
                 </Grid>
-              </Grid>
-            </CardContent>
-          </Paper>
+              </>
+            </Grid>
+          </CardContent>
         </Card>
       </DialogContent>
       <CustomDialogActions>

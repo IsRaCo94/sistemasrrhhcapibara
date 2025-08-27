@@ -389,22 +389,6 @@ export const TablaPuestos = ({
                                     />
                                   </>
                                 )}
-                              {asignacion.estado !==
-                                EstadosAsignacionPuesto.AUSENTE && (
-                                <IconoTooltip
-                                  id={`asignarCargos-${puesto.id}`}
-                                  name={'Remover Asignacion'}
-                                  titulo={'Remover asignación'}
-                                  color={'primary'}
-                                  accion={() => {
-                                    abrirRemoverAsignacion({
-                                      ...puesto,
-                                      asignacion: asignacion,
-                                    })
-                                  }}
-                                  icono={'person_remove'}
-                                />
-                              )}
                               <IconoTooltip
                                 id={`verPuesto-${puesto.id}`}
                                 titulo={'Ver detalle de asignación'}
@@ -432,6 +416,22 @@ export const TablaPuestos = ({
                                   }}
                                   icono={'edit'}
                                   name={'Editar asignación'}
+                                />
+                              )}
+                              {asignacion.estado !==
+                                EstadosAsignacionPuesto.AUSENTE && (
+                                <IconoTooltip
+                                  id={`asignarCargos-${puesto.id}`}
+                                  name={'Remover Asignacion'}
+                                  titulo={'Remover asignación'}
+                                  color={'error'}
+                                  accion={() => {
+                                    abrirRemoverAsignacion({
+                                      ...puesto,
+                                      asignacion: asignacion,
+                                    })
+                                  }}
+                                  icono={'person_remove'}
                                 />
                               )}
                             </Box>

@@ -2476,7 +2476,7 @@ export const ModalPermiso = ({
         </Grid>
       </AlertDialog>
       <form>
-        <DialogContent dividers>
+        <DialogContent>
           <Stepper activeStep={pasoActivo} sx={{ py: 1 }} alternativeLabel>
             {pasos.map((label) => (
               <Step key={label}>

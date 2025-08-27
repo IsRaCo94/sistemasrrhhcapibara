@@ -458,7 +458,7 @@ export const VistaModalBoletaDeSalida = ({
   return (
     <>
       <form onSubmit={handleSubmit(previsualizarReporte)}>
-        <DialogContent dividers>
+        <DialogContent>
           <Grid container direction={'column'} justifyContent="space-evenly">
             <FormControl>
               <FormLabel id="grupo-botones-rango">

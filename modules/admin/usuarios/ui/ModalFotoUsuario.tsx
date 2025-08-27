@@ -49,7 +49,7 @@ export const ModalFotoUsuario = ({
   }, [])
   return (
     <>
-      <DialogContent dividers>
+      <DialogContent>
         <Card>
           <Paper>
             <CardContent>

@@ -802,7 +802,7 @@ export const VistaModalStepUsuario = ({
         ))}
       </Stepper>
       <form onSubmit={handleSubmit(guardarActualizarUsuario)}>
-        <DialogContent dividers>
+        <DialogContent>
           <Grid container direction={'column'} justifyContent="space-evenly">
             {stepContent(activeStep)}
           </Grid>

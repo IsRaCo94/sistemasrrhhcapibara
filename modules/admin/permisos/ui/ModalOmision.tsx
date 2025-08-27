@@ -420,7 +420,7 @@ export const ModalOmision = ({
   return (
     <>
       <form>
-        <DialogContent dividers>
+        <DialogContent>
           <Grid
             container
             direction={'row'}

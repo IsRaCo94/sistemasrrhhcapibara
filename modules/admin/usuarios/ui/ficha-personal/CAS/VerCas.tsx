@@ -103,7 +103,7 @@ export const VerCas = ({ Cas, accionCerrar, accionCorrecta }: VerCasProps) => {
           sx={{ mt: 2 }}
         >
           <Button variant="outlined" onClick={cerrarVerCas}>
-            Cerrar
+            Cancelar
           </Button>
           <Box>
             <Button variant="outlined" sx={{ mr: 2 }} onClick={verObservacion}>

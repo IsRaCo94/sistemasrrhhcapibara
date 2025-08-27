@@ -129,7 +129,7 @@ function AprobarCumple({
               Rechazar de la solicitud de salida
             </Typography>
           </DialogTitle>
-          <DialogContent dividers>
+          <DialogContent>
             <Grid style={{ display: 'grid' }}>
               <TextField
                 id="observacion"

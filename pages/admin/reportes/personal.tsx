@@ -309,14 +309,18 @@ const Reportes: NextPage = () => {
       <AlertDialog
         isOpen={mostrarAlertaEliminarReporte}
         titulo={'Confirmar Acción'}
-        texto={`¿Está seguro de borrar el reporte?`}
+        texto={`¿Está seguro de eliminar el reporte?`}
       >
         <Grid container justifyContent={'space-between'}>
           <Button variant={'outlined'} onClick={cancelarAlertaEliminarReporte}>
             Cancelar
           </Button>
-          <Button variant={'contained'} onClick={aceptarAlertaEliminarReporte}>
-            Aceptar
+          <Button
+            variant={'contained'}
+            onClick={aceptarAlertaEliminarReporte}
+            color="error"
+          >
+            Si, eliminar
           </Button>
         </Grid>
       </AlertDialog>
@@ -327,7 +331,7 @@ const Reportes: NextPage = () => {
         title={'Reporte'}
         maxWidth="lg"
       >
-        <DialogContent dividers>
+        <DialogContent>
           <Grid item xs={8}>
             <iframe
               title={'Reporte'}

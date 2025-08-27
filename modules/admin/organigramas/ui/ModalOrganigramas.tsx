@@ -78,7 +78,7 @@ export const VistaModalOrganigrama = ({
 
   return (
     <form onSubmit={handleSubmit(guardarActualizarOrganigrama)}>
-      <DialogContent dividers>
+      <DialogContent>
         <Grid container direction={'row'} justifyContent="space-evenly">
           <Grid
             container

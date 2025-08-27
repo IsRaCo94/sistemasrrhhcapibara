@@ -456,6 +456,7 @@ export const CustomDataTableAcordion = ({
                                   color="text.primary"
                                   fontWeight={'medium'}
                                   align={'left'}
+                                  my={1}
                                 >
                                   {columna.nombre}
                                 </Typography>

@@ -808,7 +808,7 @@ const Personal: NextPage = () => {
   }
 
   const reenvioCorreoModal = async (usuario: UsuarioCRUDType) => {
-    setUsuarioEdicion(usuario) 
+    setUsuarioEdicion(usuario)
     setMostrarAlertaReenvioCorreo(true)
   }
 

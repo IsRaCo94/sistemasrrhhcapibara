@@ -8,7 +8,6 @@ export interface BotonCiudadaniaType {
   disabled?: boolean | undefined
   accion: MouseEventHandler<any> | undefined
   fullWidth?: boolean
-  forzarColor?: string
 }
 
 interface ColorButtonProps extends ButtonProps {
@@ -35,19 +34,17 @@ export const BotonCiudadania: FC<PropsWithChildren<BotonCiudadaniaType>> = ({
   disabled,
   children,
   fullWidth,
-  forzarColor,
 }) => {
   return (
     <ColorButton
       type="button"
       size="small"
-      sx={{ borderRadius: 4 }}
+      sx={{ borderRadius: 3 }}
       variant="contained"
       fullWidth={fullWidth}
       style={{ textTransform: 'none' }}
       disabled={disabled}
       onClick={accion}
-      forzarColor={forzarColor}
     >
       {children}
     </ColorButton>

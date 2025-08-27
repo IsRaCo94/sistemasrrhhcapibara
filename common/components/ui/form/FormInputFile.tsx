@@ -243,7 +243,7 @@ const FormInputFile = <T extends FieldValues>({
         title={'Documento adjunto'}
         maxWidth="lg"
       >
-        <DialogContent dividers>
+        <DialogContent>
           <Grid item xs={12}>
             <PdfPreview archivo={archivoEdicion} />
           </Grid>

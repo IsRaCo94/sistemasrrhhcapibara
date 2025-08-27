@@ -839,7 +839,7 @@ export const ModalOmisionRevision = ({
         title={title}
       >
         <form>
-          <DialogContent dividers={true}>
+          <DialogContent>
             <DatosRevisor />
             <DatosLLenadosPorRevisor />
           </DialogContent>

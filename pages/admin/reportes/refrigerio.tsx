@@ -414,8 +414,12 @@ const Reportes: NextPage = () => {
           <Button variant={'outlined'} onClick={cancelarAlertaEliminarReporte}>
             Cancelar
           </Button>
-          <Button variant={'contained'} onClick={aceptarAlertaEliminarReporte}>
-            Aceptar
+          <Button
+            variant={'contained'}
+            onClick={aceptarAlertaEliminarReporte}
+            color="error"
+          >
+            Si, eliminar
           </Button>
         </Grid>
       </AlertDialog>
@@ -426,7 +430,7 @@ const Reportes: NextPage = () => {
         title={'Reporte'}
         maxWidth="lg"
       >
-        <DialogContent dividers>
+        <DialogContent>
           <Grid item xs={8}>
             <iframe
               title={'Reporte'}

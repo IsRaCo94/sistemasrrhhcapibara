@@ -116,7 +116,7 @@ export const VistaModalComision = ({
 
   return (
     <form onSubmit={handleSubmit(guardarActualizarRespaldosAsistencia)}>
-      <DialogContent dividers>
+      <DialogContent>
         <Grid container spacing={1}>
           <Grid item container spacing={1}>
             <Grid item xs={12}>

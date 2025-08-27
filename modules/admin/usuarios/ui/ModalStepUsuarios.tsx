@@ -391,11 +391,13 @@ export const VistaModalStepUsuario = ({
           </Grid>
           <Grid item xs={12} md={12}>
             <Alert severity="info" sx={{ mt: 1, mb: 2 }}>
-              La verificación de identidad con SEGIP{' '}
-              {ConfiguracionAplicacion.SEGIP ===
-              Constantes.configuracionAplicacion
-                ? 'está habilitado'
-                : 'no está habilitado.'}
+              <Typography variant="subtitle2">
+                La verificación de identidad con SEGIP{' '}
+                {ConfiguracionAplicacion.SEGIP ===
+                Constantes.configuracionAplicacion
+                  ? 'está habilitado'
+                  : 'no está habilitado.'}
+              </Typography>
             </Alert>
             <Typography variant={'subtitle2'} fontWeight={600}>
               Datos adicionales

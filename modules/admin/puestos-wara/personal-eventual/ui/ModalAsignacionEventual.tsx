@@ -111,7 +111,7 @@ export const ModalAsignacionEventual = ({
   return (
     <>
       <form onSubmit={handleSubmit(guardarAsignacionDePuestoEventual)}>
-        <DialogContent dividers>
+        <DialogContent>
           <Grid container spacing={2}>
             <Grid item xs={12} sm={12} md={12}>
               <Paper sx={{ p: 2, borderRadius: '15px' }} variant="outlined">

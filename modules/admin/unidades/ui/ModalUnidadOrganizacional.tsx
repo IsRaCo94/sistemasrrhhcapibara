@@ -12,7 +12,7 @@ export const VistaModalUnidadOrganizacional = ({
 }: ModalOrganismoType) => {
   return (
     <>
-      <DialogContent dividers>
+      <DialogContent>
         {unidadOrganizacional && (
           <Grid
             container

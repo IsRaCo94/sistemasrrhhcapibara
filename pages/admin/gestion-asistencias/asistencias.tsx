@@ -33,6 +33,7 @@ import {
 import { imprimir } from '../../../common/utils/imprimir'
 import {
   Constantes,
+  NombreRoles,
   RolesRol,
   RolesValidosHacerPeticionAASistenciaDeDependientes,
 } from '../../../config'
@@ -96,7 +97,7 @@ const Asistencia: NextPage = () => {
   const xs = useMediaQuery(theme.breakpoints.only('xs'))
   const router = useRouter()
   const { sesionPeticion } = useSession()
-  const { permisoUsuario, rolUsuario } = useAuth()
+  const { permisoUsuario, rolUsuario, usuario } = useAuth()
   const { Alerta } = useAlerts()
   const [loadingExportar, setLoadingExportar] = useState<boolean>(false)
 
@@ -388,6 +389,7 @@ const Asistencia: NextPage = () => {
     },
     xs: xs,
     theme: theme,
+    rolUsuarioArea: rolUsuario?.rol === NombreRoles.INMEDIATO_SUPERIOR,
   })
 
   const cerrarFiltrosAsistencias = async () => {
@@ -612,6 +614,13 @@ de la fecha ${
           filtroFechaHasta={filtroFechaHasta}
           filtroUsuarios={filtroFuncionarios}
           setFiltroObservaciones={handleFiltroObservaciones}
+          unidadArea={
+            rolUsuario && rolUsuario.rol === NombreRoles.INMEDIATO_SUPERIOR
+              ? `AREA DE ${usuario?.puesto.substring(14)}`
+              : rolUsuario?.rol === NombreRoles.SUPERIOR_JERARQUICO
+              ? `UNIDAD ${usuario?.puesto.substring(4)}`
+              : ''
+          }
         />
         <CustomDataTable
           columnas={columnas}

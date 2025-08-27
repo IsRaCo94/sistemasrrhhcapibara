@@ -78,7 +78,7 @@ function ModalFlujoCas({ idCas, accionCancelar }: DetalleflujoSeguimientoType) {
           El CAS aún no ha sido enviado para su aprobación.
         </Box>
       ) : (
-        <DialogContent dividers>
+        <DialogContent>
           <Timeline position="alternate">
             {flujoCas?.length % 2 === 1 ? (
               <TimelineItem key={-1} sx={{ minHeight: 0 }}></TimelineItem>
@@ -106,7 +106,7 @@ function ModalFlujoCas({ idCas, accionCancelar }: DetalleflujoSeguimientoType) {
                           display: 'grid',
                           textAlign: 'left',
                           border: 1,
-                          borderColor: 'gray',
+                          borderColor: 'lightgrey',
                           padding: 2,
                           borderRadius: 1.5,
                         }}
@@ -205,7 +205,7 @@ function ModalFlujoCas({ idCas, accionCancelar }: DetalleflujoSeguimientoType) {
       )}
       <CustomDialogActions>
         <Button variant="outlined" disabled={false} onClick={accionCancelar}>
-          CERRAR
+          Cerrar
         </Button>
       </CustomDialogActions>
     </>

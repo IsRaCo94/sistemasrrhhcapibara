@@ -27,6 +27,7 @@ interface ContenidoTablaType {
   theme?: Theme
   accionEditarHorario?: (asistencia: MisAsistenciasType) => void
   permisoEditar?: boolean
+  rolUsuarioArea?: boolean
 }
 
 export const generarContenidoTabla = ({
@@ -44,6 +45,7 @@ export const generarContenidoTabla = ({
   theme,
   accionEditarHorario,
   permisoEditar,
+  rolUsuarioArea,
 }: ContenidoTablaType) => {
   const corlorBorde =
     xs && theme
@@ -238,8 +240,8 @@ export const generarContenidoTabla = ({
           <IconoTooltip
             id="asignar-horario"
             name="Asignar horario"
-            titulo="Cambiar horario de asistencia"
-            icono="flip_camera_android"
+            titulo="Editar horario de asistencia"
+            icono="edit"
             accion={() => {
               if (accionEditarHorario) accionEditarHorario(asistencia)
             }}
@@ -270,7 +272,8 @@ export const generarContenidoTabla = ({
           nombres={asistencia.usuario.persona.nombres}
           primerApellido={asistencia.usuario.persona.primerApellido}
           segundoApellido={asistencia.usuario.persona.segundoApellido}
-          unidadOrganizacional={obtenerUnidadOrganizacional(asistencia)}
+          unidadOrganizacional={!rolUsuarioArea ? obtenerUnidadOrganizacional(asistencia) : ''}
+          puesto={obtenerPuesto(asistencia)}
         />
       )
     }
@@ -294,6 +297,28 @@ const obtenerUnidadOrganizacional = (asistencia: MisAsistenciasType) => {
     return asignacionPuestoEventual[0].puestoEventual.unidadOrganizacional
       ? asignacionPuestoEventual[0].puestoEventual.unidadOrganizacional.nombre
       : ''
+  }
+  return ''
+}
+
+const obtenerPuesto = (asistencia: MisAsistenciasType) => {
+  const { asignacionPuesto, asignacionPuestoEventual } = asistencia.usuario
+  if (asignacionPuesto && asignacionPuesto.length > 0) {
+    return asignacionPuesto[0].puesto ? asignacionPuesto[0].puesto.nombre : ''
+  }
+
+  if (asignacionPuestoEventual && asignacionPuestoEventual.length > 0) {
+    if (asignacionPuestoEventual[0].puestoEventual) {
+      const puestoCompleto = asignacionPuestoEventual[0].puestoEventual.nombre
+      const partes = puestoCompleto.split(' - ')
+      const puesto = partes.slice(0, 2).join(' - ')
+      return puesto
+    } else {
+      return ''
+    }
+    // return asignacionPuestoEventual[0].puestoEventual
+    //   ? asignacionPuestoEventual[0].puestoEventual.nombre
+    //   : ''
   }
   return ''
 }

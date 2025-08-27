@@ -568,7 +568,7 @@ export const ModalDetallePermiso = ({
 
   return (
     <>
-      <DialogContent dividers>
+      <DialogContent>
         <Grid container>
           <Grid container spacing={2} direction="row">
             {permiso.idSolicitudReferencia && (

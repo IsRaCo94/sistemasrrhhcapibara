@@ -244,13 +244,14 @@ export const FormCas = ({
               id="numeroCas"
               control={control}
               label="Código o número de CAS"
+              placeholder='00000/0000'
               name="numero_cas"
               rules={{
                 required: 'Este campo es requerido',
                 validate: (value) => {
                   const regex = /^[a-zA-Z0-9/-]+$/
                   if (!regex.test(value)) {
-                    return 'El volor no es permitido.'
+                    return 'Este campo contiene caracteres no permitidos.'
                   }
                 },
               }}
@@ -283,7 +284,7 @@ export const FormCas = ({
                         val
                       )
                     )
-                      return 'No puedes ingresar fechas futuras.'
+                      return 'No se puede ingresar fechas futuras.'
                   }
                 },
               }}
@@ -300,7 +301,7 @@ export const FormCas = ({
                 validate: (value) => {
                   const regex = /^[0-9]+$/
                   if (!regex.test(value)) {
-                    return 'El valor debe contener solo números'
+                    return 'Este campo debe contener solo números.'
                   }
                   if (value > 99) {
                     return 'No puede ingresar más de 99 años'
@@ -319,7 +320,7 @@ export const FormCas = ({
                 validate: (value) => {
                   const regex = /^[0-9]+$/
                   if (!regex.test(value)) {
-                    return 'El valor debe contener solo números'
+                    return 'Este campo debe contener solo números.'
                   }
                   if (value > 12) {
                     return 'No puede ingresar más de 12 meses'
@@ -338,7 +339,7 @@ export const FormCas = ({
                 validate: (value) => {
                   const regex = /^[0-9]+$/
                   if (!regex.test(value)) {
-                    return 'El valor debe contener solo números'
+                    return 'Este campo debe contener solo números.'
                   }
                   if (value > 31) {
                     return 'No puede ingresar más de 31 días'

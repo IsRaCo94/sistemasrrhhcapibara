@@ -233,7 +233,7 @@ export const VistaModalReportePersonal = ({
   return (
     <>
       <form onSubmit={handleSubmit(previsualizarReporte)}>
-        <DialogContent dividers>
+        <DialogContent>
           <Grid container direction={'column'} justifyContent="space-evenly">
             <Box height={'10px'} />
             <Grid container direction="row" spacing={{ xs: 2, sm: 1, md: 2 }}>

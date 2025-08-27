@@ -151,7 +151,7 @@ export const VistaModalBiometrico = ({
 
   return (
     <form onSubmit={handleSubmit(guardarActualizarBiometrico)}>
-      <DialogContent dividers>
+      <DialogContent>
         <Grid container direction={'column'} justifyContent="space-evenly">
           <Grid container direction="row" spacing={{ xs: 2, sm: 1, md: 2 }}>
             <Grid item xs={12} sm={12} md={12}>

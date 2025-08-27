@@ -124,7 +124,7 @@ function ModalFlujoSeguimiento({
           La solicitud de salida no ha sido enviada para su aprobación.
         </Box>
       ) : (
-        <DialogContent dividers>
+        <DialogContent>
           <Timeline
             position={xs ? 'right' : 'alternate'}
             sx={
@@ -271,7 +271,7 @@ function ModalFlujoSeguimiento({
       )}
       <CustomDialogActions>
         <Button variant="outlined" disabled={false} onClick={accionCancelar}>
-          CERRAR
+          Cerrar
         </Button>
       </CustomDialogActions>
     </>

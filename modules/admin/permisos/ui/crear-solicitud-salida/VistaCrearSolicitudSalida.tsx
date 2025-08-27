@@ -2864,36 +2864,48 @@ const VistaCrearSolicitudSalida = ({
         </Card>
       ) : null}
 
-      <Grid container mt={1} pb={2} justifyContent={'space-between'}>
-        <Grid item>
-          <Button
-            variant={'outlined'}
-            onClick={() => {
-              CancelarSolicitud()
-            }}
-          >
-            Cancelar
-          </Button>
+      <Card
+        sx={{
+          py: 2,
+          px: 3,
+          borderRadius: 2,
+        }}
+      >
+        <Grid
+          container
+          justifyContent={'space-between'}
+          alignContent={'center'}
+        >
+          <Grid item>
+            <Button
+              variant={'outlined'}
+              onClick={() => {
+                CancelarSolicitud()
+              }}
+            >
+              Cancelar
+            </Button>
+          </Grid>
+          <Grid item display={'flex'} gap={1}>
+            <LoadingButton
+              color="secondary"
+              variant={'contained'}
+              onClick={guardarSolicitudSalida}
+              loading={loadingGuardarEnviarSolicitud}
+            >
+              Guardar
+            </LoadingButton>
+            <LoadingButton
+              color="primary"
+              variant={'contained'}
+              onClick={enviarSolicitudSalida}
+              loading={loadingGuardarEnviarSolicitud}
+            >
+              Enviar
+            </LoadingButton>
+          </Grid>
         </Grid>
-        <Grid item display={'flex'} gap={1}>
-          <LoadingButton
-            color="secondary"
-            variant={'contained'}
-            onClick={guardarSolicitudSalida}
-            loading={loadingGuardarEnviarSolicitud}
-          >
-            Guardar
-          </LoadingButton>
-          <LoadingButton
-            color="primary"
-            variant={'contained'}
-            onClick={enviarSolicitudSalida}
-            loading={loadingGuardarEnviarSolicitud}
-          >
-            Enviar
-          </LoadingButton>
-        </Grid>
-      </Grid>
+      </Card>
       <Backdrop
         sx={{ color: '#fff', zIndex: (theme) => theme.zIndex.drawer + 1 }}
         open={loadingGuardarEnviarSolicitud}

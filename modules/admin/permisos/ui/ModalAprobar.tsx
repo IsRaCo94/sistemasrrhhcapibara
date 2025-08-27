@@ -598,7 +598,7 @@ export const ModalAprobarPermiso = ({
         scroll={scroll}
         fullScreen={fullScreen}
       >
-        <DialogContent dividers>
+        <DialogContent>
           <Grid
             container
             direction={'column'}

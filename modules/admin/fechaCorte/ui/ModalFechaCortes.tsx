@@ -354,7 +354,7 @@ export const VistaModalFechaCorte = ({
 
   return (
     <form onSubmit={handleSubmit(guardarActualizarFechaCorte)}>
-      <DialogContent dividers>
+      <DialogContent>
         {verAlertConfirmacion ? (
           <ListItemText
             primary={
@@ -660,7 +660,7 @@ export const VistaModalFechaCorte = ({
             ? tipoAccion === AccionType.READ
               ? 'Cerrar'
               : 'Cancelar'
-            : 'Cerrar'}
+            : tipoAccion === AccionType.EDIT || tipoAccion === AccionType.CREATE ?  'Cancelar' : 'Cerrar'}
         </Button>
         {tipoAccion !== AccionType.READ && (
           <Button

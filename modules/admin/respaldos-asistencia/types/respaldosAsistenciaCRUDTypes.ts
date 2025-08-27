@@ -18,6 +18,7 @@ export interface RespaldosAsistenciaReadType {
     id: string
     nombre: string
   }
+  mostrarTodos?: boolean
 }
 
 export interface CrearEditarRespaldosAsistenciaCRUDType {

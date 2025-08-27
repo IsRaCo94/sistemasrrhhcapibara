@@ -2,79 +2,188 @@
 
 ## Manual de actualizaciones
 
-[1.10.1] 14/07/2025 DEMO
+[v1.13.4] 20/08/2025
 
 Descripción
 
-- Se corrige el registro de datos laborales para consultores.
+- Se corrige el registro de saldos de vacaciones para gestiones anteriores.
 
 Pasos
 
-1. Bajar cambios de la rama demo
+1. Descargar la última versión v1.13.4
 
 ```
-$ git pull origin demo
+$ git fetch -t
 ```
 
-2. Construír y reiniciar el servicio
-
-[1.1.2] 23/06/2025 DEMO
-
-Descripción
-
-- Se agrega el registro de usuarios por Ciudadanía Digital y validación de usuarios.
-- Se corrige la visulización de solicitudes de salidas enviadas para consolidacion con Recursos Humanos.
-
-Pasos
-
-1. Bajar cambios de la rama demo
+2. Cambiar a la versión v1.13.4
 
 ```
-$ git pull origin demo
-```
-
-2. Copiar las variables de entorno del archivo `.env.sample` al `.env`
-
-```
-NEXT_PUBLIC_SIGLA_ENTIDAD="AGETIC"
-NEXT_PUBLIC_URL_ENTIDAD="https://agetic.gob.bo"
+$ git checkout v1.13.4
 ```
 
 3. Construír y reiniciar el servicio
 
-[1.1.1] 10/06/2025 DEMO
+[v1.13.3] 15/08/2025
 
 Descripción
 
-- Se agrega bandeja para administración de huellas en lectores biométricos ZKTeco.
+- Se corrige la paginación en las bandejas de estudios académicos e idiomas en ficha de personal.
 
 Pasos
 
-1. Bajar cambios de la rama demo
+1. Descargar la última versión v1.13.3
 
 ```
-$ git pull origin demo
+$ git fetch -t
 ```
 
-2. Construír y reiniciar el servicio
+2. Cambiar a la versión v1.13.3
 
-[1.1.0] 23/04/2025 DEMO
+```
+$ git checkout v1.13.3
+```
+
+3. Construír y reiniciar el servicio
+
+[v1.13.2] 15/08/2025
+
+Descripción
+
+- Se corrige la paginación en la bandeja de experiencia laboral en ficha de personal.
+
+Pasos
+
+1. Descargar la última versión v1.13.2
+
+```
+$ git fetch -t
+```
+
+2. Cambiar a la versión v1.13.2
+
+```
+$ git checkout v1.13.2
+```
+
+3. Construír y reiniciar el servicio
+
+[v1.13.1] 15/08/2025
+
+Descripción
+
+- Se corrigen expresiones regulares para validación de campos en ficha de personal.
+- Otras correcciones menores.
+
+Pasos
+
+1. Descargar la última versión v1.13.1
+
+```
+$ git fetch -t
+```
+
+2. Cambiar a la versión v1.13.1
+
+```
+$ git checkout v1.13.1
+```
+
+3. Construír y reiniciar el servicio
+
+[v1.13.0] 13/08/2025
+
+Descripción
+
+- Se agrega la administración de personal registrado a través de Ciudadanía Digital.
+- Otras correcciones menores.
+
+Pasos
+
+1. Descargar la última versión v1.13.0
+
+```
+$ git fetch -t
+```
+
+2. Cambiar a la versión v1.13.0
+
+```
+$ git checkout v1.13.0
+```
+
+3. Verficiar que la variable de entorno en el archivo `.env` tenga el siguiente valor:
+
+```
+NEXT_PUBLIC_CONFIGURACION_APLICACION=CIUDADANIA
+```
+
+4. Construír y reiniciar el servicio
+
+[v1.12.1] 04/08/2025
 
 Descripción
 
 - Se agrega la administración de saldos de vacaciones en la bandeja de personal.
+- Se agrega bandeja para administración de huellas en lectores biométricos ZKTeco.
 
 Pasos
 
-1. Bajar cambios de la rama demo
+1. Cambiar a la versión v1.12.1
 
 ```
-$ git pull origin demo
+$ git checkout v1.12.1
 ```
 
 2. Construír y reiniciar el servicio
 
-[1.0.19] 10/03/2025
+[v1.0.22] 10/06/2025
+
+Descripción
+
+- Se corrige la verificación de horas mínimas y máximas en el envío de solicitudes de salidas.
+
+Pasos
+
+1. Bajar cambios de la rama master
+
+```
+$ git pull origin master
+```
+
+2. Construír y reiniciar el servicio
+
+[v1.0.21] 02/06/2025
+
+Descripción
+
+- Se corrige la validación de horas en la creacion de respaldos de salida.
+
+Pasos
+
+1. Bajar cambios de la rama master
+
+```
+$ git pull origin master
+```
+
+2. Construír y reiniciar el servicio
+
+[v1.0.20] 19/05/2025
+
+Descripción
+
+- Se corrige el listado de fichas de asistencia para los filtros por fechas para usuarios con rol Superior Jerárquico.
+
+Pasos
+
+1. Bajar cambios de la rama master
+
+```
+$ git pull origin master
+```
+
+[v1.0.19] 10/03/2025
 
 Descripción
 
@@ -90,7 +199,7 @@ $ git pull origin master
 
 2. Construír y reiniciar el servicio
 
-[1.0.18] 01/01/2025
+[v1.0.18] 01/01/2025
 
 Descripción
 
@@ -109,7 +218,7 @@ $ git pull origin master
 
 2. Construír y reiniciar el servicio
 
-[1.0.17] 01/01/2025
+[v1.0.17] 01/01/2025
 
 Descripción
 
@@ -126,7 +235,7 @@ $ git pull origin master
 
 2. Construír y reiniciar el servicio
 
-[1.0.16] 19/12/2024
+[v1.0.16] 19/12/2024
 
 Descripción
 
@@ -143,7 +252,7 @@ $ git pull origin master
 
 2. Construír y reiniciar el servicio
 
-[1.0.15] 13/12/2024
+[v1.0.15] 13/12/2024
 
 Descripción
 
@@ -161,7 +270,7 @@ $ git pull origin master
 
 2. Construír y reiniciar el servicio
 
-[1.0.14] 20/11/2024
+[v1.0.14] 20/11/2024
 
 Descripción
 
@@ -178,7 +287,7 @@ $ git pull origin master
 
 2. Construír y reiniciar el servicio
 
-[1.0.13] 14/11/2024
+[v1.0.13] 14/11/2024
 
 Descripción
 
@@ -197,7 +306,7 @@ $ git pull origin master
 
 2. Construír y reiniciar el servicio
 
-[1.0.12] 30/10/2024
+[v1.0.12] 30/10/2024
 
 Descripción
 
@@ -214,7 +323,7 @@ $ git pull origin master
 
 2. Construír y reiniciar el servicio
 
-[1.0.11] 26/10/2024
+[v1.0.11] 26/10/2024
 
 Descripción
 
@@ -238,7 +347,7 @@ $ npm ci
 
 3. Construír y reiniciar el servicio
 
-[1.0.10] 24/10/2024
+[v1.0.10] 24/10/2024
 
 Descripción
 
@@ -255,7 +364,7 @@ $ git pull origin master
 
 2. Construír y reiniciar el servicio
 
-[1.0.9]
+[v1.0.9]
 
 Descripción
 
@@ -272,7 +381,7 @@ $ git pull origin master
 
 2. Construír y reiniciar el servicio
 
-[1.0.8] 23/10/2024
+[v1.0.8] 23/10/2024
 
 Descripción
 
@@ -289,7 +398,7 @@ $ git pull origin master
 
 2. Construír y reiniciar el servicio
 
-[1.0.7] 19/10/2024
+[v1.0.7] 19/10/2024
 
 Descripción
 
@@ -306,7 +415,7 @@ $ git pull origin master
 
 2. Construír y reiniciar el servicio
 
-[1.0.6] 14/10/2024
+[v1.0.6] 14/10/2024
 
 Descripción
 
@@ -323,7 +432,7 @@ $ git pull origin master
 
 2. Construír y reiniciar el servicio
 
-[1.0.5] 10/10/2024
+[v1.0.5] 10/10/2024
 
 Descripción
 
@@ -340,7 +449,7 @@ $ git pull origin master
 
 2. Construír y reiniciar el servicio
 
-[1.0.4] 10/10/2024
+[v1.0.4] 10/10/2024
 
 Descripción
 
@@ -357,7 +466,7 @@ $ git pull origin master
 
 2. Construír y reiniciar el servicio
 
-[1.0.3] 07/10/2024
+[v1.0.3] 07/10/2024
 
 Descripción
 
@@ -376,7 +485,7 @@ $ git pull origin master
 
 2. Construír y reiniciar el servicio
 
-[1.0.2] 03/10/2024
+[v1.0.2] 03/10/2024
 
 Descripción
 
@@ -393,7 +502,7 @@ $ git pull origin master
 
 2. Construír y reiniciar el servicio
 
-[1.0.1] 30/09/2024
+[v1.0.1] 30/09/2024
 
 Descripción
 
@@ -409,7 +518,7 @@ $ git pull origin master
 
 2. Construír y reiniciar el servicio
 
-[1.0.0] 10/07/2024
+[v1.0.0] 10/07/2024
 
 Descripción
 

@@ -89,7 +89,7 @@ export const VistaModalModulo = ({
 
   return (
     <form onSubmit={handleSubmit(guardarActualizarModulo)}>
-      <DialogContent dividers>
+      <DialogContent>
         <Grid container direction={'column'} justifyContent="space-evenly">
           {checked ? (
             <></>

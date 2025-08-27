@@ -146,7 +146,7 @@ export const VistaModalObtenerMarcacion = ({
 
   return (
     <form onSubmit={handleSubmit(obtenerMarcacionesEnRangoFechas)}>
-      <DialogContent dividers>
+      <DialogContent>
         <Grid container direction="row" spacing={1.5} alignItems="center">
           <Grid item xs={12}>
             <Alert severity="info">

@@ -17,6 +17,7 @@ export interface HeadMisAsistenciasProps {
   filtroUsuarios?: string[] | null
   idUsuario?: string
   setFiltroObservaciones: (filtroObservaciones: string) => void
+  unidadArea?: string
 }
 
 type resumenAtributo = {
@@ -77,7 +78,9 @@ const HeadMisAsistencias = ({
   filtroUsuarios,
   idUsuario,
   setFiltroObservaciones,
+  unidadArea,
 }: HeadMisAsistenciasProps) => {
+  
   const { Alerta } = useAlerts()
   const [minimizarContadores, setMinimizarContadores] = useState(true)
 
@@ -173,13 +176,14 @@ const HeadMisAsistencias = ({
       alignItems="flex-start"
       direction="row"
     >
-      <Grid item xs={12} md={12} lg={3} xl={3}>
+      <Grid item xs={12} md={12} lg={4} xl={4}>
         <Typography variant="h5" fontWeight={600}>
           {titulo}
         </Typography>
         {subTitulo && <Typography variant="subtitle2">{subTitulo}</Typography>}
+        {unidadArea && <Typography variant="subtitle2">{unidadArea}</Typography>}
       </Grid>
-      <Grid item xs={12} md={12} lg={9} xl={9}>
+      <Grid item xs={12} md={12} lg={8} xl={8}>
         <Grid
           container
           spacing={1}
@@ -214,7 +218,7 @@ const HeadMisAsistencias = ({
           {resumenMiAsistencia?.ausencias && (
             <Grid
               item
-              sx={{ cursor: 'pointer' }}
+              sx={{ cursor: 'pointer'}}
               onClick={() => {
                 actualizarFiltro(TiposObservacion.AUSENCIA)
               }}

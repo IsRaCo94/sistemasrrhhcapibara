@@ -201,7 +201,7 @@ export const ModalAsignacionComision = ({
         handleClose={accionCancelarWrap}
       >
         <form>
-          <DialogContent dividers>
+          <DialogContent>
             <Grid container spacing={2}>
               <Grid item xs={12}>
                 <Typography variant="subtitle2" color={'text.secondary'}>
@@ -269,13 +269,12 @@ export const ModalAsignacionComision = ({
                 !puesto?.asignacion.idAsignacionOriginal && (
                   <>
                     <Grid item xs={12}>
-                      <Divider />
                       <Typography
                         variant="subtitle2"
                         fontWeight={600}
                         sx={{ mt: 1 }}
                       >
-                        ASIGNAR COMISIÓN
+                        Asignar Comisión
                       </Typography>
                     </Grid>
                     <Grid item xs={12}>

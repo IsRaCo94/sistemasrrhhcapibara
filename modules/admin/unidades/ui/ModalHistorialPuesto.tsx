@@ -105,7 +105,7 @@ export const ModalHistorialPuesto = ({
         scroll="paper"
         maxWidth="md"
       >
-        <DialogContent dividers>
+        <DialogContent>
           {puesto ? (
             <Grid container spacing={1} item xs={12}>
               <Grid item xs={12} md={6}>

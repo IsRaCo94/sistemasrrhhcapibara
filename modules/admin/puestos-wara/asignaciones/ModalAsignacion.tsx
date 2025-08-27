@@ -143,16 +143,14 @@ export const VistaModalAsignacion = ({
   return (
     <>
       <form onSubmit={handleSubmit(guardarAsignacionDePuesto)}>
-        <DialogContent dividers>
+        <DialogContent>
           <Grid container spacing={2}>
             <Grid item xs={12} sm={12} md={12}>
-              <Grid container>
+              <Grid container spacing={2}>
                 <Grid item xs={12} md={12}>
                   <Typography variant="subtitle2" color={'text.secondary'}>
                     Puesto
                   </Typography>
-                </Grid>
-                <Grid item xs={12} md={12}>
                   <Typography variant="subtitle2">{puesto?.nombre}</Typography>
                 </Grid>
                 <Grid item xs={12} md={6}>
@@ -203,11 +201,10 @@ export const VistaModalAsignacion = ({
                     Rol del titular
                   </Typography>
                   <Typography variant="subtitle2">
-                    {puesto?.asignacion.rol?.rol}
+                    {LibreriaCadena.reemplazarGuionBajoPorEspacio(puesto?.asignacion.rol?.rol)}
                   </Typography>
                 </Grid>
               )}
-            <Grid item xs={12}>
               {typeof puesto?.asignacion === 'string' && (
                 <FormInputDropdownFilter
                   id={'idUsuario'}
@@ -237,31 +234,29 @@ export const VistaModalAsignacion = ({
                   )}
                 />
               )}
-            </Grid>
-            <Grid item xs={12}>
-              {(typeof puesto?.asignacion === 'string' ||
-                (typeof puesto?.asignacion !== 'string' &&
-                  !puesto?.asignacion?.rol)) && (
-                <FormInputDropdown
-                  id={'idRol'}
-                  name="idRol"
-                  control={control}
-                  label="Rol"
-                  options={roles.map((rol, indexrol) => {
-                    return {
-                      key: `rol-${rol.id}-${indexrol}`,
-                      label: `${LibreriaCadena.reemplazarGuionBajoPorEspacio(
-                        rol.rol
-                      )}`,
-                      value: rol.id,
-                      data: `${rol.tipoParticipacion}`,
-                    }
-                  })}
-                  textoToolTip="Asignación de roles exclusiva para puestos y cargos con responsabilidades de liderazgo y supervisión"
-                  segundoLabel="(opcional)"
-                />
-              )}
-            </Grid>
+            {(typeof puesto?.asignacion === 'string' ||
+              (typeof puesto?.asignacion !== 'string' &&
+                !puesto?.asignacion?.rol)) && (
+              <FormInputDropdown
+                id={'idRol'}
+                name="idRol"
+                control={control}
+                label="Rol"
+                options={roles.map((rol, indexrol) => {
+                  return {
+                    key: `rol-${rol.id}-${indexrol}`,
+                    label: `${LibreriaCadena.reemplazarGuionBajoPorEspacio(
+                      rol.rol
+                    )}`,
+                    value: rol.id,
+                    data: `${rol.tipoParticipacion}`,
+                  }
+                })}
+                textoToolTip="Asignación de roles exclusiva para puestos y cargos con responsabilidades de liderazgo y supervisión"
+                segundoLabel="(opcional)"
+              />
+            )}
+
             <Grid item xs={12} sm={12} md={12}>
               <FormInputText
                 id={'nroItem'}
