@@ -7,7 +7,7 @@
     "plugins": ["@nestjs/swagger/plugin"],
     "assets": [
       {
-        "include": "**/*.{conf,csv,odt,ods,docx}",
+        "include": "**/*.{png,conf,csv,odt,ods,docx}",
         "outDir": "dist/src",
         "watchAssets": true
       }

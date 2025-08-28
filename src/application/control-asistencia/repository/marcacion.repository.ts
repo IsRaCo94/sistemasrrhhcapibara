@@ -256,4 +256,22 @@ export class MarcacionRepository {
       .orderBy('marcacion.id', Order.ASC)
       .getRawMany()
   }
+
+  async eliminarMarcacionesPorFecha(
+    fecha: string,
+    idUsuarioMarcacion: string,
+    transaccion?: EntityManager
+  ) {
+    const manager = transaccion ?? this.dataSource.manager
+
+    await manager
+      .createQueryBuilder()
+      .delete()
+      .from(Marcacion)
+      .where('fecha = :fecha', { fecha })
+      .andWhere('idUsuarioMarcacion = :idUsuarioMarcacion', {
+        idUsuarioMarcacion,
+      })
+      .execute()
+  }
 }

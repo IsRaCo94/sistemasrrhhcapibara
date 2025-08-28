@@ -1,3 +1,4 @@
+import { IsBoolean } from 'class-validator'
 import { criterioDuracion } from '../../../common/constants/generacion.token.rol'
 import { IsNotEmpty, IsNumber, IsString } from '../../../common/validation'
 
@@ -23,4 +24,28 @@ export class GeneraTokenRolDto {
   @IsNumber()
   @IsNotEmpty()
   idrol: number
+}
+
+export class activarInactivarTokenDto {
+  @IsNotEmpty()
+  @IsBoolean()
+  activar: boolean
+}
+
+export class ParamhashToken {
+  @IsNotEmpty()
+  @IsString()
+  hash: string
+}
+
+export enum StatusTokensProcesados {
+  CREATE = 'CREADO',
+  ACTIVE = 'ACTIVO',
+  INACTIVE = 'INACTIVO',
+  PENDING = 'PENDIENTE',
+}
+
+export enum AccionesTokensProcesados {
+  REFRESH = 'REFRESH',
+  GENERARDO = 'GENERADO',
 }

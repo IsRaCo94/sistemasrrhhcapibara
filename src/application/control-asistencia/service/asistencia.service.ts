@@ -79,7 +79,9 @@ import {
   InasistenciaType,
   AtrasoMinutosFuncion,
   FeriadoFuncion,
+  LlamadaAtencionType,
 } from './observaciones.type'
+import { MarcacionRepository } from '../repository/marcacion.repository'
 
 @Injectable()
 export class AsistenciaService extends BaseService {
@@ -99,7 +101,8 @@ export class AsistenciaService extends BaseService {
     private asignacionPuestoService: AsignacionPuestoService,
     private unidadOrganizacionalService: UnidadOrganizacionalService,
     private registroService: RegistroService,
-    private horarioService: HorarioService
+    private horarioService: HorarioService,
+    private marcacionRepository: MarcacionRepository
   ) {
     super()
   }
@@ -474,7 +477,9 @@ export class AsistenciaService extends BaseService {
 
         await this.asistenciaRepository.crear(asistencia, USUARIO_SISTEMA)
         this.logger.info(
-          `Se creó la ficha de asistencia (${fechaActualYYYYMMDD}) para el usuario: ${idUsuario}.`
+          `Se creó la ficha de asistencia del día ${DateService.formatearFechaDDMMYYYY(
+            fechaActualYYYYMMDD
+          )} (idUsuario: ${idUsuario}).`
         )
       } else {
         const { asistencia_id: idAsistencia, horario_id: idHorario } =
@@ -1213,12 +1218,21 @@ export class AsistenciaService extends BaseService {
             }
           })
           if (arraySalidas.length > 0) {
-            MarcacionOficialSolicitud.entradaObservacion.push(AusenciaType)
-            entradaObservacion.marcacionInicio =
+            const ultimaMarcacionSalida =
               arraySalidas[arraySalidas.length - 1].marcado
-            arrayDeMarcacionesValidasSalida.push(
-              arraySalidas[arraySalidas.length - 1].marcado
-            )
+            if (
+              !HorarioHoraService.HoraEstaEntreRango(
+                entradaObservacion.horaInicio,
+                entradaObservacion.horaFin,
+                ultimaMarcacionSalida
+              )
+            ) {
+              MarcacionOficialSolicitud.entradaObservacion.push(
+                LlamadaAtencionType
+              )
+            } else {
+              entradaObservacion.marcacionInicio = ultimaMarcacionSalida
+            }
           }
         } else {
           entradaObservacion.marcacionInicio =
@@ -3820,6 +3834,11 @@ export class AsistenciaService extends BaseService {
     const opEliminarAsistencia = async (transaccion: EntityManager) => {
       await this.registroService.eliminarPorIdAsistencia(id, transaccion)
       await this.asistenciaRepository.eliminarAsistencia(id, transaccion)
+      await this.marcacionRepository.eliminarMarcacionesPorFecha(
+        asistencia.fecha,
+        String(asistencia.idUsuario),
+        transaccion
+      )
     }
     return this.asistenciaRepository.runTransaction(opEliminarAsistencia)
   }

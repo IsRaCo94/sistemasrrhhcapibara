@@ -106,3 +106,15 @@ export class UnidadOrganizacionalSincronizadaDto {
 
   estado?: string
 }
+
+export class UnidadesDto {
+  id: string
+  nombre: string
+  sigla: string
+}
+
+export class AreasDto {
+  id: string
+  nombre: string
+  sigla: string
+}

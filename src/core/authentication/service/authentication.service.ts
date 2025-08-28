@@ -18,9 +18,17 @@ import { PersonaDto } from '../../usuario/dto/persona.dto'
 import { ConfigService } from '@nestjs/config'
 import { TemplateEmailService } from '../../../common/templates/templates-email.service'
 import { Usuario } from '../../../core/usuario/entity/usuario.entity'
-import { CambioRolDto, GeneraTokenRolDto } from '../dto/index.dto'
+import {
+  AccionesTokensProcesados,
+  activarInactivarTokenDto,
+  CambioRolDto,
+  GeneraTokenRolDto,
+} from '../dto/index.dto'
 import { criterioDuracion } from '../../../common/constants/generacion.token.rol'
 import { ExternalServiceException } from '../../../common/exceptions/external-service.exception'
+import { TokensProcesadosRepository } from '../repository/tokensProcesados.repository'
+import { PaginacionQueryDto } from 'src/common/dto/paginacion-query.dto'
+import { CryptoService } from './cifrarToken.service'
 
 @Injectable()
 export class AuthenticationService extends BaseService {
@@ -30,6 +38,8 @@ export class AuthenticationService extends BaseService {
     private readonly jwtService: JwtService,
     private readonly refreshTokensService: RefreshTokensService,
     private readonly mensajeriaService: MensajeriaService,
+    private tokensProcesadosRepository: TokensProcesadosRepository,
+    private readonly cryptoService: CryptoService,
     @Inject(ConfigService) private readonly configService: ConfigService
   ) {
     super()
@@ -263,8 +273,8 @@ export class AuthenticationService extends BaseService {
     }
   }
 
-  async CrearTokenConRol(data: GeneraTokenRolDto) {
-    this.validarDatosAlGenerarToken(data)
+  async CrearTokenConRol(data: GeneraTokenRolDto, usuarioAuditoria: string) {
+    await this.validarDatosAlGenerarToken(data)
 
     const response = await this.usuarioService.buscarRolPorId(
       String(data.idrol)
@@ -272,39 +282,94 @@ export class AuthenticationService extends BaseService {
     if (!response) {
       throw new UnauthorizedException(`El rol no existe.`)
     }
+
     const rol = { idRol: response.id, rol: response.rol, roles: [response.rol] }
 
     const segundosEnDia = 60 * 60 * 24
-    if (data.criterio === criterioDuracion.DIAS) {
-      const segundosTokenDia = data.cantidad * segundosEnDia
-      const token = {
-        access_token: this.jwtService.sign(rol, {
-          expiresIn: segundosTokenDia,
-        }),
-      }
-      return { access_token: token }
+    let segundosExpiracion: number
+
+    switch (data.criterio) {
+      case criterioDuracion.DIAS:
+        segundosExpiracion = data.cantidad * segundosEnDia
+        break
+      case criterioDuracion.MESES:
+        segundosExpiracion = data.cantidad * 30 * segundosEnDia
+        break
+      case criterioDuracion.ANOS:
+        segundosExpiracion = data.cantidad * 365 * segundosEnDia
+        break
+      default:
+        throw new UnauthorizedException(`Criterios no válidos`)
     }
 
-    if (data.criterio === criterioDuracion.MESES) {
-      const segundosTokenMes = data.cantidad * 30 * segundosEnDia
-      const token = {
-        access_token: this.jwtService.sign(rol, {
-          expiresIn: segundosTokenMes,
-        }),
+    const tokenPlano = this.jwtService.sign(rol, {
+      expiresIn: segundosExpiracion,
+    })
+    const infoToken: any = this.jwtService.decode(tokenPlano, {
+      complete: true,
+    })
+    const signature = infoToken?.signature ?? null
+
+    const tokenCifrado = this.cryptoService.encrypt(tokenPlano)
+
+    await this.usuarioService.registrarTokenGenerado(
+      tokenCifrado,
+      signature,
+      usuarioAuditoria
+    )
+    return { access_token: tokenPlano }
+  }
+
+  async listarTokensProcesador(
+    paginacion: PaginacionQueryDto
+  ): Promise<[any[], number]> {
+    const [tokens, total] =
+      await this.tokensProcesadosRepository.ListarTokensGenerados(
+        paginacion,
+        AccionesTokensProcesados.GENERARDO
+      )
+
+    const tokensConFechaValidez = tokens.map((tokenObj) => {
+      try {
+        // 1. Descifrar el token antes de decodificarlo
+        const tokenDescifrado = this.cryptoService.decrypt(tokenObj.token)
+
+        // 2. Decodificar el token descifrado
+        const payload: any = this.jwtService.decode(tokenDescifrado)
+
+        // 3. Obtener fecha de validez
+        const fechaValidez = payload?.exp ? new Date(payload.exp * 1000) : null
+
+        return {
+          ...tokenObj,
+          fechaValidez,
+        }
+      } catch (error) {
+        return {
+          ...tokenObj,
+          fechaValidez: null,
+        }
       }
-      return { access_token: token }
+    })
+
+    return [tokensConFechaValidez, total]
+  }
+
+  async activarInactivarToken(
+    hashToken: string,
+    body: activarInactivarTokenDto,
+    usuarioAuditoria: string
+  ) {
+    const token = await this.tokensProcesadosRepository.buscarPorHash(hashToken)
+    if (!token) {
+      throw new PreconditionFailedException('No existe ese token.')
     }
 
-    if (data.criterio === criterioDuracion.ANOS) {
-      const segundosTokenMes = data.cantidad * 365 * segundosEnDia
-      const token = {
-        access_token: this.jwtService.sign(rol, {
-          expiresIn: segundosTokenMes,
-        }),
-      }
-      return { access_token: token }
-    }
-    throw new UnauthorizedException(`Criterios no validos`)
+    return this.tokensProcesadosRepository.ActivarInactivarToken(
+      hashToken,
+      body.activar,
+      usuarioAuditoria
+    )
   }
 
   validarDatosAlGenerarToken(datos: GeneraTokenRolDto) {
@@ -346,5 +411,15 @@ export class AuthenticationService extends BaseService {
         'Solo se Puede Generar Token de 1 a 365 dias de vigencia.'
       )
     }
+  }
+
+  async obtenerTokenPorHash(hashToken: string) {
+    const token = await this.tokensProcesadosRepository.buscarPorHash(hashToken)
+    if (!token) {
+      throw new PreconditionFailedException('No existe ese token.')
+    }
+
+    const tokenValido = this.cryptoService.decrypt(token.token)
+    return tokenValido
   }
 }

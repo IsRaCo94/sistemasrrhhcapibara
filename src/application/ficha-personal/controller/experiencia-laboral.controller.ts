@@ -114,11 +114,23 @@ export class ExperienciaLaboralController extends BaseController {
     return resultado
   }
 
-  @Delete('/activarDesctivar/:id')
-  async activarDesactivarEstudiosAcademicos(
+  @Patch('/activarDesactivar/:id')
+  async activarDesactivarExperienciaLaboral(
     @Req() req,
     @Param() param: ParamIdDto
   ) {
+    const { id } = param
+    const usuarioAuditoria = this.getUser(req)
+    const resultado =
+      await this.experienciaLaboralService.cambiarEstadoEstudioAcademico(
+        id,
+        usuarioAuditoria
+      )
+    return resultado
+  }
+
+  @Delete('/eliminar/:id')
+  async eliminarExperienciaLaboral(@Req() req, @Param() param: ParamIdDto) {
     const { id } = param
     const usuarioAuditoria = this.getUser(req)
     const rolToken = this.getRol(req)

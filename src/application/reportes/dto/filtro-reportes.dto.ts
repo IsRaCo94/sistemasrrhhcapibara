@@ -96,3 +96,39 @@ export class bodyGenerarReporteEstructuraOrganizacionalDto {
   @IsString()
   tipoAsignacion: string
 }
+
+export class bodyGenerarReporteSaldoVacacionesDto {
+  @IsNotEmpty()
+  @IsString()
+  tipoArchivo: string
+
+  @IsNotEmpty()
+  @IsArray()
+  gestionesIds: string[]
+
+  @IsNotEmpty()
+  @IsArray()
+  unidadesOrganizacionalesIds: string[]
+}
+
+export class cuerpoGenerarReporteSaldoVacacionesDto {
+  @IsNotEmpty()
+  @IsString()
+  tipoArchivo: string
+
+  @IsNotEmpty()
+  @IsArray()
+  gestionesIds: number[]
+
+  @IsNotEmpty()
+  @IsNumberString()
+  gestionId: string
+
+  @IsNotEmpty()
+  @IsArray()
+  cargosIds: string[]
+
+  @IsNotEmpty()
+  @IsArray()
+  unidadesOrganizacionalesIds: string[]
+}

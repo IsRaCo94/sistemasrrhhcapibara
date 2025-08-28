@@ -77,9 +77,10 @@ export class DatosLaboralesRepository {
 
   async listarPorFichaPersonal(
     idFichaPersonal: string,
-    paginacionQueryDto: filtroDatoLaboralDto
+    paginacionQueryDto: filtroDatoLaboralDto,
+    roltoken?: string
   ) {
-    const { limite, saltar, Estado } = paginacionQueryDto
+    const { limite, saltar } = paginacionQueryDto
     const query = this.dataSource
       .getRepository(DatoLaboral)
       .createQueryBuilder('datosLaborales')
@@ -139,15 +140,15 @@ export class DatosLaboralesRepository {
       .where('datosLaborales.idFichaPersonal = :idFichaPersonal', {
         idFichaPersonal,
       })
-    if (Estado) {
-      query.andWhere('datosLaborales.estado = :estado', {
-        estado: Estado,
+    if (roltoken !== 'RECURSOS_HUMANOS') {
+      query.andWhere('datosLaborales.estado != :estatus', {
+        estatus: DatosLaboralesEstado.INACTIVE,
       })
     }
-    query.andWhere('datosLaborales.estado != :estatus', {
-      estatus: DatosLaboralesEstado.INACTIVE,
-    })
-    query.limit(limite).offset(saltar).orderBy('datosLaborales.id', Order.ASC)
+    query
+      .limit(limite)
+      .offset(saltar)
+      .orderBy('datosLaborales.fechaIngreso', Order.ASC)
     return await query.getManyAndCount()
   }
 
@@ -192,7 +193,7 @@ export class DatosLaboralesRepository {
       .andWhere('datosLaborales.estado = :estado', {
         estado: Status.ACTIVE,
       })
-      .orderBy('datosLaborales.fechaIngreso', 'DESC')
+      .orderBy('datosLaborales.fechaIngreso', 'ASC')
       .addOrderBy('datosLaborales.fechaDesvinculacion', 'DESC')
     return await query.getManyAndCount()
   }
@@ -267,7 +268,11 @@ export class DatosLaboralesRepository {
     return await query.getOne()
   }
 
-  async obtenerUsuariosConFechaCumplimiento(mes: number, dia: number) {
+  async obtenerUsuariosConFechaCumplimiento(
+    mes: number,
+    dia: number,
+    idUsuario?: string
+  ) {
     const gestion = DateService.obtenerGestionActual()
     const query = this.dataSource
       .getRepository(DatoLaboral)
@@ -298,7 +303,37 @@ export class DatosLaboralesRepository {
       .andWhere('datosLaborales.tipoMovimiento =:movimiento', {
         movimiento: TiposMovimientosItem.INCORPORACION,
       })
-      .orderBy('datosLaborales.fechaIngreso', Order.DESC)
+
+    if (idUsuario)
+      query
+        .andWhere('fichaPersonal.id  = :idUsuario', { idUsuario })
+        .orderBy('datosLaborales.fechaIngreso', Order.DESC)
     return await query.getMany()
+  }
+
+  async existeDatoLaboralEnFechas(
+    idFichaPersonal: string,
+    fechaIngreso: string,
+    fechaDesvinculacion?: string
+  ): Promise<boolean> {
+    const query = this.dataSource
+      .getRepository(DatoLaboral)
+      .createQueryBuilder('datosLaborales')
+      .select('1')
+      .where('datosLaborales.fechaIngreso = :fechaIngreso', { fechaIngreso })
+      .andWhere('datosLaborales.idFichaPersonal = :idFichaPersonal', {
+        idFichaPersonal,
+      })
+      .andWhere('datosLaborales.estado != :estado', { estado: Status.INACTIVE })
+
+    if (fechaDesvinculacion) {
+      query.andWhere(
+        'datosLaborales.fechaDesvinculacion = :fechaDesvinculacion',
+        { fechaDesvinculacion }
+      )
+    }
+
+    const existe = await query.getRawOne()
+    return !!existe
   }
 }

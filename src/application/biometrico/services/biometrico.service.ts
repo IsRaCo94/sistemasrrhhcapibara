@@ -554,6 +554,8 @@ export class BiometricoService extends BaseService {
 
   async verificarConexionBiometrico(id: string, idUsuarioMarcacion?: string) {
     let ip: null | string = null
+    let nombre: null | string = null
+    let tipo: null | string = null
     try {
       const biometrico = await this.biometricoRepository.biometricosEnLinea(id)
       if (!biometrico)
@@ -562,6 +564,8 @@ export class BiometricoService extends BaseService {
         )
 
       ip = biometrico.url
+      nombre = biometrico.nombre
+      tipo = biometrico.tipo
 
       if (biometrico.tipo === TiposBiometricos.AGETIC && !idUsuarioMarcacion) {
         const tokenSesion = await this.obtenerTokenSesion(biometrico)
@@ -655,7 +659,9 @@ export class BiometricoService extends BaseService {
         )
       }
     } catch (error) {
-      this.logger.warn(`${Messages.FINGERPRINT_CONNECTION_ERROR}: ${error}`)
+      this.logger.warn(
+        `[${tipo}][${ip} ${nombre}] ${Messages.FINGERPRINT_CONNECTION_ERROR}: ${error}`
+      )
       return { estado: EstadosConexionBiometricos.OFF_LINE }
     }
   }

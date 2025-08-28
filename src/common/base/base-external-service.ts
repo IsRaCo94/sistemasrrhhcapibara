@@ -44,13 +44,11 @@ export class BaseExternalService extends BaseService {
         errorMessage: 'Error desconocido',
       }
 
-      // TYPED ERROR
       if (!error || typeof error !== 'object') {
         this.logger.error(requestInfo)
         return requestInfo
       }
 
-      // CONEXION ERROR
       if (!(error instanceof AxiosError) || !error.response) {
         if (
           [
@@ -71,7 +69,6 @@ export class BaseExternalService extends BaseService {
 
       requestInfo.response = error.response
 
-      // IOP ERROR tipo 1 body = { message: "detalle del error" }
       if (
         opt.validarIOP &&
         error.response &&
@@ -86,7 +83,6 @@ export class BaseExternalService extends BaseService {
         return requestInfo
       }
 
-      // IOP ERROR tipo 2 body = { data: "detalle del error" }
       if (
         opt.validarIOP &&
         error.response &&
@@ -101,7 +97,6 @@ export class BaseExternalService extends BaseService {
         return requestInfo
       }
 
-      // UPSTREAM ERROR
       if (
         error.response &&
         error.response.data === 'The upstream server is timing out'
@@ -111,7 +106,6 @@ export class BaseExternalService extends BaseService {
         return requestInfo
       }
 
-      // AXIOS ERROR
       requestInfo.errorMessage = `AxiosError ${requestInfo.response.status}`
       this.logger.error(requestInfo)
       return requestInfo

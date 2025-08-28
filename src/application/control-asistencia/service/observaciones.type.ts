@@ -11,6 +11,17 @@ export const AusenciaType = {
   justificacion: null,
 }
 
+export const LlamadaAtencionType = {
+  cite: '',
+  horaFin: '',
+  horaInicio: '',
+  horaOmision: '',
+  sigla: '',
+  tipo: '',
+  observacion: AusenciaAsistenciaType.LLAMADA_ATENCION,
+  justificacion: null,
+}
+
 export const OmisionType = {
   cite: '',
   horaFin: '',

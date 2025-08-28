@@ -84,7 +84,6 @@ export class HTMLPdfService {
     }
   }
 
-  // Convierte archivo imagen a base64
   static convertirArchivoABase64(rutaArchivo: string): string {
     try {
       const data = fs.readFileSync(rutaArchivo)
@@ -94,7 +93,6 @@ export class HTMLPdfService {
     }
   }
 
-  // Convierte la cadena base64 en un búfer utilizando Buffer
   static convertirBase64Buffer(base64String: string): Buffer {
     return Buffer.from(base64String, 'base64')
   }

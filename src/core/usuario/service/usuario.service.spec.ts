@@ -165,7 +165,6 @@ describe('UsuarioService', () => {
               .mockReturnValueOnce({ id: TextService.generateUuid() })
               .mockReturnValueOnce(undefined),
             crear: jest.fn(() => resUsuarioCrear),
-            // preload: jest.fn(() => resUsuarioActivar),
             findOne: jest
               .fn()
               .mockReturnValueOnce(resUsuarioActivar)

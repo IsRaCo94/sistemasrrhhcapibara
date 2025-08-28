@@ -7,6 +7,7 @@ import {
   EstudiosAcademicos,
 } from '../entities/estudios-academicos.entity'
 import { PaginacionQueryDto } from '../../../common/dto/paginacion-query.dto'
+import { RolEnum } from 'src/core/authorization/rol.enum'
 
 @Injectable()
 export class EstudiosAcademicosRepository {
@@ -45,7 +46,8 @@ export class EstudiosAcademicosRepository {
   async listarPorFichaPersonal(
     idFichaPersonal: string,
     tipo: TipoEstudioAcademico,
-    paginacionQueryDto: PaginacionQueryDto
+    paginacionQueryDto: PaginacionQueryDto,
+    rolToken?: string
   ) {
     const { limite, saltar } = paginacionQueryDto
     const query = this.dataSource
@@ -70,12 +72,17 @@ export class EstudiosAcademicosRepository {
         idFichaPersonal,
       })
       .andWhere('estudiosAcademicos.tipo = :tipo', { tipo: tipo })
-      .andWhere('estudiosAcademicos.estado = :estado', {
+
+    if (rolToken !== RolEnum.USUARIO) {
+      query.andWhere('estudiosAcademicos.estado = :estado', {
         estado: EstudioAcademicoEstado.ACTIVE,
       })
+    }
+
+    query
       .take(limite)
       .skip(saltar)
-      .orderBy('estudiosAcademicos.id', 'DESC')
+      .orderBy('estudiosAcademicos.fechaEmision', 'ASC')
     return await query.getManyAndCount()
   }
 
@@ -125,7 +132,7 @@ export class EstudiosAcademicosRepository {
       .andWhere('estudiosAcademicos.estado = :estado', {
         estado: EstudioAcademicoEstado.ACTIVE,
       })
-      .orderBy('estudiosAcademicos.id', 'DESC')
+      .orderBy('estudiosAcademicos.fechaEmision', 'ASC')
     return await query.getManyAndCount()
   }
   async eliminarEstudioAcademico(

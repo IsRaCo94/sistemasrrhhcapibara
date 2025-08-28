@@ -8,11 +8,17 @@ import {
 } from '../dto/filtro-puesto.dto'
 import {
   AsignacionPuestoEstado,
+  Order,
   Status,
   TiposDocumento,
+  TiposMovimientosItem,
   asignacionFiltroReporteEstructuraOrganizcional,
 } from '../../../common/constants'
-import { bodyGenerarReporteEstructuraOrganizacionalDto } from '../../../application/reportes/dto/filtro-reportes.dto'
+import {
+  bodyGenerarReporteEstructuraOrganizacionalDto,
+  cuerpoGenerarReporteSaldoVacacionesDto,
+} from '../../../application/reportes/dto/filtro-reportes.dto'
+import { DatoLaboral } from 'src/application/ficha-personal/entities/dato-laboral.entity'
 
 @Injectable()
 export class PuestoRepository {
@@ -158,6 +164,7 @@ export class PuestoRepository {
       .where('unidadOrganizacional.idGestion = :idGestion', { idGestion })
     return await query.getMany()
   }
+
   async crear(
     puesto: PuestoSincronizadoDto,
     idsEscalasSalariales: any,
@@ -194,8 +201,7 @@ export class PuestoRepository {
     const repo = transaction
       ? transaction.getRepository(Puesto)
       : this.dataSource.getRepository(Puesto)
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { id, ...resto } = nuevoPuesto
+    const { ...resto } = nuevoPuesto
     await repo.update(idPuesto, {
       ...resto,
       idEscalaSalarial:
@@ -518,7 +524,190 @@ export class PuestoRepository {
         idsUnidades: unidadesOrganizacionalesIds,
       })
     }
+    return await query.getMany()
+  }
+
+  async obtenerPuestoDeRecursosHumanos(
+    idUsuario: number,
+    transaccion?: EntityManager
+  ) {
+    const repository = transaccion ? transaccion : this.dataSource
+    const query = repository
+      .getRepository(Puesto)
+      .createQueryBuilder('puesto')
+      .leftJoinAndSelect(
+        'puesto.unidadOrganizacional',
+        'unidadOrganizacional',
+        'unidadOrganizacional.esUnidadRecursosHumanos = :esUnidadRecursosHumanos',
+        { esUnidadRecursosHumanos: true }
+      )
+      .leftJoinAndSelect('unidadOrganizacional.gestion', 'gestion')
+      .leftJoinAndSelect(
+        'puesto.asignacionesPuestos',
+        'asignacionPuesto',
+        'asignacionPuesto.estado = :estado',
+        { estado: AsignacionPuestoEstado.ACTIVE }
+      )
+      .select([
+        'puesto.id',
+        'puesto.nombre',
+        'puesto.estado',
+        'unidadOrganizacional.id',
+        'unidadOrganizacional.nombre',
+        'unidadOrganizacional.esUnidadRecursosHumanos',
+        'unidadOrganizacional.estado',
+        'asignacionPuesto.id',
+        'gestion.id',
+        'gestion.estado',
+      ])
+      .where('asignacionPuesto.idUsuario = :idUsuario', {
+        idUsuario: idUsuario,
+      })
+      .andWhere('gestion.estado = :estado', { estado: Status.ACTIVE })
+    return await query.getMany()
+  }
+
+  async listaReporteSaldoVacaciones(
+    datosFiltro: cuerpoGenerarReporteSaldoVacacionesDto,
+    transaccion?: EntityManager
+  ) {
+    const { cargosIds, gestionId, unidadesOrganizacionalesIds, gestionesIds } =
+      datosFiltro
+
+    const repository = transaccion ? transaccion : this.dataSource
+    const query = repository
+      .getRepository(Puesto)
+      .createQueryBuilder('puesto')
+      .leftJoinAndSelect('puesto.escalaSalarial', 'escalaSalarial')
+      .leftJoinAndSelect('puesto.unidadOrganizacional', 'unidadOrganizacional')
+      // TODO : añadimos jerarquía
+      .leftJoinAndSelect('unidadOrganizacional.padre', 'unidadPadre')
+      .leftJoinAndSelect('unidadOrganizacional.dependencias', 'unidadHijas')
+      .leftJoinAndSelect(
+        'puesto.asignacionesPuestos',
+        'asignacionesPuestos',
+        'asignacionesPuestos.estado = :estadoAPP',
+        { estadoAPP: AsignacionPuestoEstado.ACTIVE }
+      )
+      .leftJoin(
+        'asignacionesPuestos.usuario',
+        'usuario',
+        'usuario.estado=:estadoU',
+        { estadoU: Status.ACTIVE }
+      )
+      .innerJoinAndSelect('usuario.persona', 'persona')
+      .leftJoinAndSelect(
+        'usuario.saldos',
+        'saldos',
+        'saldos.idPermiso = :idPermiso AND saldos.gestion IN (:...gestionesIds)',
+        { idPermiso: 8, gestionesIds } // TODO: Mejorar obtención de id del permiso
+      )
+      .leftJoinAndSelect('persona.fichaPersonal', 'fichaPersonal')
+      .leftJoinAndMapMany(
+        'fichaPersonal.datosLaborales',
+        DatoLaboral,
+        'datosLaborales',
+        'datosLaborales.idFichaPersonal = usuario.id AND datosLaborales.tipoMovimiento = :tipo AND datosLaborales.estado = :estadoDL',
+        {
+          tipo: TiposMovimientosItem.INCORPORACION,
+          estadoDL: Status.ACTIVE,
+        }
+      )
+      .select([
+        'puesto.id',
+        'puesto.nombre',
+        'puesto.estado',
+
+        'escalaSalarial.id',
+        'escalaSalarial.nivelSalarial',
+        'escalaSalarial.cargo',
+        'escalaSalarial.haberMensual',
+        'escalaSalarial.frecuencia',
+        'escalaSalarial.estado',
+
+        'unidadOrganizacional.id',
+        'unidadOrganizacional.nombre',
+        'unidadOrganizacional.sigla',
+        'unidadOrganizacional.idOrganismoPadre',
+        'unidadOrganizacional.estado',
+
+        'unidadPadre.id',
+        'unidadPadre.nombre',
+        'unidadPadre.sigla',
+
+        'unidadHijas.id',
+        'unidadHijas.nombre',
+        'unidadHijas.sigla',
+
+        'asignacionesPuestos.id',
+        'asignacionesPuestos.nroItem',
+        'asignacionesPuestos.tipoAsignacion',
+        'asignacionesPuestos.asignacion',
+        'asignacionesPuestos.estado',
+        'asignacionesPuestos.fechaInicio',
+        'asignacionesPuestos.fechaFin',
+        'asignacionesPuestos.idUsuario',
+
+        'usuario.id',
+        'persona.id',
+        'persona.nombres',
+        'persona.primerApellido',
+        'persona.segundoApellido',
+        'persona.nroDocumento',
+        'persona.telefono',
+
+        'saldos.gestion',
+        'saldos.diasSaldo',
+        'saldos.horasSaldo',
+        'saldos.minutosSaldo',
+
+        'fichaPersonal',
+        'datosLaborales.fechaIngreso',
+        'datosLaborales.tipoMovimiento',
+      ])
+      .where('unidadOrganizacional.idGestion = :gestionId', { gestionId })
+      .andWhere('puesto.estado = :estado', { estado: Status.ACTIVE })
+      .addSelect(
+        "CONCAT_WS(' ', persona.primerApellido, persona.segundoApellido)",
+        'nombreOrden'
+      )
+      .orderBy(
+        "CONCAT_WS(' ', persona.primerApellido, persona.segundoApellido)",
+        Order.ASC
+      )
+      .addOrderBy('datosLaborales.fechaIngreso', Order.DESC)
+
+    if (cargosIds.length > 0) {
+      query.andWhere('escalaSalarial.id IN (:...idsCargos)', {
+        idsCargos: cargosIds,
+      })
+    }
+
+    if (unidadesOrganizacionalesIds.length > 0) {
+      query.andWhere('unidadOrganizacional.id IN (:...idsUnidades)', {
+        idsUnidades: unidadesOrganizacionalesIds,
+      })
+    }
 
     return await query.getMany()
+  }
+
+  async obtenerIdPuestoPorNombre(
+    nombrePuesto: string,
+    transaction?: EntityManager
+  ) {
+    const repo = transaction
+      ? transaction.getRepository(Puesto)
+      : this.dataSource.getRepository(Puesto)
+
+    return await repo
+      .createQueryBuilder('puesto')
+      .select('puesto.id', 'id')
+      .where('puesto.estado = :estado', { estado: Status.ACTIVE })
+      .andWhere('UPPER(puesto.nombre) LIKE :nombre', {
+        nombre: `%${nombrePuesto.toUpperCase()}%`,
+      })
+      .limit(1)
+      .getRawOne()
   }
 }

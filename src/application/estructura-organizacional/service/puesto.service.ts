@@ -17,7 +17,10 @@ import { TipoAsignacionPuesto } from '../../../common/constants'
 import path from 'path'
 import fs from 'fs'
 import { UnidadOrganizacionalRepository } from '../repository/unidad-organizacional.repository'
-import { bodyGenerarReporteEstructuraOrganizacionalDto } from '../../../application/reportes/dto/filtro-reportes.dto'
+import {
+  bodyGenerarReporteEstructuraOrganizacionalDto,
+  cuerpoGenerarReporteSaldoVacacionesDto,
+} from '../../../application/reportes/dto/filtro-reportes.dto'
 import { EntityManager } from 'typeorm'
 import { GestionRepository } from '../repository/gestion.repository'
 
@@ -88,7 +91,6 @@ export class PuestoService extends BaseService {
     idGestion: string,
     filtroQueryDto: FiltroPuestoVistaOrganigrama
   ) {
-    //si en el filtro existe idUnidadOrganizacionale buscamos tambien sus dependencias de dicha unidad para el fitro
     const unidadOrganizacionalDependencias: string[] = []
     if (filtroQueryDto.idUnidadOrganizacional) {
       unidadOrganizacionalDependencias.push(
@@ -106,7 +108,6 @@ export class PuestoService extends BaseService {
       filtroQueryDto.idsUnidadesOrganizacionalesDependientes =
         unidadOrganizacionalDependencias
     }
-    //
     const [puestos, total] =
       await this.puestoRepositorio.listarPorFiltroVistaOrganigrama(
         idGestion,
@@ -150,7 +151,9 @@ export class PuestoService extends BaseService {
 
         fotoFuncionario = fileBuffer.toString('base64')
       } catch (error) {
-        this.logger.info('foto del funcionario no encontrada')
+        this.logger.error(
+          `Ocurrió un error obteniendo la foto de perfil de usuario (idUsuario: ${usuario?.id}): ${error}`
+        )
       }
     }
     return {
@@ -186,5 +189,16 @@ export class PuestoService extends BaseService {
       datosFiltro,
       transaccion
     )
+  }
+
+  async ObtenerSaldosVacionesConPuestos(
+    datosFiltro: cuerpoGenerarReporteSaldoVacacionesDto,
+    transaccion?: EntityManager
+  ) {
+    const resultado = await this.puestoRepositorio.listaReporteSaldoVacaciones(
+      datosFiltro,
+      transaccion
+    )
+    return resultado
   }
 }

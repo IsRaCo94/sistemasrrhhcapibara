@@ -110,4 +110,18 @@ export class DatoLaboralController extends BaseController {
     )
     return resultado
   }
+
+  @Patch('/activarDesactivar/:id')
+  async activarDesactivarEstudiosAcademicos(
+    @Req() req,
+    @Param() param: ParamIdDto
+  ) {
+    const { id } = param
+    const usuarioAuditoria = this.getUser(req)
+    const resultado = await this.datoLaboralService.cambiarEstadoDatoLaboral(
+      id,
+      usuarioAuditoria
+    )
+    return resultado
+  }
 }

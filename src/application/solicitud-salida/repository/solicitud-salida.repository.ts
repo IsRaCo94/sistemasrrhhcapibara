@@ -710,7 +710,10 @@ export class SolicitudSalidaRepository {
     return await query.getManyAndCount()
   }
 
-  async listarAprobados(paginacionQueryDto: FiltrosPermisoDto) {
+  async listarAprobados(
+    paginacionQueryDto: FiltrosPermisoDto,
+    idUsuarioJefeUAFDirectoInterino: number | null
+  ) {
     const {
       limite,
       saltar,
@@ -791,18 +794,45 @@ export class SolicitudSalidaRepository {
       .andWhere('solicitudSalida.estado in (:...estado)', {
         estado: estadosSolicitud,
       })
-      .andWhere('flujo.idRol=:idRol', {
+      .andWhere('flujo.idRol = :idRol', {
         idRol: 2,
       })
     query.andWhere('solicitudSalida.idSolicitudReferencia is null')
+
+    if (idUsuarioJefeUAFDirectoInterino) {
+      let estadosSolicitud = [
+        EstadoSolicitudSalida.APROBADO,
+        EstadoSolicitudSalida.ENVIADO,
+      ]
+
+      if (checkVerTodo) {
+        const estadosAdicionales = [
+          EstadoSolicitudSalida.CUMPLE,
+          EstadoSolicitudSalida.NO_CUMPLE,
+          EstadoSolicitudSalida.ANULADO,
+        ]
+        estadosSolicitud = estadosSolicitud.concat(estadosAdicionales)
+      }
+
+      query.andWhere(
+        '(solicitudSalida.usuarioCreacion = :idUsuario OR solicitudSalida.estado IN (:...estado))',
+        {
+          estado: estadosSolicitud,
+          idUsuario: idUsuarioJefeUAFDirectoInterino,
+        }
+      )
+    }
+
     if (estado) {
       query.andWhere('(solicitudSalida.estado = :estado)', { estado })
     }
+
     if (tipoPermiso && tipoPermiso.length > 0) {
       query.andWhere('(solicitudSalida.idPermiso IN (:...tipoPermiso))', {
         tipoPermiso,
       })
     }
+
     if (solicitante) {
       const nombreCompleto = solicitante.split(' ')
       if (nombreCompleto.length > 1) {
@@ -816,16 +846,19 @@ export class SolicitudSalidaRepository {
         )
       }
     }
+
     if (fechaSolicitud) {
       query.andWhere('DATE(solicitudSalida.fechaCreacion) = :fechaSolicitud', {
         fechaSolicitud,
       })
     }
+
     if (fechaAprobado) {
       query.andWhere('DATE(solicitudSalida.fechaAprobacion) = :fechaAprobado', {
         fechaAprobado,
       })
     }
+
     if (cite) {
       query.andWhere('solicitudSalida.cite ilike :filtro', {
         filtro: `%${cite}%`,
@@ -837,6 +870,7 @@ export class SolicitudSalidaRepository {
         filtroEstado,
       })
     }
+
     if (unidadOrganizacional) {
       query.andWhere(
         new Brackets((qb) => {
@@ -857,8 +891,37 @@ export class SolicitudSalidaRepository {
     return await query.getManyAndCount()
   }
 
+  async listarAprobadosJefeUAFDirectorInterino(
+    idUsuario: number,
+    verTodasSolicitudes: boolean
+  ) {
+    const estados: EstadoSolicitudSalida[] = [EstadoSolicitudSalida.ENVIADO]
+    const query = this.dataSource
+      .getRepository(SolicitudSalida)
+      .createQueryBuilder('solicitudSalida')
+      .select(['solicitudSalida.id'])
+      .where('solicitudSalida.usuarioCreacion = :idUsuario', {
+        idUsuario: idUsuario,
+      })
+      .andWhere('solicitudSalida.idSolicitudReferencia IS NOT NULL')
+
+    if (verTodasSolicitudes) {
+      estados.push(
+        EstadoSolicitudSalida.NO_CUMPLE,
+        EstadoSolicitudSalida.CUMPLE
+      )
+    }
+
+    query.andWhere('solicitudSalida.estado IN (:...estado)', {
+      estado: estados,
+    })
+
+    return await query.getMany()
+  }
+
   async listarAprobadosAnulacionModificacion(
-    paginacionQueryDto: FiltrosPermisoDto
+    paginacionQueryDto: FiltrosPermisoDto,
+    idsSolicitudesModificacionAnulacion: string[]
   ) {
     const {
       limite,
@@ -905,12 +968,11 @@ export class SolicitudSalidaRepository {
       .innerJoinAndSelect(
         'solicitudSalida.solicitudReferencia',
         'solicitudReferencia',
-        'solicitudReferencia.estado not in (:...estadoReferencia)',
+        'solicitudReferencia.estado NOT IN (:...estadoReferencia)',
         {
           estadoReferencia: [
             EstadoSolicitudSalida.ELIMINADO,
             EstadoSolicitudSalida.REGISTRADO,
-            EstadoSolicitudSalida.ENVIADO,
           ],
         }
       )
@@ -1009,13 +1071,30 @@ export class SolicitudSalidaRepository {
         'documentoReferencia.nombrePublico',
       ])
       .where('permiso.esOmision = false')
-      .andWhere('solicitudReferencia.estado in (:...estado)', {
-        estado: estadosSolicitud,
-      })
-      .andWhere('flujo.idRol=:idRol', {
+      .andWhere('flujo.idRol = :idRol', {
         idRol: 2,
       })
-    query.andWhere('solicitudSalida.idSolicitudReferencia is null')
+      .andWhere('solicitudSalida.idSolicitudReferencia IS NULL')
+
+    if (idsSolicitudesModificacionAnulacion.length > 0) {
+      query.andWhere(
+        new Brackets((qb) => {
+          qb.where('solicitudReferencia.estado IN (:...estado)', {
+            estado: estadosSolicitud,
+          }).orWhere('solicitudReferencia.id IN (:...ids)', {
+            ids: idsSolicitudesModificacionAnulacion,
+          })
+        })
+      )
+    } else {
+      query.andWhere(
+        new Brackets((qb) => {
+          qb.where('solicitudReferencia.estado IN (:...estado)', {
+            estado: estadosSolicitud,
+          })
+        })
+      )
+    }
 
     if (tipoPermiso && tipoPermiso.length > 0) {
       query.andWhere(
@@ -1025,34 +1104,38 @@ export class SolicitudSalidaRepository {
         }
       )
     }
+
     if (solicitante) {
       const nombreCompleto = solicitante.split(' ')
       if (nombreCompleto.length > 1) {
         query.andWhere(
-          `(persona.nombres ilike '%${nombreCompleto[0]}%' AND persona.primerApellido ilike '%${nombreCompleto[1]}%' AND persona.segundoApellido ilike '%${nombreCompleto[2]}%') OR (persona.nombres ilike '%${nombreCompleto[0]}%' AND persona.primerApellido ilike '%${nombreCompleto[1]}%')`
+          `(persona.nombres ILIKE '%${nombreCompleto[0]}%' AND persona.primerApellido ILIKE '%${nombreCompleto[1]}%' AND persona.segundoApellido ILIKE '%${nombreCompleto[2]}%') OR (persona.nombres ILIKE '%${nombreCompleto[0]}%' AND persona.primerApellido ILIKE '%${nombreCompleto[1]}%')`
         )
       } else {
         query.andWhere(
-          '(persona.nombres ilike :nombre or persona.primerApellido ilike :nombre or persona.segundoApellido ilike :nombre)',
+          '(persona.nombres ILIKE :nombre or persona.primerApellido ILIKE :nombre or persona.segundoApellido ILIKE :nombre)',
           { nombre: `%${solicitante}%` }
         )
       }
     }
+
     if (fechaSolicitud) {
       query.andWhere(
-        '(DATE(solicitudSalida.fechaCreacion) = :fechaSolicitud or DATE(solicitudReferencia.fechaCreacion) = :fechaSolicitud)',
+        '(DATE(solicitudSalida.fechaCreacion) = :fechaSolicitud OR DATE(solicitudReferencia.fechaCreacion) = :fechaSolicitud)',
         { fechaSolicitud }
       )
     }
+
     if (fechaAprobado) {
       query.andWhere(
-        '(DATE(solicitudSalida.fechaAprobacion) = :fechaAprobado or DATE(solicitudReferencia.fechaAprobacion) = :fechaAprobado)',
+        '(DATE(solicitudSalida.fechaAprobacion) = :fechaAprobado OR DATE(solicitudReferencia.fechaAprobacion) = :fechaAprobado)',
         { fechaAprobado }
       )
     }
+
     if (cite) {
       query.andWhere(
-        '(solicitudSalida.cite ilike :filtro or solicitudReferencia.cite ilike :filtro)',
+        '(solicitudSalida.cite ILIKE :filtro OR solicitudReferencia.cite ILIKE :filtro)',
         {
           filtro: `%${cite}%`,
         }
@@ -1061,23 +1144,24 @@ export class SolicitudSalidaRepository {
 
     if (filtroEstado && filtroEstado.length > 0) {
       query.andWhere(
-        '(solicitudSalida.estado IN (:...filtroEstado) or solicitudReferencia.estado IN (:...filtroEstado))',
+        '(solicitudSalida.estado IN (:...filtroEstado) OR solicitudReferencia.estado IN (:...filtroEstado))',
         {
           filtroEstado,
         }
       )
     }
+
     if (unidadOrganizacional) {
       query.andWhere(
         new Brackets((qb) => {
           qb.orWhere(
-            '(unidadOrganizacional.nombre ilike :filtro or unidadOrganizacionalReferencia.nombre ilike :filtro)',
+            '(unidadOrganizacional.nombre ILIKE :filtro or unidadOrganizacionalReferencia.nombre ILIKE :filtro)',
             {
               filtro: `%${unidadOrganizacional}%`,
             }
           )
           qb.orWhere(
-            '(unidadOrganizacionalPE.nombre ilike :filtro or unidadOrganizacionalPEReferencia.nombre ilike :filtro)',
+            '(unidadOrganizacionalPE.nombre ILIKE :filtro or unidadOrganizacionalPEReferencia.nombre ILIKE :filtro)',
             {
               filtro: `%${unidadOrganizacional}%`,
             }
@@ -1286,14 +1370,14 @@ export class SolicitudSalidaRepository {
       })
     if (estado && estado?.length > 0) {
       query.andWhere(
-        '(solicitudSalida.estado IN (:...estado) or solicitudReferencia.estado IN (:...estado))',
+        '(solicitudSalida.estado IN (:...estado) OR solicitudReferencia.estado IN (:...estado))',
         { estado }
       )
     }
 
     if (tipoPermiso && tipoPermiso?.length > 0) {
       query.andWhere(
-        '(solicitudSalida.idPermiso IN (:...tipoPermiso) or solicitudReferencia.idPermiso IN (:...tipoPermiso))',
+        '(solicitudSalida.idPermiso IN (:...tipoPermiso) OR solicitudReferencia.idPermiso IN (:...tipoPermiso))',
         {
           tipoPermiso,
         }
@@ -1302,7 +1386,7 @@ export class SolicitudSalidaRepository {
 
     if (fechaAprobado) {
       query.andWhere(
-        '(DATE(solicitudSalida.fechaAprobacion) = :fechaAprobado or DATE(solicitudReferencia.fechaAprobacion) = :fechaAprobado))',
+        '(DATE(solicitudSalida.fechaAprobacion) = :fechaAprobado OR DATE(solicitudReferencia.fechaAprobacion) = :fechaAprobado))',
         {
           fechaAprobado,
         }
@@ -1320,14 +1404,14 @@ export class SolicitudSalidaRepository {
 
     if (cite) {
       query.andWhere(
-        '(solicitudSalida.cite ilike :cite or solicitudReferencia.cite ilike :cite)',
+        '(solicitudSalida.cite ILIKE :cite OR solicitudReferencia.cite ILIKE :cite)',
         { cite: `%${cite}%` }
       )
     }
 
     if (filtroEstado && filtroEstado.length > 0) {
       query.andWhere(
-        '(solicitudSalida.estado IN (:...filtroEstado) or solicitudReferencia.estado IN (:...filtroEstado))',
+        '(solicitudSalida.estado IN (:...filtroEstado) OR solicitudReferencia.estado IN (:...filtroEstado))',
         {
           filtroEstado,
         }
@@ -2170,7 +2254,11 @@ export class SolicitudSalidaRepository {
       .where('solicitudSalida.id = :idSolicitud', { idSolicitud })
       .andWhere('flujo.ciclo = :ciclo', { ciclo: ciclo })
       .andWhere('flujo.tipoParticipacion IN (:...tiposParticipacion)', {
-        tiposParticipacion: [ParticipacionFlujo.VIA, ParticipacionFlujo.PARA],
+        tiposParticipacion: [
+          ParticipacionFlujo.VIA,
+          ParticipacionFlujo.PARA,
+          ParticipacionFlujo.RECURSOS_HUMANOS,
+        ],
       })
       .andWhere('flujo.estado = :estado', {
         estado: FlujoEstado.REGISTRADO,

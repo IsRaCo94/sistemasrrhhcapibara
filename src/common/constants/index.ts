@@ -129,7 +129,7 @@ export enum AusenciaAsistenciaType {
   OMISION = 'OMISION',
   SANCION = 'SANCION',
   INASISTENCIA = 'INASISTENCIA',
-  //solicitud en caso de omision
+
   SOLICITUD = 'SOLICITUD',
   NO_MARCO_ENTRADA = 'NO Marcó Entrada',
   NO_MARCO_SALIDA = 'NO Marcó SALIDA',
@@ -164,7 +164,6 @@ export enum AplicabilidadTipoPermiso {
   ANUAL = 'TPA-A',
 }
 
-// TODO: Cambiar de siglas a nombres
 export enum TipoMarcacion {
   MARCACION_REQUERIDA = 'MR',
   MARCACION_NO_REQUERIDA = 'MN',
@@ -198,7 +197,6 @@ export const CONFIGURACION_SISTEMA =
 export const CALCULAR_VACACIONES =
   process.env.CALCULAR_VACACIONES || '1 0 * * *'
 
-// Los siguientes valores se definen como maximos para los archivos adjuntos.
 export enum ArchivosAdjuntos {
   TAMANO_MAX_MB_ADJUNTO = 5,
   CANTIDAD_MAX_ADJUNTOS = 2,
@@ -266,6 +264,7 @@ export enum TiposDocumento {
   REPORTE = 'REPORTE',
   REPORTE_PERSONAL = 'REPORTE_PERSONAL',
   LOGO_ENTIDAD = 'LOGO_ENTIDAD',
+  REPORTE_VACACIONES = 'REPORTE_VACACIONES',
 }
 
 export enum EstadoSolicitudSalida {
@@ -279,7 +278,7 @@ export enum EstadoSolicitudSalida {
   ENVIADO_RRHH = 'ENVIADO_RRHH',
   CUMPLE = 'CUMPLE',
   NO_CUMPLE = 'NO_CUMPLE',
-  //anular modificar solicitud
+
   MODIFICADO = 'MODIFICADO',
   ANULADO = 'ANULADO',
 }
@@ -327,7 +326,7 @@ export enum EstadoDocumentos {
   CREADO = 'CREADO',
   ACTIVO = 'ACTIVO',
   INACTIVO = 'INACTIVO',
-  GUARDADO = 'GUARDADO', // Para los REPORTES-BOLETA-SALIDA
+  GUARDADO = 'GUARDADO',
 }
 
 export enum GruposParametricas {
@@ -362,7 +361,7 @@ export enum EstadoDocumentoBandeja {
   PROCESADO = 'PROCESADO',
   RECHAZADO = 'RECHAZADO',
   ENVIADO_RRHH = 'ENVIADO_RRHH',
-  // anulacion modificacion solicitud
+
   ENVIADO_ANULACION = 'ENVIADO_ANULACION',
   ENVIADO_MODIFICACION = 'ENVIADO_MODIFICACION',
 }
@@ -472,6 +471,7 @@ export const CITE = {
 
 export enum TipoAsignacionPuesto {
   ACEFALO = 'ACÉFALO',
+  ASIGNADO = 'ASIGNADO',
 }
 
 export enum NivelesOperativos {
@@ -576,11 +576,11 @@ export enum asignacionFiltroReporteEstructuraOrganizcional {
 }
 
 export const ConfiguracionesConstanes = {
-  SCORE_PASSWORD: 2, // NIVEL MINIMO DE CALIFICACION PASSWORD
-  SALT_ROUNDS: 10, // NUMERO DE SALTOS PARA GENERACION DE HASH
-  WRONG_LOGIN_LIMIT: 3, // NUMERO MAXIMO DE INTENTOS DE INICIO DE SESION ERRONEOS
-  MINUTES_LOGIN_LOCK: 15, // TIEMPO EN MINUTOS DE BLOQUEO DE CUENTA
-  // LISTA DE DOMINIOS DE EMAIL NO PERMITIDOS
+  SCORE_PASSWORD: 2,
+  SALT_ROUNDS: 10,
+  WRONG_LOGIN_LIMIT: 3,
+  MINUTES_LOGIN_LOCK: 15,
+
   BLACK_LIST_EMAILS: [],
 }
 
@@ -598,12 +598,10 @@ export enum EstadosSincronizacion {
   EJECUCION = 'EJECUCION',
 }
 
-// De la gestion acctual cuantas gestiones anteriores se contara la vacaciones en saldo
 export const GestionesAsiaAtrasVacaciones = 5
 
-export const diaLaboralHoras = 8 //8 horas es igual a un dia laboral o un dia
+export const diaLaboralHoras = 8
 
-// Endpoint globales
 export const TTL_GLOBAL = process.env.TTL_GENERAL
   ? Number(process.env.TTL_GENERAL)
   : 60000
@@ -612,7 +610,6 @@ export const LIMITE_GLOBAL = process.env.LIMITE_GLOBAL
   ? Number(process.env.LIMITE_GLOBAL)
   : 300
 
-// Endpoint /asistencia
 export const TTL_ASISTENCIA = process.env.TTL_ASISTENCIA
   ? Number(process.env.TTL_ASISTENCIA)
   : 60000

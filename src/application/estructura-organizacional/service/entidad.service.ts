@@ -9,6 +9,7 @@ import { EntidadDto, EntidadLogoDto } from '../dto/entidad.dto'
 import { DocumentoService } from '../../../application/solicitud-salida/service/documento.service'
 import { TextService } from '../../../common/lib/text.service'
 import { formatoValidoImagen, TiposDocumento } from '../../../common/constants'
+import path from 'path'
 
 @Injectable()
 export class EntidadService extends BaseService {
@@ -49,34 +50,36 @@ export class EntidadService extends BaseService {
       await this.entidadRepositorio.listarEntidades()
     const entidad = dataEntidad[0] ?? null
 
-    if (
-      process.env.STORAGE_NFS_FOTOS_PATH &&
-      entidad.logo !== null &&
-      entidad.documento !== null
-    ) {
-      const logo = await this.documentoService.obtenerPorNombreBase64(
+    if (process.env.STORAGE_NFS_FOTOS_PATH && entidad.logo !== '') {
+      const logoBase64 = await this.documentoService.obtenerPorNombreBase64(
         entidad.documento.nombre,
         process.env.STORAGE_NFS_FOTOS_PATH
       )
-      if (logo) {
-        const imagen = await this.archivoServicio.redimensionarImagenBase64(
-          logo,
-          300,
-          300,
-          {
-            fit: 'contain',
-            position: 'center',
-            background: { r: 255, g: 255, b: 255, alpha: 0 },
-          }
-        )
-        const base64 = imagen.toString('base64')
-        entidad.logoBase64 = base64
+
+      let imagenMensajeSinLogo: string | undefined | null
+
+      if (!logoBase64) {
+        const rutaImagen = path.join(__dirname, '../../../assets/img/')
+        imagenMensajeSinLogo =
+          await this.documentoService.obtenerPorNombreBase64Assets(
+            'imagenMensajeSinLogo.png',
+            rutaImagen
+          )
       }
-      // else {
-      //   throw new PreconditionFailedException(
-      //     'Error: No se encontro el logo de entidad'
-      //   )
-      // }
+
+      const imagen = await this.archivoServicio.redimensionarImagenBase64(
+        logoBase64 ? logoBase64 : imagenMensajeSinLogo,
+        300,
+        300,
+        {
+          fit: 'contain',
+          position: 'center',
+          background: { r: 255, g: 255, b: 255, alpha: 0 },
+        }
+      )
+
+      const base64 = imagen.toString('base64')
+      entidad.logoBase64 = base64
     }
     return entidad
   }

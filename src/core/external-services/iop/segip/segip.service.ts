@@ -7,20 +7,16 @@ import { firstValueFrom } from 'rxjs'
 import { BaseExternalService } from '../../../../common/base/base-external-service'
 import { VerificarUsuarioSegipDto } from '../../../../core/usuario/dto/usuario.dto'
 
-// Respuestas códigos SEGIP
 enum CodigoResSegipEnum {
-  NO_PROCESADO = '0', // No se realizo la búsqueda
-  NO_ENCONTRADO = '1', // No se encontró el registro [persona o documento]
-  ENCONTRADO = '2', // Encontrado
-  MULTIPLICIDAD = '3', // Se encontró más de un registro [persona o documento]
-  OBSERVADO = '4', // Registro con observación
+  NO_PROCESADO = '0',
+  NO_ENCONTRADO = '1',
+  ENCONTRADO = '2',
+  MULTIPLICIDAD = '3',
+  OBSERVADO = '4',
 }
 
-// Respuestas códigos datos contrastación
 enum EstadosDatosEnum {
-  NO_CORRESPONDE = 0, // Dato no coincide
-  // CORRESPONDE = 1, // Dato coincide
-  // NO_VERIFICADO = 2, // Dato no verificado
+  NO_CORRESPONDE = 0,
 }
 
 @Injectable()

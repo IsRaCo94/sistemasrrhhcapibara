@@ -4,8 +4,10 @@ import {
   Controller,
   Get,
   Inject,
+  Param,
   Patch,
   Post,
+  Query,
   Req,
   Res,
   UseGuards,
@@ -20,9 +22,15 @@ import { AuthenticationService } from '../service/authentication.service'
 import { RefreshTokensService } from '../service/refreshTokens.service'
 import { JwtAuthGuard } from '../guards/jwt-auth.guard'
 import { ConfigService } from '@nestjs/config'
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger'
-import { CambioRolDto, GeneraTokenRolDto } from '../dto/index.dto'
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger'
+import {
+  activarInactivarTokenDto,
+  CambioRolDto,
+  GeneraTokenRolDto,
+  ParamhashToken,
+} from '../dto/index.dto'
 import { CasbinGuard } from '../../../core/authorization/guards/casbin.guard'
+import { PaginacionQueryDto } from 'src/common/dto/paginacion-query.dto'
 
 @ApiTags('Autenticación')
 @Controller()
@@ -195,7 +203,53 @@ export class AuthenticationController extends BaseController {
         `Es necesario que este autenticado para consumir este recurso.`
       )
     }
-    const result = await this.autenticacionService.CrearTokenConRol(body)
+    const usuarioAuditoria = this.getUser(req)
+    const result = await this.autenticacionService.CrearTokenConRol(
+      body,
+      usuarioAuditoria
+    )
     return res.status(200).json(result)
+  }
+
+  @UseGuards(JwtAuthGuard, CasbinGuard)
+  @Get('tokens')
+  async listarTokensGenerados(@Query() paginacionQueryDto: PaginacionQueryDto) {
+    const result = await this.autenticacionService.listarTokensProcesador(
+      paginacionQueryDto
+    )
+    return this.successListRows(result)
+  }
+
+  @UseGuards(JwtAuthGuard, CasbinGuard)
+  @Patch('activar-inactivar/tokens/:hash')
+  async cambiarEstadoToken(
+    @Param() params: ParamhashToken,
+    @Req() req: Request,
+    @Body() body: activarInactivarTokenDto
+  ) {
+    const usuarioAuditoria = this.getUser(req)
+    const { hash: hashToken } = params
+    const result = await this.autenticacionService.activarInactivarToken(
+      hashToken,
+      body,
+      usuarioAuditoria
+    )
+    return this.successUpdate(result)
+  }
+
+  @UseGuards(JwtAuthGuard, CasbinGuard)
+  @ApiOperation({
+    summary: 'Obtener token por parámetro Hash',
+  })
+  @ApiParam({
+    name: 'hash',
+    type: String,
+    required: true,
+    description: 'Hash del token',
+  })
+  @Get('obtener/token/:hash')
+  async obtenerTokenPorHash(@Param('hash') hash: string) {
+    const result = await this.autenticacionService.obtenerTokenPorHash(hash)
+    return this.success(result)
   }
 }

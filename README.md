@@ -79,14 +79,6 @@
 1. [Diagrama de Secuencias](docs/diagrama-secuencia/README.md)
 1. [Diagrama C4](docs/diagramas-C4/README.md)
 
-## Manuales
-
-1. [Manual de uso del sistema de recursos humanos Capibara (Rol técnico)](docs/manuales/MANUALDEUSODELSISTEMADERECURSOS-RECURSOSHUMANOS.pdf)
-2. [Manual de uso del sistema de recursos humanos Capibara (Rol inmediato superior y superior jerárquico)](docs/manuales/MANUALDEUSODELSISTEMADERECURSOS-SUPERIOR-JERARQUICO.pdf)
-3. [Manual de uso del sistema de recursos humanos Capibara (Rol usuario)](docs/manuales/MANUALDEUSODELSISTEMADERECURSOS-USUARIO.pdf)
-4. [Manual de uso del sistema de recursos humanos Capibara (Rol recursos humanos)](docs/manuales/MANUALDEUSODELSISTEMADERECURSOS-RECURSOSHUMANOS.pdf)
-
-
 ## Colaboradores
 
 - wflores@agetic.gob.bo

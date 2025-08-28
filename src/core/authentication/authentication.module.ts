@@ -26,6 +26,8 @@ import { RefreshTokens } from './entity/refreshTokens.entity'
 import { UsuarioRol } from '../authorization/entity/usuario-rol.entity'
 import { Rol } from '../authorization/entity/rol.entity'
 import { Provider } from '@nestjs/common/interfaces/modules/provider.interface'
+import { TokensProcesadosRepository } from './repository/tokensProcesados.repository'
+import { CryptoService } from './service/cifrarToken.service'
 
 const OidcStrategyFactory: Provider = {
   provide: 'OidcStrategy',
@@ -77,6 +79,8 @@ const OidcStrategyFactory: Provider = {
     UsuarioRepository,
     RefreshTokensRepository,
     UsuarioRolRepository,
+    TokensProcesadosRepository,
+    CryptoService,
   ],
   exports: [AuthenticationService],
 })

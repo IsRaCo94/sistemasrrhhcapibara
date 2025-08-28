@@ -51,6 +51,13 @@ export class DateService {
     return dayjs(fecha).get('day')
   }
 
+  static obtenerDiaDeFecha(fecha: string): number {
+    const fechaDate = new Date(fecha)
+    const dia = fechaDate.getDate() + 1
+
+    return dia
+  }
+
   static obtenerGestionActual(): number {
     return dayjs().get('year')
   }
@@ -311,13 +318,7 @@ export class DateService {
         formato ? formato : 'DD/MM/YYYY'
       )
     }
-    // if (dia === 'SABADO' && !sabadoEsHabil) {
-    //   //si el sabado no es configurado como habil recorre al viernes como su dia habil
-    //   return this.obtenerFechaDelDiaAnterior(
-    //     fechaFeriado,
-    //     formato ? formato : 'DD/MM/YYYY'
-    //   )
-    // }
+
     if (formato) return fechaFeriado
     return this.obtenerFormatoDDMMYYYY(fechaFeriado)
   }
@@ -551,6 +552,21 @@ export class DateService {
     const horaMs = horaMilisegundo * cantidadDias
     const horasTotal = cantidadDias * cantidadHoras
     return { cantidadDias, cantidadHoras, horasTotal, horaMs }
+  }
+
+  static calcularHorasDinamicas(registros: any[]): number {
+    let totalMinutos = 0
+
+    registros.forEach(({ fecha, horaInicio, horaFin }) => {
+      const inicio = new Date(`${fecha}T${horaInicio}:00`)
+      const fin = new Date(`${fecha}T${horaFin}:00`)
+
+      const diferenciaMinutos = (fin.getTime() - inicio.getTime()) / (1000 * 60)
+      totalMinutos += diferenciaMinutos
+    })
+
+    // Convertir a horas con 2 decimales
+    return parseFloat((totalMinutos / 60).toFixed(2))
   }
 
   static cantidadDiasHorasMinutos(
@@ -882,7 +898,6 @@ export class DateService {
       horas = horas + 1
       minutos = minutos - 60
     }
-    //minutos = minutos < 10 ? `0 ${minutos}` : minutos
     return { horas, minutos }
   }
 
@@ -906,7 +921,6 @@ export class DateService {
   }
 
   static convertirDiasLaboralesAMinutos(dias: number) {
-    //se cuenta 8 horas por como un dia laboral
     return dias * diaLaboralHoras * 60
   }
 

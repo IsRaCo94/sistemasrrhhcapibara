@@ -857,4 +857,30 @@ export class AsignacionPuestoRepository {
       )
       .execute()
   }
+
+  async obtenerInterinatosDePuestoDirector(
+    idPuesto: string,
+    tiposPuesto: string[],
+    transaction?: EntityManager
+  ) {
+    const repo = transaction
+      ? transaction.getRepository(AsignacionPuesto)
+      : this.dataSource.getRepository(AsignacionPuesto)
+
+    return await repo
+      .createQueryBuilder('asignacionPuesto')
+      .leftJoin(
+        'asignacionPuesto.puesto',
+        'puesto',
+        'puesto.estado = :estadoPuesto',
+        { estadoPuesto: Status.ACTIVE }
+      )
+      .where('asignacionPuesto.idPuesto = :idPuesto', { idPuesto })
+      .andWhere('asignacionPuesto.asignacion IN (:...tiposPuesto)', {
+        tiposPuesto,
+      })
+      .orderBy('asignacionPuesto.fechaCreacion', Order.DESC)
+      .limit(1)
+      .getOne()
+  }
 }

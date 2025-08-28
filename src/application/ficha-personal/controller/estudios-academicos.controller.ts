@@ -138,11 +138,23 @@ export class EstudiosAcademicosController extends BaseController {
     return resultado
   }
 
-  @Delete('/activarDesctivar/:id')
+  @Patch('/activarDesactivar/:id')
   async activarDesactivarEstudiosAcademicos(
     @Req() req,
     @Param() param: ParamIdDto
   ) {
+    const { id } = param
+    const usuarioAuditoria = this.getUser(req)
+    const resultado =
+      await this.estudiosAcademicosService.cambiarEstadoEstudioAcademico(
+        id,
+        usuarioAuditoria
+      )
+    return resultado
+  }
+
+  @Delete('/eliminar/:id')
+  async eliminarEstudiosAcademicos(@Req() req, @Param() param: ParamIdDto) {
     const { id } = param
     const usuarioAuditoria = this.getUser(req)
     const rolToken = this.getRol(req)

@@ -150,7 +150,23 @@ export class DocumentoService extends BaseService {
         return fileBuffer.toString('base64')
       }
     } catch (error) {
+      this.logger.error(
+        `Ocurrió un error obteniendo el archivo ${nombre} ${error}`
+      )
       return ''
+    }
+  }
+
+  async obtenerPorNombreBase64Assets(nombre: string, rutaBase: string) {
+    try {
+      if (nombre && rutaBase) {
+        return fs.readFileSync(path.join(rutaBase + nombre)).toString('base64')
+      }
+    } catch (error) {
+      this.logger.error(
+        `Ocurrió un error obteniendo el archivo ${nombre} ${error}`
+      )
+      return null
     }
   }
 

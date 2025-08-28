@@ -85,30 +85,14 @@ export class ArchivoService extends BaseService {
     })
   }
 
-  // async redimensionarImagen(
-  //   bufferOrPath: Buffer | string,
-  //   width: number,
-  //   height: number
-  // ) {
-  //   try {
-  //     const resizedBuffer = await sharp(bufferOrPath)
-  //       .resize(width, height)
-  //       .toBuffer()
-
-  //     return resizedBuffer
-  //   } catch (error) {
-  //     throw new Error('Ocurrio un error al redimenasionar imagen')
-  //   }
-  // }
-
   async redimensionarImagen(
     bufferOrPath: Buffer | string,
     width: number,
     height: number,
     options?: {
-      fit?: keyof sharp.FitEnum // 'cover', 'contain', 'fill', 'inside', 'outside'
-      position?: keyof sharp.GravityEnum // 'center', 'north', 'south', etc.
-      background?: sharp.Color // Color para el fondo si hay bordes (ej: { r: 255, g: 255, b: 255 })
+      fit?: keyof sharp.FitEnum
+      position?: keyof sharp.GravityEnum
+      background?: sharp.Color
     }
   ) {
     try {
@@ -131,7 +115,7 @@ export class ArchivoService extends BaseService {
   }
 
   async redimensionarImagenBase64(
-    base64Imagen: string,
+    base64Imagen: string | undefined | null,
     width: number,
     height: number,
     options?: {
@@ -141,6 +125,11 @@ export class ArchivoService extends BaseService {
     }
   ) {
     try {
+      if (base64Imagen === undefined || base64Imagen === null) {
+        throw new PreconditionFailedException(
+          `El valor de la imagen es nulo o no definido.`
+        )
+      }
       const base64Data = base64Imagen.replace(/^data:image\/\w+;base64,/, '')
       const imagenBuffer = Buffer.from(base64Data, 'base64')
       const resizedBuffer = await sharp(imagenBuffer)
@@ -155,9 +144,7 @@ export class ArchivoService extends BaseService {
 
       return resizedBuffer
     } catch (error) {
-      throw new Error(
-        `Ocurrió un error al redimensionar la imagen: ${error.message}`
-      )
+      throw new Error(`Ocurrió un error al redimensionar la imágen ${error}`)
     }
   }
 

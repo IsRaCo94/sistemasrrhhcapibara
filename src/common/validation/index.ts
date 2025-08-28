@@ -36,7 +36,6 @@ const makeWithTwoOptions =
       message: () => _message,
     })
 
-// COMMON VALIDATION
 export const IsDefined = makeWithOptions(
   validator.IsDefined,
   ValidationMessageEnum.IS_DEFINED
@@ -64,7 +63,6 @@ export const IsNotIn = makeWithOptions(
   ValidationMessageEnum.IS_NOT_IN
 )
 
-// TYPE VALIDATION
 export const IsBoolean = make(
   validator.IsBoolean,
   ValidationMessageEnum.IS_BOOLEAN
@@ -85,7 +83,6 @@ export const IsEnum = makeWithOptions(
   ValidationMessageEnum.IS_ENUM
 )
 
-// NUMBER VALIDATION
 export const IsDivisibleBy = makeWithOptions(
   validator.IsDivisibleBy,
   ValidationMessageEnum.IS_DIVISIBLE_BY
@@ -101,7 +98,6 @@ export const IsNegative = make(
 export const Min = makeWithOptions(validator.Min, ValidationMessageEnum.MIN)
 export const Max = makeWithOptions(validator.Max, ValidationMessageEnum.MAX)
 
-// DATE VALIDATION
 export const MinDate = makeWithOptions(
   validator.MinDate,
   ValidationMessageEnum.MIN_DATE
@@ -111,7 +107,6 @@ export const MaxDate = makeWithOptions(
   ValidationMessageEnum.MAX_DATE
 )
 
-// STRING-TYPE VALIDATION
 export const IsBooleanString = make(
   validator.IsBooleanString,
   ValidationMessageEnum.IS_BOOLEAN_STRING
@@ -125,7 +120,6 @@ export const IsNumberString = makeWithOptions(
   ValidationMessageEnum.IS_NUMBER_STRING
 )
 
-// STRING VALIDATION
 export const Contains = makeWithOptions(
   validator.Contains,
   ValidationMessageEnum.CONTAINS
@@ -155,9 +149,6 @@ export const IsBase64 = make(
   validator.IsBase64,
   ValidationMessageEnum.IS_BASE64
 )
-// TODO: falta IsIBAN, IsBIC, IsByteLength, IsEthereumAddress, IsBtcAddress, IsFQDN, IsHSLColor, IsPassportNumber, IsPostalCode
-// IsOctal, IsMACAddress, IsISBN, IsEAN, IsISIN, IsISO8601, IsMobilePhone, IsISO31661Alpha2, IsISO31661Alpha3, IsLocale, IsPhoneNumber
-// IsMongoId, IsMultibyte, IsSurrogatePair, IsMagnetURI, IsFirebasePushId, IsSemVer, IsISSN, IsISRC, IsRFC3339
 export const IsCreditCard = make(
   validator.IsCreditCard,
   ValidationMessageEnum.IS_CREDIT_CARD
@@ -271,7 +262,6 @@ export const IsMimeType = make(
   ValidationMessageEnum.IS_MIME_TYPE
 )
 
-// ARRAY VALIDATION
 export const ArrayContains = makeWithOptions(
   validator.ArrayContains,
   ValidationMessageEnum.ARRAY_CONTAINS
@@ -297,19 +287,14 @@ export const ArrayUnique = makeWithOptions(
   ValidationMessageEnum.ARRAY_UNIQUE
 )
 
-// OBJECT VALIDATION
 export const IsInstance = makeWithOptions(
   validator.IsInstance,
   ValidationMessageEnum.IS_INSTANCE
 )
 
-// OTRAS VALIDACIONES
 export const ValidateIf = validator.ValidateIf
 export const ValidateNested = validator.ValidateNested
 
-// OTHER DECORATORS
-
-// CUSTOM VALIDATION
 export const NroDocumento = _NroDocumento
 export const NombreApellido = _NombreApellido
 export const CorreoLista = _CorreoLista

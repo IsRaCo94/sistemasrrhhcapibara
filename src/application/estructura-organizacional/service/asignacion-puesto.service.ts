@@ -792,17 +792,13 @@ export class AsignacionPuestoService extends BaseService {
       )
     if (rol.rol !== RolEnum.USUARIO) {
       if (tieneElRol.length > 0) {
-        //activamos o inactivamos el primer regitro los demas los desactivamos solo se trabaja con el primer registro
         tieneElRol.map(async (usuarioRol, index) => {
-          //solo trabajasmoe en el primer registro si existen mas los desactivamos
-          //Inactivamos si la vandera de inactivar es true y tiene el rol
           await this.activarInactivarUsuarioRolPorId(
             String(usuarioRol.id),
             index === 0 ? inactivar : true,
             transaction
           )
         })
-        //desactivmaos si tiene mas asiganciones del mismo rol
       } else {
         tieneElRol = [
           await this.usuarioRolRepository.crearUsuarioRol(
@@ -864,6 +860,38 @@ export class AsignacionPuestoService extends BaseService {
       idAsigancionPuesto,
       roles,
       transaccion
+    )
+  }
+
+  async obtenerPuestoDeRecursosHumanos(
+    idUsuario: number,
+    transaccion?: EntityManager
+  ) {
+    return await this.puestoRepository.obtenerPuestoDeRecursosHumanos(
+      idUsuario,
+      transaccion
+    )
+  }
+
+  async obtenerInterinatosDePuestoDirector(
+    idPuesto: string,
+    tiposPuesto: string[],
+    transaction?: EntityManager
+  ) {
+    return this.asignacionPuestoRepository.obtenerInterinatosDePuestoDirector(
+      idPuesto,
+      tiposPuesto,
+      transaction
+    )
+  }
+
+  async obtenerIdPuestoPorNombre(
+    nombrePuesto: string,
+    transaction?: EntityManager
+  ) {
+    return this.puestoRepository.obtenerIdPuestoPorNombre(
+      nombrePuesto,
+      transaction
     )
   }
 }

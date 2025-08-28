@@ -9,6 +9,8 @@ import { CALCULAR_VACACIONES, USUARIO_SISTEMA } from '../../../common/constants'
 import { DateService } from '../../../common/lib/date.service'
 import { CalculoSistema } from '../../solicitud-salida/dto/registroGasto.dto'
 import { Saldos } from '../../solicitud-salida/entities/saldo.entity'
+import { PersonaRepository } from 'src/core/usuario/repository/persona.repository'
+import { EstadoRespuesta } from '../dto/enumVacaciones'
 
 @Injectable()
 export class VacacionesService extends BaseService {
@@ -17,7 +19,8 @@ export class VacacionesService extends BaseService {
     @Inject(SaldoRepository)
     private saldoRepository: SaldoRepository,
     private permisoRepository: PermisoRepository,
-    private datosLaboralesRepository: DatosLaboralesRepository
+    private datosLaboralesRepository: DatosLaboralesRepository,
+    private personaRepository: PersonaRepository
   ) {
     super()
   }
@@ -48,23 +51,107 @@ export class VacacionesService extends BaseService {
       const resultado = await this.registrarNuevoSaldoVacaciones(
         idFichaPersonal
       )
-      resultados.push(resultado)
+      resultados.push(resultado.mensaje)
+    }
+
+    let mensaje = ''
+
+    if (resultados.length === 1) {
+      mensaje = `Se registró ${resultados.length} saldo de vacación.`
+    } else if (resultados.length > 1) {
+      mensaje = `Se registraron ${resultados.length} saldos de vacaciones.`
+    } else {
+      mensaje = `No se registraron nuevos saldos de vacaciones.`
     }
 
     this.logger.info(
-      `🚀 [CRON][${DateService.obtenerFechaHoraYYYYMMDDHHmm()}] ${resultados}`
+      `🚀 [CRON][${DateService.obtenerFechaHoraYYYYMMDDHHmm()}] ${mensaje}`
     )
 
     return
   }
 
-  async registrarNuevoSaldoVacaciones(idFichaPersonal: string) {
+  async calcularManualmente(
+    fecha: string,
+    idUsuario: string,
+    idUsuarioAuditoria: string
+  ) {
+    this.logger.info(
+      `🚀 [CRON][${DateService.obtenerFechaHoraYYYYMMDDHHmm()}] Iniciando cálculo manual de vacaciones...`
+    )
+    const mes = DateService.obtenerMes(fecha)
+    const dia = DateService.obtenerDiaDeFecha(fecha)
+    const usuariosFechaCumplimiento =
+      await this.datosLaboralesRepository.obtenerUsuariosConFechaCumplimiento(
+        mes,
+        dia,
+        idUsuario
+      )
+
+    const persona = await this.personaRepository.buscarPersonaPorId(idUsuario)
+
+    const nombreCompleto = [
+      persona?.nombres,
+      persona?.primerApellido,
+      persona?.segundoApellido,
+    ]
+      .filter(Boolean)
+      .map((nombre: any) =>
+        nombre
+          .toLowerCase()
+          .split(' ')
+          .map((palabra) => palabra.charAt(0).toUpperCase() + palabra.slice(1))
+          .join(' ')
+      )
+      .join(' ')
+
+    if (usuariosFechaCumplimiento.length <= 0)
+      return {
+        estado: EstadoRespuesta.NO_ENCONTRADO,
+        mensaje: `Con la fecha seleccionada no se identificó ningún cumplimiento de gestión del funcionario ${nombreCompleto}`,
+      }
+
+    const idUsuarioCumplimiento = usuariosFechaCumplimiento[0].fichaPersonal.id
+
+    const resultado = await this.registrarNuevoSaldoVacaciones(
+      idUsuarioCumplimiento,
+      idUsuarioAuditoria
+    )
+
+    const { estado } = resultado
+
+    if (estado === EstadoRespuesta.ALERTA)
+      return {
+        estado,
+        mensaje: `El sistema identificó que ya se tiene el cálculo de vacaciones correspondiente a la fecha seleccionada`,
+      }
+
+    if (estado === EstadoRespuesta.EXITO)
+      return {
+        estado,
+        mensaje: `\n El funcionario ${nombreCompleto} tiene un nuevo saldo de vacaciones`,
+      }
+
+    return resultado
+  }
+
+  async registrarNuevoSaldoVacaciones(
+    idFichaPersonal: string,
+    idUsuarioAuditoria?: string
+  ): Promise<{
+    estado: EstadoRespuesta
+    mensaje: string
+  }> {
     const resultado = await this.casService.obtenerCasParaCalculoVacaciones(
       idFichaPersonal
     )
 
     const permiso = await this.permisoRepository.buscarPorSigla('V')
-    if (!permiso) return 'No se encontró el tipo de permiso.'
+    if (!permiso)
+      return {
+        estado: EstadoRespuesta.NO_ENCONTRADO,
+        mensaje: 'No se encontró el tipo de permiso.',
+      }
 
     const totalDias: number = 15 + resultado
     const gestionAnterior = DateService.obtenerAnteriorGestion()
@@ -76,14 +163,17 @@ export class VacacionesService extends BaseService {
       )
 
     if (saldos.length > 0)
-      return `\nEl usuario (id: ${idFichaPersonal}) ya tiene saldo de vacaciones para la gestión ${gestionAnterior}`
+      return {
+        estado: EstadoRespuesta.ALERTA,
+        mensaje: `\n El usuario (id: ${idFichaPersonal}) ya tiene saldo de vacaciones para la gestión ${gestionAnterior}`,
+      }
 
     const calculo = new CalculoSistema()
     calculo.fechaCalculo = DateService.obtenerFechaActualYYYYMMDD()
     calculo.diasGestion = 15
     calculo.diasCas = resultado
     calculo.totalDias = 15 + resultado
-    calculo.observacion = 'Cálculo automático'
+    calculo.observacion = EstadoRespuesta.CALCULO_AUTOMATICO
     calculo.automatico = true
     calculo.diasGasto = 0
 
@@ -100,11 +190,17 @@ export class VacacionesService extends BaseService {
     saldoNuevo.arrayCalculoSistema = [calculo]
     saldoNuevo.cas = resultado
 
-    await this.saldoRepository.crear(saldoNuevo, USUARIO_SISTEMA)
+    await this.saldoRepository.crear(
+      saldoNuevo,
+      idUsuarioAuditoria ?? USUARIO_SISTEMA
+    )
 
     await this.actualizarSaldosVencidos(idFichaPersonal, permiso.id)
 
-    return `\nEl usuario (id: ${idFichaPersonal}) tiene nuevo saldo ${saldoNuevo.totalDias}d ${saldoNuevo.totalHoras}h ${saldoNuevo.totalMinutos}m de vacaciones`
+    return {
+      estado: EstadoRespuesta.EXITO,
+      mensaje: `\n El usuario (id: ${idFichaPersonal}) tiene nuevo saldo ${saldoNuevo.totalDias}d ${saldoNuevo.totalHoras}h ${saldoNuevo.totalMinutos}m de vacaciones`,
+    }
   }
 
   async actualizarSaldosVencidos(idFichaPersonal: string, idPermiso: string) {

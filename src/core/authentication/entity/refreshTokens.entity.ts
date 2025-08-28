@@ -1,5 +1,6 @@
-import { Column, Entity, PrimaryColumn } from 'typeorm'
+import { Column, Entity, OneToMany, PrimaryColumn } from 'typeorm'
 import dotenv from 'dotenv'
+import { TokensProcesados } from './tokens-procesados.entity'
 dotenv.config()
 
 @Entity({ schema: process.env.DB_SCHEMA_USUARIOS })
@@ -21,4 +22,10 @@ export class RefreshTokens {
 
   @Column({ type: 'jsonb' })
   data: unknown
+
+  @OneToMany(
+    () => TokensProcesados,
+    (tokensProcesados) => tokensProcesados.refreshToken
+  )
+  tokensProcesados: TokensProcesados[]
 }

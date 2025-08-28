@@ -386,6 +386,73 @@ export class UnidadOrganizacionalRepository {
       .getOne()
   }
 
+  async buscarUnidadesOrganizacionalesPorIds(
+    ids: string[],
+    transaction?: EntityManager
+  ) {
+    const repo = transaction
+      ? transaction.getTreeRepository(UnidadOrganizacional)
+      : this.dataSource.getTreeRepository(UnidadOrganizacional)
+
+    return repo
+      .createQueryBuilder('unidad_organizacional')
+      .select([
+        'unidad_organizacional.id',
+        'unidad_organizacional.nombre',
+        'unidad_organizacional.sigla',
+      ])
+      .andWhere('unidad_organizacional.id in (:...ids)', { ids })
+      .getMany()
+  }
+
+  async buscarUnidadesYAreasPorIds(
+    ids: string[],
+    transaction?: EntityManager
+  ): Promise<{ unidadesIds: string[]; areasIds: string[] }> {
+    const repo = transaction
+      ? transaction.getTreeRepository(UnidadOrganizacional)
+      : this.dataSource.getTreeRepository(UnidadOrganizacional)
+
+    const query = await repo
+      .createQueryBuilder('unidad')
+      .leftJoinAndSelect('unidad.padre', 'unidadPadre')
+      .leftJoinAndSelect('unidad.dependencias', 'unidadHijas')
+      .select([
+        'unidad.id',
+        'unidad.nombre',
+        'unidad.sigla',
+        'unidadPadre.id',
+        'unidadPadre.nombre',
+        'unidadPadre.sigla',
+        'unidadHijas.id',
+        'unidadHijas.nombre',
+        'unidadHijas.sigla',
+      ])
+
+    if (ids && !ids.includes('-1')) {
+      query.where('unidad.id IN (:...ids)', { ids })
+    }
+    const unidades = await query.getMany()
+    const unidadesIds: string[] = []
+    const areasIds: string[] = []
+    for (const unidad of unidades) {
+      const nombre = unidad.nombre?.toUpperCase() ?? ''
+
+      if (nombre.includes('UNI') || nombre.includes('DIR')) {
+        unidadesIds.push(unidad.id)
+      } else {
+        areasIds.push(unidad.id)
+      }
+
+      if (unidad.dependencias?.length) {
+        areasIds.push(...unidad.dependencias.map((dep) => dep.id))
+      } else if (unidad.padre?.id) {
+        unidadesIds.push(unidad.padre.id)
+      }
+    }
+    return { unidadesIds, areasIds }
+  }
+
   async obtenerUnidadOrganizacionalDeRecursosHumanos(
     transaction?: EntityManager
   ) {

@@ -1,21 +1,21 @@
 FROM hub.agcs.agetic.gob.bo/dockerhub-proxy/library/node:20-alpine AS base
 WORKDIR /home/node/app
 
-COPY package*.json ./
-
 RUN npm set registry https://registry.agcs.agetic.gob.bo/ && \
-    npm set strict-ssl false && \
-    npm ci --prefer-offline --progress=false --no-audit
+    npm config set fund false
 
+FROM base AS deps
+COPY package*.json ./
+RUN npm ci --prefer-offline --progress=false --no-audit
 COPY src/common/params/index.ts.sample src/common/params/index.ts
 COPY . .
 
-FROM base AS setup
+FROM deps AS setup
 RUN npm run setup
 
-FROM base AS seeds
+FROM deps AS seeds
 RUN npm run seeds:run
 
-FROM base AS extra-seeds
+FROM deps AS extra-seeds
 RUN npm run extra-seeds:run
 

@@ -307,4 +307,51 @@ export class SaldoRepository {
       .orderBy('saldos.gestion', Order.DESC)
     return await query.getMany()
   }
+
+  async obtenerSaldosPorUsuariosPermisoGestiones(
+    idUsuarios: string[],
+    idTipoPermiso: string,
+    gestiones: number[],
+    transaccion?: EntityManager
+  ) {
+    const query = (
+      transaccion?.getRepository(Saldos) ??
+      this.dataSource.getRepository(Saldos)
+    )
+      .createQueryBuilder('saldos')
+      .innerJoin('saldos.permiso', 'permiso')
+      .innerJoin('saldos.usuario', 'usuario')
+      .select([
+        'saldos.id',
+        'saldos.diasSaldo',
+        'saldos.horasSaldo',
+        'saldos.minutosSaldo',
+        'saldos.gestion',
+        'saldos.idUsuario',
+        'permiso.id',
+      ])
+      .where('saldos.idPermiso = :idPermiso', { idPermiso: idTipoPermiso })
+      .andWhere(`saldos.idUsuario in (:...idUsuarios)`, { idUsuarios })
+      .andWhere('saldos.gestion in (:...gestiones)', { gestiones })
+      .andWhere('saldos.estado = :estado', { estado: Status.ACTIVE })
+      .orderBy('saldos.idUsuario', Order.DESC)
+
+    const saldos = await query.getMany()
+
+    // Agrupar por idUsuario
+    const saldosAgrupado = Object.values(
+      saldos.reduce((acc, saldo) => {
+        if (!acc[saldo.idUsuario]) {
+          acc[saldo.idUsuario] = {
+            idUsuario: saldo.idUsuario,
+            saldos: [],
+          }
+        }
+        acc[saldo.idUsuario].saldos.push(saldo)
+        return acc
+      }, {} as Record<string, { idUsuario: string; saldos: Saldos[] }>)
+    )
+
+    return saldosAgrupado
+  }
 }

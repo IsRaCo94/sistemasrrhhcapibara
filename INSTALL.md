@@ -13,7 +13,7 @@
 - Clonar del proyecto
 
 ```console
-$ git clone https://gitlab.agetic.gob.bo/agetic/agetic/crp/recursos-humanos/control-registro-personal/recursos-humanos-backend.git
+$ git clone https://gitlab.softwarelibre.gob.bo/agetic/recursos-humanos/recursos-humanos-backend.git
 ```
 
 - Ingresar al directorio del proyecto
@@ -63,6 +63,29 @@ Ver el manual de [registro](./CIUDADANIA_DIGITAL.md)
 ## Crear y configurar la base de datos
 
 - Ver el manual de [configuración](./database/scripts/CREATE_DATABASE.md)
+
+- Editar los datos del archivo  [usuario.ts](./database/seeds/1611171041790-insert-usuarios.ts)
+
+Nota.- Esta acción **solo es para la primera vez**.
+
+Se debe cambiar lo siguiente:
+A partir de la línea 21
+
+| Propiedad | Valor |
+| --- | --- |
+| nombreUsuario | El nombre del usuario sin espacios |
+| correoElectronicoInstitucional | El nombre del usuario sin espacios |
+| nombres | Nombre de la persona|
+| tipoDocumento | TipoDocumento.CI, TipoDocumento.PASAPORTE, TipoDocumento.OTRO|
+| nroDocumento | Número de documento|
+| primerApellido | Primer Apellido |
+| segundoApellido | Segundo apellido|
+| fechaNacimiento | Fecha de nacimiento en el siguiente formato YYYY-MM-DD|
+| correoElectronicoPersonal | Correo electrónico personal|
+| telefono | Número de celular de la persona asignada|
+| genero | Genero.MASCULINO ó Genero.FEMENINO|
+
+
 - Crear registros a través de semillas en la base de datos.
 
 ```console

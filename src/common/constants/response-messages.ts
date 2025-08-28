@@ -1,7 +1,4 @@
-// response messages
-
 export enum Messages {
-  // generic Messages exceptions
   EXCEPTION_BAD_REQUEST = 'La solicitud no se puede completar, existen errores de validación.',
   EXCEPTION_UNAUTHORIZED = 'Usuario no autorizado',
   EXCEPTION_FORBIDDEN = 'No tienes permisos para realizar la acción sobre el recurso solicitado.',
@@ -13,7 +10,6 @@ export enum Messages {
   EXCEPTION_INTERNAL_SERVER_ERROR = 'Ocurrió un error interno.',
   EXCEPTION_RESTART_PASSWORD = 'La contraseña actual ingresada no es valida.',
 
-  // generic messages success
   SUCCESS_DEFAULT = 'Tarea completada exitosamente.',
   SUCCESS_LIST = 'Registro(s) obtenido(s) exitosamente.',
   SUCCESS_CREATE = 'Registro creado exitosamente.',
@@ -21,7 +17,6 @@ export enum Messages {
   SUCCESS_DELETE = 'Registro eliminado con éxito!',
   SUCCESS_GET_MARCACIONES = 'Se obtuvieron %s nuevas marcaciones',
 
-  // business logic messages
   SUCCESS_RESTART_PASSWORD = 'La nueva contraseña ha sido enviada por correo',
   SUCCESS_RESEND_MAIL_ACTIVATION = 'Un nuevo correo de activación ha sido enviado',
   SUCCESS_ACCOUNT_UNLOCK = 'Cuenta desbloqueada exitosamente.',
@@ -112,6 +107,5 @@ export enum Messages {
   ERROR_GENERAR_FICHA_ASISTENCIA = 'No se puede generar fichas de asistencia futuras.',
   FECHAS_NO_VALIDAS = 'Las fechas proporcionadas no son válidas',
 
-  //saldo
   SALDO_ES_MENOR_A_LO_SOLICITADO = 'El tiempo de la solicitud supera tu tiempo restante.',
 }

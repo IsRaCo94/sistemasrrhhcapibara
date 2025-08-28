@@ -3,13 +3,10 @@ import 'express-session'
 
 declare global {
   type PassportUser = {
-    id: string // colocar el tipo según el modelo usuario.entity
+    id: string
     roles: Array<string>
-    idRol?: string // rol principal
-    rol?: string // rol principal
-    /* idToken?: string
-    accessToken?: string
-    refreshToken?: string */
+    idRol?: string
+    rol?: string
     idToken?: string
     exp?: number
     iat?: number
@@ -20,8 +17,8 @@ declare global {
   type PayloadType = {
     id: string
     roles: Array<string>
-    idRol?: string // rol principal
-    rol?: string // rol principal
+    idRol?: string
+    rol?: string
     exp?: number
     iat?: number
   }

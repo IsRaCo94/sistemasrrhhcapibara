@@ -1,4 +1,3 @@
-// TODO: Definir que propiedades son requeridas
 export class MostrarSancionesDto {
   idSancion: string
   idFaltaSancion: string

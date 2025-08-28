@@ -22,8 +22,6 @@ export const printLogo = async () => {
     C  A  P  I  B  A  R  A              
   `
 
-  // const toPrint = logo.replace(/\n/g, `\n${COLOR.CYAN}`)
-  // stdoutWrite(`${COLOR.CYAN}${toPrint}${COLOR.RESET}\n`)
   const toPrint = capibara.replace(/\n/g, `\n${COLOR.CYAN}`)
   stdoutWrite(`${COLOR.CYAN}${toPrint}${COLOR.RESET}\n`)
 }

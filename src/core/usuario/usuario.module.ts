@@ -38,6 +38,8 @@ import { UsuarioService } from './service/usuario.service'
 import { FechaCorteRepository } from '../../application/control-asistencia/repository/fecha-corte.repository'
 import { PuestoRepository } from '../../application/estructura-organizacional/repository/puesto.repository'
 import { ParametroRepository } from '../../application/parametro/parametro.repository'
+import { JwtService } from '@nestjs/jwt'
+import { TokensProcesadosRepository } from '../authentication/repository/tokensProcesados.repository'
 
 @Module({
   providers: [
@@ -63,8 +65,10 @@ import { ParametroRepository } from '../../application/parametro/parametro.repos
     NivelRepository,
     PuestoRepository,
     ParametroRepository,
+    JwtService,
+    TokensProcesadosRepository,
   ],
-  exports: [UsuarioService],
+  exports: [UsuarioService, PersonaRepository],
   imports: [
     TypeOrmModule.forFeature([Usuario, Persona, UsuarioRol, Rol, Entidad]),
     MensajeriaModule,

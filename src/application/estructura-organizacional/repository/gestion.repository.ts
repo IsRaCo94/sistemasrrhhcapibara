@@ -4,7 +4,7 @@ import { GestionDto } from '../dto/gestion.dto'
 import { Gestion, GestionEstado } from '../entity'
 import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity'
 import { FiltroGestionDto } from '../dto/filtro-gestion.dto'
-import { Status } from '../../../common/constants'
+import { Status, TiposDocumento } from '../../../common/constants'
 import { Documento } from '../../../application/solicitud-salida/entities/documento.entity'
 @Injectable()
 export class GestionRepository {
@@ -182,6 +182,42 @@ export class GestionRepository {
       .orderBy('documento.fechaCreacion', 'DESC')
     if (limite || saltar) {
       query.skip(saltar).take(limite)
+    }
+
+    return await query.getManyAndCount()
+  }
+
+  async listarReporteSaldoVacaciones(paginacionQueryDto: FiltroGestionDto) {
+    const { limite, saltar } = paginacionQueryDto
+
+    const query = this.dataSource
+      .getRepository(Documento)
+      .createQueryBuilder('documento')
+      .innerJoin('documento.gestion', 'gestion')
+      .select([
+        'gestion.id',
+        'gestion.periodo',
+        'gestion.tipo',
+        'gestion.version',
+        'gestion.estado',
+        'documento.id',
+        'documento.fechaCreacion',
+        'documento.fechaModificacion',
+        'documento.tipo',
+        'documento.tipoReporte',
+        'documento.nombre',
+        'documento.metadatos',
+      ])
+      .where('documento.estado != :estadoDocumento', {
+        estadoDocumento: Status.INACTIVE,
+      })
+      .andWhere('documento.tipo = :tipo', {
+        tipo: TiposDocumento.REPORTE_VACACIONES,
+      })
+      .orderBy('documento.fechaCreacion', 'DESC')
+
+    if (limite || saltar) {
+      query.skip(saltar ?? 0).take(limite ?? 0)
     }
 
     return await query.getManyAndCount()

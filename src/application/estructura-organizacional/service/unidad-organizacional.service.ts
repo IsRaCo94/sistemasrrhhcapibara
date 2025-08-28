@@ -133,8 +133,6 @@ export class UnidadOrganizacionalService extends BaseService {
     if (gestionObtenidaPorId) {
       estadoGestion = gestionObtenidaPorId.estado
     }
-    // OPERACIONES
-
     const gestion = await this._buscarGestionPorId(idGestion)
     const op = async (transaction: EntityManager) => {
       const organismoInicial =
@@ -326,8 +324,8 @@ export class UnidadOrganizacionalService extends BaseService {
             const fileBuffer = readFileSync(ruta)
             fotoFuncionario = fileBuffer.toString('base64')
           } catch (error) {
-            this.logger.info(
-              `No se encontró la foto del funcionario '${asignacion.usuario.nombreUsuario}'`
+            this.logger.error(
+              `Ocurrió un error obteniendo la foto de perfil de usuario (${asignacion.usuario.nombreUsuario}): ${error}`
             )
           }
         }
@@ -376,69 +374,6 @@ export class UnidadOrganizacionalService extends BaseService {
     })
   }
 
-  // private _darFormatoPuesto(
-  //   puestos: respuestaPuestoType[],
-  //   idUnidadPadre: string
-  // ) {
-  //   return puestos.map((puesto) => {
-  //     const asignacionActiva = puesto.asignacionesPuestos?.filter(
-  //       (asignacion) => asignacion.estado !== Status.INACTIVE
-  //     )
-  //     return {
-  //       id: puesto.id,
-  //       nombre: puesto.nombre,
-  //       idUnidadPadre: idUnidadPadre,
-  //       estado: puesto.estado,
-  //       escalaSalarial: puesto.escalaSalarial,
-  //       asignacion:
-  //         !asignacionActiva || asignacionActiva.length === 0
-  //           ? TipoAsignacionPuesto.ACEFALO
-  //           : asignacionActiva.map((asignacion) => {
-  //               let fotoFuncionario = ''
-  //               if (
-  //                 asignacion.usuario?.fotografia &&
-  //                 asignacion.usuario?.fotografia.length > 0 &&
-  //                 asignacion.usuario?.fotografia[0].estado === Status.ACTIVE &&
-  //                 asignacion.usuario?.fotografia[0].tipo ===
-  //                   TiposDocumento.FOTOGRAFIA
-  //               ) {
-  //                 const ruta = path.join(
-  //                   process.env.STORAGE_NFS_FOTOS_PATH ?? '',
-  //                   asignacion.usuario.fotografia[0].nombre
-  //                 )
-  //                 try {
-  //                   const fileBuffer = readFileSync(ruta)
-  //                   fotoFuncionario = fileBuffer.toString('base64')
-  //                 } catch (error) {
-  //                   this.logger.info(
-  //                     `No se encontró la foto del funcionario '${asignacion.usuario.nombreUsuario}'`
-  //                   )
-  //                 }
-  //               }
-  //               return {
-  //                 id: asignacion.id,
-  //                 nroItem: asignacion.nroItem,
-  //                 tipoAsignacion: asignacion.tipoAsignacion,
-  //                 asignacion: asignacion.asignacion,
-  //                 estado: asignacion.estado,
-  //                 funcionario: {
-  //                   idUsuario: asignacion.usuario.id,
-  //                   nombres: asignacion.usuario.persona.nombres,
-  //                   primerApellido: asignacion.usuario.persona.primerApellido,
-  //                   segundoApellido: asignacion.usuario.persona.segundoApellido,
-  //                   nroDocumento: asignacion.usuario.persona.nroDocumento,
-  //                   correo: asignacion.usuario.correoElectronicoInstitucional,
-  //                   telefono: asignacion.usuario.persona.telefono,
-  //                   foto: fotoFuncionario,
-  //                 },
-  //                 unidadOrganizacionalComision: asignacion.unidadOrganizacional,
-  //               }
-  //             }),
-  //     }
-  //   })
-  // }
-
-  //Nodo Falso para puesto
   private crearNodoFalso(
     puestos: respuestaPuestoType[],
     unidadPadre: UnidadOrganizacional,
@@ -670,5 +605,39 @@ export class UnidadOrganizacionalService extends BaseService {
         idGestion
       )
     return unidades
+  }
+
+  async buscarUnidadesOrganizacionesPorIds(
+    idUnidadOrganizacional: string[],
+    transaction?: EntityManager
+  ) {
+    const unidadOrganizacional =
+      await this.unidadesOrganizacionalesRepositorio.buscarUnidadesOrganizacionalesPorIds(
+        idUnidadOrganizacional,
+        transaction
+      )
+    if (!unidadOrganizacional) {
+      throw new PreconditionFailedException(
+        Messages.UNIDAD_ORGANIZACIONAL_NOT_FOUND
+      )
+    }
+    return unidadOrganizacional
+  }
+
+  async buscarUnidadesYAreasPorIds(
+    idUnidadOrganizacional: string[],
+    transaction?: EntityManager
+  ) {
+    const unidadOrganizacional =
+      await this.unidadesOrganizacionalesRepositorio.buscarUnidadesYAreasPorIds(
+        idUnidadOrganizacional,
+        transaction
+      )
+    if (!unidadOrganizacional) {
+      throw new PreconditionFailedException(
+        Messages.UNIDAD_ORGANIZACIONAL_NOT_FOUND
+      )
+    }
+    return unidadOrganizacional
   }
 }

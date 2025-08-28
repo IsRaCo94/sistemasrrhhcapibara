@@ -1,15 +1,17 @@
-FROM hub.agcs.agetic.gob.bo/dockerhub-proxy/library/node:20-alpine AS deps
+FROM hub.agcs.agetic.gob.bo/dockerhub-proxy/library/node:20-alpine AS base
 WORKDIR /home/node/app
 
-COPY package*.json ./
-
 RUN npm set registry https://registry.agcs.agetic.gob.bo/ && \
-    npm set strict-ssl false && \
-    npm ci --prefer-offline --progress=false --no-audit
+    npm config set fund false
 
+FROM base AS deps
+COPY package*.json ./
+RUN npm ci --prefer-offline --progress=false --no-audit
+
+FROM deps AS build
 COPY src/common/params/index.ts.sample src/common/params/index.ts
 COPY . .
 RUN npm run build
 
-FROM deps AS merge
+FROM build AS merge
 RUN npm run format-check

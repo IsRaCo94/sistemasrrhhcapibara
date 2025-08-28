@@ -65,6 +65,10 @@ import { AsignacionPuestoEventualRepository } from '../../../application/estruct
 import { FiltroReportePersonalDto } from '../../../application/reportes/dto/personal.dto'
 import { EntidadService } from '../../../application/estructura-organizacional/service/entidad.service'
 import { PersonaRepository } from '../repository/persona.repository'
+import { TokensProcesados } from 'src/core/authentication/entity/tokens-procesados.entity'
+import { AccionesTokensProcesados } from 'src/core/authentication/dto/index.dto'
+import { JwtService } from '@nestjs/jwt'
+import { TokensProcesadosRepository } from 'src/core/authentication/repository/tokensProcesados.repository'
 
 @Injectable()
 export class UsuarioService extends BaseService {
@@ -91,7 +95,11 @@ export class UsuarioService extends BaseService {
     private asignacionPuestoRepository: AsignacionPuestoRepository,
     private asignacionPuestoEventualRepository: AsignacionPuestoEventualRepository,
     private entidadService: EntidadService,
-    private personaRepository: PersonaRepository
+    private personaRepository: PersonaRepository,
+    @Inject(JwtService)
+    private readonly jwtService: JwtService,
+    @Inject(TokensProcesadosRepository)
+    private tokensProcesadosRepository: TokensProcesadosRepository
   ) {
     super()
   }
@@ -324,7 +332,6 @@ export class UsuarioService extends BaseService {
     fotografia: Express.Multer.File,
     usuarioAuditoria: string
   ) {
-    // Se crea el rol USUARIO por defecto
     if (!usuarioDto.roles.includes('3')) {
       usuarioDto.roles.push('3')
     }
@@ -387,7 +394,6 @@ export class UsuarioService extends BaseService {
         transaction
       )
 
-      // Crear documento (fotografia) para usuario
       if (fotografia) {
         const tipoExtensionImagen = fotografia.mimetype.split('/')[1]
 
@@ -443,7 +449,7 @@ export class UsuarioService extends BaseService {
       usuarioDto.contrasena = await TextService.encrypt(
         TextService.generateShortRandomText()
       )
-      // usuarioDto.estado = Status.ACTIVE
+
       const usuarioCreado = await this.usuarioRepositorio.crear(
         usuarioDto,
         usuarioAuditoria,
@@ -608,7 +614,6 @@ export class UsuarioService extends BaseService {
       throw new NotFoundException(Messages.INVALID_USER)
     }
 
-    // cambiar estado al usuario y generar una nueva contrasena
     const contrasena = TextService.generateShortRandomText()
 
     await this.usuarioRepositorio.actualizarUsuario(
@@ -629,7 +634,6 @@ export class UsuarioService extends BaseService {
     }
 
     if (usuarioActualizado.correoElectronicoInstitucional) {
-      // sí está bien ≥ enviar el mail con la contraseña generada
       const datosCorreo = {
         correo: usuarioActualizado.correoElectronicoInstitucional,
         asunto: Messages.SUBJECT_EMAIL_ACCOUNT_ACTIVE,
@@ -748,7 +752,6 @@ export class UsuarioService extends BaseService {
   }
 
   async validarRolesAEditar(roles: string[]) {
-    // No se asignan estos roles al editar usuario
     const rolesNoAsignables = [
       RolEnum.DIRECTOR,
       RolEnum.INMEDIATO_SUPERIOR,
@@ -778,14 +781,12 @@ export class UsuarioService extends BaseService {
     if (!(usuario && (await TextService.compare(hash, usuario.contrasena)))) {
       throw new PreconditionFailedException(Messages.INVALID_CREDENTIALS)
     }
-    // validar que la contrasena nueva cumpla nivel de seguridad
     const contrasena = TextService.decodeBase64(contrasenaNueva)
 
     if (!TextService.validateLevelPassword(contrasena)) {
       throw new PreconditionFailedException(Messages.INVALID_PASSWORD_SCORE)
     }
 
-    // guardar en bd
     await this.usuarioRepositorio.actualizarUsuario(
       idUsuario,
       {
@@ -839,7 +840,6 @@ export class UsuarioService extends BaseService {
       }
 
       if (usuarioActualizado.correoElectronicoInstitucional) {
-        // sí está bien ≥ enviar el mail con la contraseña generada
         const datosCorreo = {
           correo: usuarioActualizado.correoElectronicoInstitucional,
           asunto: Messages.SUBJECT_EMAIL_ACCOUNT_RESET,
@@ -1012,7 +1012,6 @@ export class UsuarioService extends BaseService {
   ) {
     this.verificarPermisos(idUsuario, usuarioAuditoria, rol)
     await this.validarRolesAEditar(usuarioDto.roles)
-    // 1. verificar que exista el usuario
     const usuario = await this.usuarioRepositorio.buscarUsuarioPersonaPorId(
       idUsuario
     )
@@ -1379,14 +1378,6 @@ export class UsuarioService extends BaseService {
     return await this.segipService.contrastar(usuario)
   }
 
-  // async verificarCiudadania(usuario: VerificarUsuarioCiudadaniaDto) {
-  //   return await this.ciudadaniaDigitalService.recuperarDatosPersona({
-  //     nroDocumento: usuario.nroDocumento,
-  //     complemento: usuario.complemento,
-  //     fechaNacimiento: String(usuario.fechaNacimiento),
-  //   })
-  // }
-
   async buscarRolPorId(idRol: string) {
     return this.rolRepositorio.buscarPorId(idRol)
   }
@@ -1397,10 +1388,7 @@ export class UsuarioService extends BaseService {
     return usuarioSinPuesto
   }
 
-  async obtenerUsuariosConPuesto(
-    filtro: filtroListarUsuarioReporteAsistencia
-    // usuarioActivo?: string
-  ) {
+  async obtenerUsuariosConPuesto(filtro: filtroListarUsuarioReporteAsistencia) {
     if (!filtro.periodoId && (!filtro.fechaInicio || !filtro.fechaFin)) {
       throw new PreconditionFailedException(
         'Es necesario un período o un rango de fechas para poder obtener funcionarios.'
@@ -1451,7 +1439,6 @@ export class UsuarioService extends BaseService {
         `No puedes seleccionar la opción 'Todos' y una unidad organizacional específica en Unidades Organizacionales.`
       )
     }
-    //---------------------
     const funcionarios: Usuario[] = []
     if (
       tipoFuncionario.codigo === CodigoParametricas.ITEM ||
@@ -1462,7 +1449,6 @@ export class UsuarioService extends BaseService {
           fechaInicio,
           fechaFin,
           filtro.idsUnidadOrganizacional
-          // usuarioActivo
         )
       funcionarios.push(...usuariosConPuesto)
     }
@@ -1475,12 +1461,10 @@ export class UsuarioService extends BaseService {
           fechaInicio,
           fechaFin,
           filtro.idsUnidadOrganizacional
-          // usuarioActivo
         )
       funcionarios.push(...usuariosConPuesto)
     }
     if (tipoFuncionario.codigo === CodigoParametricas.TODOS) {
-      //filtramos en caso de que el usuario este en puesto y puesto eventual y solo traemos 1
       const usuariosSinRepetidos = funcionarios.filter(
         (usuario, index, array) => {
           return (
@@ -1591,7 +1575,6 @@ export class UsuarioService extends BaseService {
     idUsuario: string,
     rolesIds: string[]
   ) {
-    //verificamos si el usuario tiene el rolAdminsitrador
     const tieneRolAdminstrador =
       await this.usuarioRolRepositorio.obtenerUsuarioRolPorIdUsuarioNombreRol(
         idUsuario,
@@ -1639,6 +1622,25 @@ export class UsuarioService extends BaseService {
       fecha,
       transaccion,
       idsUsuarios
+    )
+  }
+
+  async registrarTokenGenerado(
+    token: string,
+    hashToken: string,
+    usuarioAuditoria: string
+  ) {
+    const tokenRefrescado = new TokensProcesados({
+      accion: AccionesTokensProcesados.GENERARDO,
+      usuarioCreacion: usuarioAuditoria,
+      fechaCreacion: new Date(),
+      hashToken,
+      contador: 1,
+      token,
+    })
+
+    await this.tokensProcesadosRepository.registrarTokenRefrescado(
+      tokenRefrescado
     )
   }
 }

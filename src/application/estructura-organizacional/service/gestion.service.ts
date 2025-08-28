@@ -372,7 +372,7 @@ export class GestionService extends BaseService {
         idsEscalasSalariales[escalaSalarialEntrante.id] = idNuevoEscalaSalarial
       }
     }
-    //INACTIVA los registros existentes
+
     if (escalasSalarialesActuales.length > 0) {
       for (const escala of escalasSalarialesActuales) {
         await this.escalaSalarialRepositorio.inactivarEstado(
@@ -383,7 +383,6 @@ export class GestionService extends BaseService {
       }
     }
 
-    //return arrayEscalasSalariales
     return idsEscalasSalariales
   }
 
@@ -395,7 +394,6 @@ export class GestionService extends BaseService {
     usuarioAuditoria: string,
     transaction?: EntityManager
   ) {
-    //const arrayUnidadesOrganizacionales: any = []
     const unidadesOrganizacionalesActuales: UnidadOrganizacional[] =
       await this.unidadOrganizacionalRepositorio.obtenerUnidadesOrganizacionalesPorGestion(
         idGestion
@@ -404,11 +402,11 @@ export class GestionService extends BaseService {
       unidadesOrganizacionalesEntrantes,
       unidadesOrganizacionalesActuales
     )
-    // eslint-disable-next-line prettier/prettier
+
     for (const unidadOrganizacionalEntrante of unidadesOrganizacionalesEntrantes) {
       let indice = -1
       unidadOrganizacionalEntrante.idGestion = idGestion
-      // eslint-disable-next-line prettier/prettier
+
       const unidadOrganizacionalActual = unidadesOrganizacionalesActuales.find(
         (unidadOrganizacional) => {
           indice += 1
@@ -438,7 +436,7 @@ export class GestionService extends BaseService {
         idsUnidades[unidadOrganizacionalEntrante.id] = idNuevaUnidad
       }
     }
-    //INACTIVA los registros existentes
+
     if (unidadesOrganizacionalesActuales.length > 0) {
       for (const unidad of unidadesOrganizacionalesActuales) {
         await this.unidadOrganizacionalRepositorio.inactivarEstado(
@@ -497,7 +495,7 @@ export class GestionService extends BaseService {
         )
       }
     }
-    //INACTIVA los registros existentes
+
     if (puestosActuales.length > 0) {
       for (const puesto of puestosActuales) {
         await this.puestoRepositorio.inactivarEstado(
@@ -505,8 +503,7 @@ export class GestionService extends BaseService {
           usuarioAuditoria,
           transaction
         )
-        // Si se inactiva el puesto se deactivan las asignaciones puesto relacionadas y los roles
-        //superiores relacionados con esas asignaciones pusto
+
         await this.inactivarAsignacionesPuestoYRolesSuperiores(
           puesto.id,
           usuarioAuditoria,
@@ -561,7 +558,6 @@ export class GestionService extends BaseService {
       }
     }
 
-    //INACTIVA los registros existentes
     if (nivelesActuales.length > 0) {
       for (const nivel of nivelesActuales) {
         await this.nivelRepositorio.inactivarEstado(
@@ -587,13 +583,12 @@ export class GestionService extends BaseService {
       regionesEntrantes,
       regionesActuales
     )
-    //TODO : CAMBIAR la busqueda por uuid
     for (const nivelEntrante of regionesEntrantes) {
       let indice = -1
       nivelEntrante.idGestion = idGestion
       const regionActual = regionesActuales.find((region) => {
         indice += 1
-        return region.uuid === nivelEntrante.uuid //region.nombre === nivelEntrante.nombre
+        return region.uuid === nivelEntrante.uuid
       })
       if (regionActual) {
         idsRegionales[nivelEntrante.id] = regionActual.id
@@ -613,7 +608,6 @@ export class GestionService extends BaseService {
         idsRegionales[nivelEntrante.id] = idNuevo
       }
     }
-    //INACTIVA los registros existentes
     if (regionesActuales.length > 0) {
       regionesActuales.forEach(async (regional) => {
         await this.regionalRepositorio.inactivarEstado(
@@ -627,7 +621,6 @@ export class GestionService extends BaseService {
   }
 
   idsUnionUuidEntidades(entidadesEntrantes: any[], entidadesActuales: any[]) {
-    //
     const idsEntidad = {}
     for (const entidadEntrante of entidadesEntrantes) {
       const entidadBuscada = entidadesActuales.find(

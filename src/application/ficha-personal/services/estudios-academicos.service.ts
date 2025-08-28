@@ -8,6 +8,7 @@ import { TextService } from '../../../common/lib/text.service'
 import { CrearEstudioAcademicoDto } from '../dto/estudios-academicos.dto'
 import { cleanText } from '../../../common/utils/file-upload.utils'
 import {
+  Status,
   TipoEstudioAcademico,
   TiposDocumento,
   Transaccion,
@@ -168,6 +169,43 @@ export class EstudiosAcademicosService extends BaseService {
     return await this.estudiosAcademicosRepository.runTransaction(op)
   }
 
+  async cambiarEstadoEstudioAcademico(
+    idEstudioAcademico: string,
+    usuarioAuditoria: string
+  ) {
+    const op = async (transaction: EntityManager) => {
+      const estudioAcademico =
+        await this.estudiosAcademicosRepository.buscarPorIdSoloEstudio(
+          idEstudioAcademico
+        )
+
+      if (!estudioAcademico) {
+        throw new PreconditionFailedException(
+          'No se encontró ese estudio académico'
+        )
+      }
+
+      estudioAcademico.estado =
+        estudioAcademico.estado === Status.ACTIVE
+          ? Status.INACTIVE
+          : Status.ACTIVE
+
+      estudioAcademico.fechaModificacion = new Date()
+      estudioAcademico.usuarioModificacion = usuarioAuditoria
+      estudioAcademico.transaccion = Transaccion.ACTUALIZAR
+
+      await this.estudiosAcademicosRepository.editarEstudiosAcademicos(
+        estudioAcademico.id,
+        estudioAcademico,
+        transaction
+      )
+
+      return estudioAcademico
+    }
+
+    return await this.estudiosAcademicosRepository.runTransaction(op)
+  }
+
   async eliminarEstudiosAcademicos(
     idEstudioAcademico: string,
     usuarioAuditoria: string,
@@ -226,8 +264,10 @@ export class EstudiosAcademicosService extends BaseService {
       await this.estudiosAcademicosRepository.listarPorFichaPersonal(
         idFichaPersonal,
         tipo,
-        paginacionQueryDto
+        paginacionQueryDto,
+        rolToken
       )
+
     const resultados: Array<any> = resultado[0]
     for await (const EstudiosAcademicos of resultados) {
       const firmas: DocumentoConFirmaDto[] = []
@@ -241,7 +281,7 @@ export class EstudiosAcademicosService extends BaseService {
       }
       EstudiosAcademicos.documento = firmas
     }
-    return [resultados, resultados.length]
+    return [resultados, resultado[1]]
   }
 
   async listarPorFichaPersonalReporte(

@@ -1,24 +1,21 @@
-FROM hub.agcs.agetic.gob.bo/dockerhub-proxy/library/node:20-alpine AS build
+FROM hub.agcs.agetic.gob.bo/dockerhub-proxy/library/node:20-alpine AS base
 WORKDIR /home/node/app
 
-COPY package*.json ./
-
 RUN npm set registry https://registry.agcs.agetic.gob.bo/ && \
-    npm set strict-ssl false && \
-    npm ci --prefer-offline --progress=false --no-audit
+    npm config set fund false
 
+FROM base AS deps
+COPY package*.json ./
+RUN npm ci --prefer-offline --progress=false --no-audit
+
+FROM deps AS build
 COPY --chown=node:node src/common/params/index.ts.sample src/common/params/index.ts
-
 COPY . .
-
 RUN npm run build
 
-FROM hub.agcs.agetic.gob.bo/dockerhub-proxy/library/node:20-alpine AS prod-deps
-WORKDIR /home/node/app
-COPY package*.json ./
-RUN npm set registry https://registry.agcs.agetic.gob.bo/ && \
-    npm set strict-ssl false && \
-    npm ci --omit=dev --prefer-offline --progress=false --no-audit
+FROM deps AS prod-deps
+ENV NODE_ENV=production
+RUN npm prune --omit=dev
 
 FROM hub.agcs.agetic.gob.bo/dockerhub-proxy/library/node:20-alpine AS release
 WORKDIR /home/node/app
@@ -36,5 +33,5 @@ ENV CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHORT_SHA} \
 
 FROM release AS app
 USER node
-CMD ["sh", "-c", "node dist/src/main"]
+CMD ["node", "dist/src/main"]
 EXPOSE 3000

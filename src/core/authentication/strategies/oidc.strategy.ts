@@ -26,7 +26,7 @@ export const buildOpenIdClient = async (): Promise<Client | undefined> => {
     })
   } catch (error) {
     const t = 0
-    logger.error('////// ERROR DE CONEXIÓN CON CIUDADANÍA //////', error)
+    logger.error(' ERROR DE CONEXIÓN CON CIUDADANÍA ', error)
     logger.error(
       `El servicio se levantará sin esta característica dentro de ${t} segundos`
     )
@@ -84,12 +84,6 @@ export class OidcStrategy extends PassportStrategy(Strategy, 'oidc') {
       persona.telefono = userinfo.celular
       persona.correoElectronicoPersonal = userinfo.email
 
-      // Solo validar usuario
-      /*const usuario = await this.autenticacionService.validarUsuarioOidc(
-        persona,
-      );*/
-
-      // Para validar y crear usuario
       const usuario = await this.autenticacionService.validarOCrearUsuarioOidc(
         persona
       )
@@ -100,10 +94,6 @@ export class OidcStrategy extends PassportStrategy(Strategy, 'oidc') {
         id: usuario.id,
         roles: usuario.roles || [],
         tokenSet: tokenset,
-        // idToken: tokenset.id_token,
-        // accessToken: tokenset.access_token,
-        // refreshToken: tokenset.refresh_token,
-        // exp: tokenset.expires_at,
       }
     } catch (err) {
       return {

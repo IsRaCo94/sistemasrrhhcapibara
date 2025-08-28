@@ -45,14 +45,14 @@ La datos de registro del Sistema de Recursos Humanos - Capibara en Ciudadanía D
   "client_name": "CAPIBARA",
   "client_secret": "pQp-M6qXfKCPLBoEPRXoEhkwuUPW0Q7LIa0toSyh1TC-rgjZ4WoBkr0182CshvFAtrIwl6nfP-nlrTmk71FCtA",
   "client_secret_expires_at": 0,
-  "contacts": ["contacto@agetic.gob.bo"],
+  "contacts": ["contacto@entidad.gob.bo"],
   "frontchannel_logout_session_required": false,
   "grant_types": ["authorization_code", "refresh_token"],
   "id_token_signed_response_alg": "RS256",
   "introspection_endpoint_auth_method": "client_secret_basic",
   "introspection_signed_response_alg": "RS256",
-  "post_logout_redirect_uris": ["https://capibara.agcs.agetic.gob.bo/login"],
-  "redirect_uris": ["https://capibara.agcs.agetic.gob.bo/login"],
+  "post_logout_redirect_uris": ["https://capibara.entidad.gob.bo/login"],
+  "redirect_uris": ["https://capibara.entidad.gob.bo/login"],
   "registration_access_token": "KsBRjPdzvustBFrdTDyLRrvyKltHV89xM9qXFiv-YGA",
   "registration_client_uri": "https://cuenta.demo.gtic.gob.bo/reg/sJ1mYF_Lbc5yTwvVyiMnW",
   "request_uris": [],
@@ -95,6 +95,6 @@ Paso 4: Click en el botón Generar Token, esto generará el token en el recuadro
 Paso 5: Solicitar la habilitación de aprobación de documentos con Ciudadanía Digital completando los siguientes datos asignando a la variable `link_notificacion_token` el token generado en el paso anterior. Los enlaces que a continuación se muestran son demostrativos, se asume que el sistema cliente ya ha sido registrado previamente.
 
 - client_id: <client_id>
-- link_redireccion: https://capibara.agcs.agetic.gob.bo/aprobacion
-- link_notificacion: https://capibara.agcs.agetic.gob.bo/ws/api/documentos/callback
+- link_redireccion: https://capibara.entidad.gob.bo/aprobacion
+- link_notificacion: https://capibara.entidad.gob.bo/ws/api/documentos/callback
 - link_notificacion_token: <link_notificacion_token>

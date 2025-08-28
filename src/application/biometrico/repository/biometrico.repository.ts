@@ -408,6 +408,7 @@ export class BiometricoRepository {
       .select([
         'biometrico.id',
         'biometrico.usuario',
+        'biometrico.nombre',
         'biometrico.url',
         'biometrico.modelo',
         'biometrico.ubicacion',
@@ -416,8 +417,10 @@ export class BiometricoRepository {
         'biometrico.contrasenia',
         'biometrico.ubicacion',
       ])
-      .where('biometrico.estado =:estado', { estado: EstadosBiometrico.ACTIVE })
-      .andWhere('biometrico.id=:id', { id })
+      .where('biometrico.estado = :estado', {
+        estado: EstadosBiometrico.ACTIVE,
+      })
+      .andWhere('biometrico.id = :id', { id })
       .getOne()
   }
 
@@ -441,7 +444,7 @@ export class BiometricoRepository {
           .where('biometricoUsuario.estado = :estado', {
             estado: EstadosBiometrico.ACTIVE,
           })
-          .andWhere('biometricoUsuario.idUsuario=:id', { id })
+          .andWhere('biometricoUsuario.idUsuario = :id', { id })
       }, 'biometricosUsuarios')
       .where('usuario.estado = :estado', { estado: EstadosBiometrico.ACTIVE })
       .andWhere('usuario.id = :id', { id })

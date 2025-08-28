@@ -24,7 +24,9 @@ export class FiltrosPermisoDto extends PaginacionQueryDto {
   readonly filtroEstado: Array<string>
 
   readonly fechaOmision: string
+
   readonly tipoLista: number
+
   @Transform(({ value }) => (value === 'true' ? true : false))
   readonly checkVerTodo: boolean
 }

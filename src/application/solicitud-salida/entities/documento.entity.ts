@@ -23,6 +23,10 @@ import { Cas } from '../../../application/ficha-personal/entities/cas.entity'
 import { DatoLaboral } from '../../../application/ficha-personal/entities/dato-laboral.entity'
 import { Gestion } from '../../../application/estructura-organizacional/entity'
 import { Entidad } from '../../../application/estructura-organizacional/entity'
+import {
+  AreasDto,
+  UnidadesDto,
+} from 'src/application/estructura-organizacional/dto/unidad-organizacional.dto'
 
 dotenv.config()
 
@@ -48,6 +52,9 @@ export class MetadatosDocumentoDto {
   unidadOrganizacional?: string
   tipoFuncionario?: string
   funcionarios?: string
+  gestiones?: string[]
+  unidades?: UnidadesDto[]
+  areas?: AreasDto[]
 }
 
 @Check(UtilService.buildStatusCheck(DocumentoEstado))

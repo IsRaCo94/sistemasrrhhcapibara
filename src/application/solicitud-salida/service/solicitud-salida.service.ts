@@ -1,4 +1,5 @@
 import {
+  HttpException,
   Inject,
   Injectable,
   NotFoundException,
@@ -446,17 +447,43 @@ export class SolicitudSalidaService extends BaseService {
    * @returns SolicitudesSalida
    */
   async listarAprobados(paginacionQueryDto: FiltrosPermisoDto) {
-    const { tipoLista } = paginacionQueryDto
+    const { checkVerTodo, tipoLista } = paginacionQueryDto
+
+    let idUsuarioDirectorInterino: null | number = null
+
+    const usuario = await this.obtenerJefeUAFDirectorInterino()
+
+    let idsSolicitesSalida: string[] = []
+
+    if (usuario) {
+      idUsuarioDirectorInterino = usuario?.idUsuario
+      const solicitudesSalidas =
+        await this.solicitudSalidaRepository.listarAprobadosJefeUAFDirectorInterino(
+          idUsuarioDirectorInterino,
+          checkVerTodo
+        )
+      idsSolicitesSalida = solicitudesSalidas.map(
+        (solicitudSalida: SolicitudSalida) => solicitudSalida.id
+      )
+    }
+
     if (String(tipoLista) === TipoListaSolicitudSalida.ANULACION_MODIFICACION) {
       const solicitudesPadre =
         await this.solicitudSalidaRepository.listarAprobadosAnulacionModificacion(
-          paginacionQueryDto
+          paginacionQueryDto,
+          idsSolicitesSalida
         )
+
       const solicitudes = this.invertirSolicitudPadreHijo(solicitudesPadre[0])
       return [solicitudes, solicitudesPadre[1]]
     }
+
     const solicitudesPadre =
-      await this.solicitudSalidaRepository.listarAprobados(paginacionQueryDto)
+      await this.solicitudSalidaRepository.listarAprobados(
+        paginacionQueryDto,
+        idUsuarioDirectorInterino
+      )
+
     return solicitudesPadre
   }
 
@@ -1540,6 +1567,12 @@ export class SolicitudSalidaService extends BaseService {
           'No se Puede crear una anulacion de una solicitud inexistente'
         )
       }
+
+      await this.verificarSiEsDirectorInterinoParaModificarAnularSolicitud(
+        usuarioAuditoria,
+        solicitudSalida.idSolicitudReferencia
+      )
+
       solicitud.justificacionAnulacion = solicitudSalida.justificacionAnulacion
       solicitud.idSolicitudReferencia = solicitudSalida.idSolicitudReferencia
       const solicitudAnulacion = this.armarSolicitud(
@@ -1593,9 +1626,11 @@ export class SolicitudSalidaService extends BaseService {
       }
       await this.solicitudSalidaRepository.runTransaction(op)
     } catch (error) {
+      if (error instanceof HttpException) {
+        throw error
+      }
       throw new PreconditionFailedException(
-        'Ocurrio un error al crear anulacion',
-        error
+        'Ocurrió un error al crear anulacion'
       )
     }
   }
@@ -1717,15 +1752,26 @@ export class SolicitudSalidaService extends BaseService {
       tiempoMinimoEnHoras = tiempoMinimoEnHoras / 60
     }
     if (tiempoMinimoEnHoras > 0) {
-      const { horasTotal } = DateService.calcularHorasPorDias(
-        solicitudSalida.fechaInicio,
-        solicitudSalida.fechaFin,
-        solicitudSalida.horaInicio,
-        solicitudSalida.horaFin,
-        horarioUsuario?.horario?.periodos || []
-      )
-
-      if (horasTotal < tiempoMinimoEnHoras) {
+      const esDinamico =
+        solicitudSalida.horasDinamicas &&
+        solicitudSalida.arrayHorasDinamicas &&
+        solicitudSalida.arrayHorasDinamicas.length > 0
+      let totalHoras = 0
+      if (esDinamico === true) {
+        totalHoras = DateService.calcularHorasDinamicas(
+          solicitudSalida.arrayHorasDinamicas || []
+        )
+      } else {
+        const { horasTotal } = DateService.calcularHorasPorDias(
+          solicitudSalida.fechaInicio,
+          solicitudSalida.fechaFin,
+          solicitudSalida.horaInicio,
+          solicitudSalida.horaFin,
+          horarioUsuario?.horario?.periodos || []
+        )
+        totalHoras = horasTotal
+      }
+      if (totalHoras < tiempoMinimoEnHoras) {
         throw new PreconditionFailedException(
           `El tiempo mínimo requerido para realizar esta solicitud es de ${
             permiso?.tiempoMinimo
@@ -1853,6 +1899,11 @@ export class SolicitudSalidaService extends BaseService {
       let idSolicitud: null | string = null
 
       if (esModificacion && solicitudSalida.idSolicitudReferencia) {
+        await this.verificarSiEsDirectorInterinoParaModificarAnularSolicitud(
+          usuarioAuditoria,
+          solicitudSalida.idSolicitudReferencia,
+          transaction
+        )
         const solicitudSalidaPadre =
           await this.solicitudSalidaRepository.buscarPorId(
             solicitudSalida.idSolicitudReferencia
@@ -1950,6 +2001,62 @@ export class SolicitudSalidaService extends BaseService {
     await this.solicitudSalidaRepository.runTransaction(op)
   }
 
+  async obtenerJefeUAFDirectorInterino() {
+    const usuariosConRolDirector =
+      await this.usuarioRolRepository.obtenerUsuariosRolesPorRoles([
+        RolEnum.DIRECTOR,
+      ])
+
+    if (usuariosConRolDirector.length === 0)
+      throw new PreconditionFailedException(
+        `No hay usuarios asignados al rol ${RolEnum.DIRECTOR}`
+      )
+
+    for (const usuarioConRolDirector of usuariosConRolDirector) {
+      const { idUsuario } = usuarioConRolDirector
+      const unidadOrganizacionalRecursosHumanos =
+        await this.asignacionPuestoService.obtenerPuestoDeRecursosHumanos(
+          idUsuario
+        )
+      if (unidadOrganizacionalRecursosHumanos.length > 0)
+        return { idUsuario: idUsuario }
+    }
+    return null
+  }
+
+  async verficiarSiEsRecursosHumanosYDirectorInterino(idUsuario: string) {
+    const puestosAsignados =
+      await this.asignacionPuestoService.obtenerPuestoDeRecursosHumanos(
+        Number(idUsuario)
+      )
+
+    let perteneceAUnidadRecursosHumanos = false
+
+    for (const puestoAsignado of puestosAsignados) {
+      const { unidadOrganizacional } = puestoAsignado
+      if (unidadOrganizacional?.esUnidadRecursosHumanos === true) {
+        perteneceAUnidadRecursosHumanos = true
+        break
+      }
+    }
+
+    let tieneRolDirector = false
+
+    if (perteneceAUnidadRecursosHumanos === true) {
+      const rolDirector =
+        await this.usuarioRolRepository.obtenerUsuarioRolPorUsuarioRol(
+          String(idUsuario),
+          RolEnum.DIRECTOR
+        )
+      if (rolDirector) tieneRolDirector = true
+    }
+
+    if (perteneceAUnidadRecursosHumanos && tieneRolDirector) {
+      return true
+    }
+    return false
+  }
+
   async aprobar(
     idSolicitudSalida: string,
     usuarioAuditoria: string,
@@ -2021,13 +2128,16 @@ export class SolicitudSalidaService extends BaseService {
         Para: {
           idAsignacionPuesto:
             solicitudSalida.participantesFlujo.idAsignacionPuestoPara,
-          tipoParticipacion: ParticipacionFlujo.PARA,
+          tipoParticipacion: ParticipacionFlujo.RECURSOS_HUMANOS,
           ordenParticipacion: 3000,
         },
       }
       const participantesFlujo = await this.ordenParticipantesFlujoAprobacion(
-        participantes
+        participantes,
+        transaction,
+        usuarioAuditoria
       )
+
       await this.flujoService.crearParticipantes(
         idSolicitudSalida,
         participantesFlujo,
@@ -2040,7 +2150,8 @@ export class SolicitudSalidaService extends BaseService {
 
   async ordenParticipantesFlujoAprobacion(
     participantes: ParticipantesFlujoDto,
-    transaccion?: EntityManager
+    transaccion?: EntityManager,
+    idUsuarioSolicitudSalida?: string
   ): Promise<DatosFlujoDto[]> {
     const puestoPropietario =
       await this.flujoService.obtenerPuestoVigenteDeUnUsuario(
@@ -2070,19 +2181,34 @@ export class SolicitudSalidaService extends BaseService {
       flujo.push(flujoDestinatario)
     }
 
-    const flujoDestinatarioPara =
-      await this.obtenerAsignacionPuestoDestinatariosFlujo(
-        participantes.Para.idAsignacionPuesto,
-        [
-          RolEnum.SUPERIOR_JERARQUICO,
-          RolEnum.DIRECTOR,
-          RolEnum.INMEDIATO_SUPERIOR,
-          RolEnum.USUARIO,
-        ],
-        ParticipacionFlujo.PARA,
-        3000,
-        transaccion
-      )
+    let esRecursosHumanosYDirectorInterino = false
+
+    if (idUsuarioSolicitudSalida) {
+      esRecursosHumanosYDirectorInterino =
+        await this.verficiarSiEsRecursosHumanosYDirectorInterino(
+          idUsuarioSolicitudSalida
+        )
+    }
+
+    const flujoDestinatarioPara = esRecursosHumanosYDirectorInterino
+      ? {
+          tipoParticipacion: ParticipacionFlujo.RECURSOS_HUMANOS,
+          idUsuarioRol: '',
+          ordenParticipacion: 3000,
+          idAsignacionPuesto: '',
+        }
+      : await this.obtenerAsignacionPuestoDestinatariosFlujo(
+          participantes.Para.idAsignacionPuesto,
+          [
+            RolEnum.SUPERIOR_JERARQUICO,
+            RolEnum.DIRECTOR,
+            RolEnum.INMEDIATO_SUPERIOR,
+            RolEnum.USUARIO,
+          ],
+          ParticipacionFlujo.PARA,
+          3000,
+          transaccion
+        )
     flujo.push(flujoDestinatarioPara)
     return flujo
   }
@@ -2501,6 +2627,72 @@ export class SolicitudSalidaService extends BaseService {
     }
   }
 
+  async verificarSiEsDirectorInterinoParaModificarAnularSolicitud(
+    usuarioAuditoria: string,
+    idSolicitudSalida: string,
+    transaction?: EntityManager
+  ) {
+    const { id: idPuesto } =
+      await this.asignacionPuestoService.obtenerIdPuestoPorNombre(
+        RolEnum.DIRECTOR
+      )
+
+    const ultimoDirectorInterino =
+      await this.asignacionPuestoService.obtenerInterinatosDePuestoDirector(
+        idPuesto,
+        [TiposAdicionalesAsignacionPuesto.INTERINATO],
+        transaction
+      )
+
+    if (!ultimoDirectorInterino) {
+      throw new PreconditionFailedException(
+        `No se encontro el puesto con id ${idPuesto}.`
+      )
+    }
+
+    const solicitudSalidaObtenida =
+      await this.solicitudSalidaRepository.obtenerSolicitudSalidaPorId(
+        idSolicitudSalida
+      )
+
+    if (!solicitudSalidaObtenida) {
+      throw new PreconditionFailedException(
+        `No se encontro la solicitud con id ${idSolicitudSalida}.`
+      )
+    }
+
+    if (ultimoDirectorInterino.idUsuario === usuarioAuditoria) {
+      const fechaInicioInterinato = DateService.formatearFechaDDMMYYYY(
+        ultimoDirectorInterino.fechaInicio
+      )
+
+      const fechaFinInterinato = DateService.formatearFechaDDMMYYYY(
+        ultimoDirectorInterino.fechaFin
+      )
+
+      const fechaCreacionSolicitudSalida = DateService.formatearFechaDDMMYYYY(
+        solicitudSalidaObtenida.fechaCreacion
+      )
+
+      const estaEnRangoDeInterinato = DateService.fechaSeEncuentraEnElRango(
+        fechaInicioInterinato,
+        fechaFinInterinato,
+        fechaCreacionSolicitudSalida
+      )
+
+      const esDirectorInterinoJefeUAF =
+        await this.verficiarSiEsRecursosHumanosYDirectorInterino(
+          solicitudSalidaObtenida.usuarioCreacion
+        )
+
+      if (estaEnRangoDeInterinato && !esDirectorInterinoJefeUAF) {
+        throw new PreconditionFailedException(
+          'El usuario a la fecha ya no se encuentra como interino, no se puede guardar ni enviar dicha solicitud'
+        )
+      }
+    }
+  }
+
   async actualizar(
     idSolicitudSalida: string,
     solicitudSalida: ActualizarSolicitudSalidaDto,
@@ -2508,6 +2700,10 @@ export class SolicitudSalidaService extends BaseService {
     usuarioAuditoria: string,
     rolToken: string
   ) {
+    await this.verificarSiEsDirectorInterinoParaModificarAnularSolicitud(
+      usuarioAuditoria,
+      idSolicitudSalida
+    )
     await this.validarSiElUsuarioTieneAccesoAlaSolicitud(
       rolToken as RolEnum,
       usuarioAuditoria,
@@ -2759,7 +2955,14 @@ export class SolicitudSalidaService extends BaseService {
         `No se encontro la solicitud de salida.`
       )
     }
-    const tiposParticipantes = [ParticipacionFlujo.VIA, ParticipacionFlujo.PARA]
+
+    const tiposParticipantes = [ParticipacionFlujo.VIA]
+
+    const esDirectorInterinoJefeUAF =
+      await this.verficiarSiEsRecursosHumanosYDirectorInterino(
+        solicitudSalida.usuarioCreacion
+      )
+
     const participantesNuevosArray = [
       {
         idAsignacionPuesto: participantesNuevosFlujo.idAsignacionPuestoVia,
@@ -2770,6 +2973,17 @@ export class SolicitudSalidaService extends BaseService {
         tipoParticipacion: ParticipacionFlujo.PARA,
       },
     ]
+
+    if (esDirectorInterinoJefeUAF) {
+      tiposParticipantes.push(ParticipacionFlujo.RECURSOS_HUMANOS)
+      participantesNuevosArray.push({
+        idAsignacionPuesto: '',
+        tipoParticipacion: ParticipacionFlujo.RECURSOS_HUMANOS,
+      })
+    } else {
+      tiposParticipantes.push(ParticipacionFlujo.PARA)
+    }
+
     if (participantesNuevosFlujo.idAsignacionPuestoVia) {
       participantesNuevosArray.push({
         idAsignacionPuesto: participantesNuevosFlujo.idAsignacionPuestoVia,
@@ -4165,6 +4379,15 @@ export class SolicitudSalidaService extends BaseService {
         )
       }
 
+      if (
+        solicitudSalida.estado === EstadoSolicitudSalida.CUMPLE ||
+        solicitudSalida.estado === EstadoSolicitudSalida.NO_CUMPLE
+      ) {
+        throw new PreconditionFailedException(
+          `La solicitud de salida ya se encuentra consolidada como ${solicitudSalida.estado}.`
+        )
+      }
+
       const ultimoCicloFlujo =
         await this.flujoService.obtenerNumeroCicloMayorDeUnaSolicitud(
           idSolicitud,
@@ -4195,24 +4418,56 @@ export class SolicitudSalidaService extends BaseService {
         transaction
       )
 
+      const esDirectorInterinoJefeUAF =
+        await this.verficiarSiEsRecursosHumanosYDirectorInterino(
+          solicitudSalida.usuarioCreacion
+        )
       let cite: string | null = null
+      if (
+        esDirectorInterinoJefeUAF &&
+        solicitudSalida.tipoAccion !== TipoAccionSolicitudSalida.MODIFICACION &&
+        solicitudSalida.tipoAccion !== TipoAccionSolicitudSalida.ANULACION
+      ) {
+        const gestionActual = DateService.obtenerGestionActual()
+
+        const tipoSolicitudSalida = TiposSolicitudesSalida.SOLICITUD_SALIDA
+
+        const nextval =
+          await this.citesService.obtenerUltimaSecuenciaPorTipoGestion(
+            tipoSolicitudSalida,
+            gestionActual
+          )
+        cite = LibreriaCiteService.generarCite(nextval, tipoSolicitudSalida)
+        await this.citesService.crear(
+          {
+            cite,
+            tipo: tipoSolicitudSalida,
+            gestion: gestionActual,
+          },
+          usuarioAuditoria,
+          transaction
+        )
+        solicitudSalida.fechaAprobacion = new Date()
+      }
+
       if (
         solicitudSalida.tipoAccion === TipoAccionSolicitudSalida.MODIFICACION
       ) {
         const gestionActual = DateService.obtenerGestionActual()
+
+        const tipoSolicitudSalida =
+          TiposSolicitudesSalida.SOLICITUD_SALIDA_MODIFICADA
+
         const nextval =
           await this.citesService.obtenerUltimaSecuenciaPorTipoGestion(
-            TiposSolicitudesSalida.SOLICITUD_SALIDA_MODIFICADA,
+            tipoSolicitudSalida,
             gestionActual
           )
-        cite = LibreriaCiteService.generarCite(
-          nextval,
-          TiposSolicitudesSalida.SOLICITUD_SALIDA_MODIFICADA
-        )
+        cite = LibreriaCiteService.generarCite(nextval, tipoSolicitudSalida)
         await this.citesService.crear(
           {
             cite,
-            tipo: TiposSolicitudesSalida.SOLICITUD_SALIDA_MODIFICADA,
+            tipo: tipoSolicitudSalida,
             gestion: gestionActual,
           },
           usuarioAuditoria,
@@ -4864,6 +5119,11 @@ export class SolicitudSalidaService extends BaseService {
     transaccion: EntityManager
   ) {
     try {
+      const esDirectorInterinoJefeUAF =
+        await this.verficiarSiEsRecursosHumanosYDirectorInterino(
+          usuarioAuditoria
+        )
+
       const ultimoCiclo =
         await this.flujoService.obtenerNumeroCicloMayorDeUnaSolicitud(
           idSolicitud,
@@ -4900,57 +5160,59 @@ export class SolicitudSalidaService extends BaseService {
         )
       }
 
-      const rolesValidosPara = [
-        RolEnum.INMEDIATO_SUPERIOR,
-        RolEnum.SUPERIOR_JERARQUICO,
-        RolEnum.DIRECTOR,
-      ]
-      const asignacionPuestoNuevoPara =
-        await this.asignacionPuestoService.obtenerAsignacionPuestoPorIDyRol(
-          solicitudSalida.participantesFlujo.idAsignacionPuestoPara,
-          rolesValidosPara,
-          transaccion
-        )
+      if (!esDirectorInterinoJefeUAF) {
+        const rolesValidosPara = [
+          RolEnum.INMEDIATO_SUPERIOR,
+          RolEnum.SUPERIOR_JERARQUICO,
+          RolEnum.DIRECTOR,
+        ]
+        const asignacionPuestoNuevoPara =
+          await this.asignacionPuestoService.obtenerAsignacionPuestoPorIDyRol(
+            solicitudSalida.participantesFlujo.idAsignacionPuestoPara,
+            rolesValidosPara,
+            transaccion
+          )
 
-      if (
-        !asignacionPuestoNuevoPara ||
-        !asignacionPuestoNuevoPara.idUsuarioRol
-      ) {
-        throw new PreconditionFailedException(
-          'El nuevo para no tiene un rol valido relacionado con el puesto'
+        if (
+          !asignacionPuestoNuevoPara ||
+          !asignacionPuestoNuevoPara.idUsuarioRol
+        ) {
+          throw new PreconditionFailedException(
+            'El nuevo para no tiene un rol valido relacionado con el puesto'
+          )
+        }
+        const paricipacionFlujo =
+          await this.flujoService.obtenerFlujoPorIdSolicitudSalidaDeUnCiclo(
+            idSolicitud,
+            ultimoCicloNuevo.ciclo,
+            transaccion
+          )
+        const participantePara = paricipacionFlujo.find(
+          (participante) =>
+            participante.tipoParticipacion === ParticipacionFlujo.PARA
         )
-      }
-      const paricipacionFlujo =
-        await this.flujoService.obtenerFlujoPorIdSolicitudSalidaDeUnCiclo(
-          idSolicitud,
-          ultimoCicloNuevo.ciclo,
-          transaccion
-        )
-      const participantePara = paricipacionFlujo.find(
-        (participante) =>
-          participante.tipoParticipacion === ParticipacionFlujo.PARA
-      )
-      if (!participantePara) {
-        throw new PreconditionFailedException(
-          `No existe el Participante Para en el flujo con el ciclo. Nro ${ultimoCicloNuevo.ciclo}`
-        )
-      }
-      if (
-        String(asignacionPuestoNuevoPara.id) !==
-        participantePara.idAsignacionPuesto
-      ) {
-        await this.flujoService.actualizarFlujo(
-          {
-            id: participantePara.id,
-            estadoBandeja: participantePara.estadoBandeja,
-            ordenParticipacion: participantePara.ordenParticipacion,
-            idUsuario: usuarioAuditoria,
-            tipoParticipacion: participantePara.tipoParticipacion,
-            idUsuarioRol: String(asignacionPuestoNuevoPara.idUsuarioRol),
-            idAsignacionPuesto: String(asignacionPuestoNuevoPara.id),
-          },
-          transaccion
-        )
+        if (!participantePara) {
+          throw new PreconditionFailedException(
+            `No existe el Participante Para en el flujo con el ciclo. Nro ${ultimoCicloNuevo.ciclo}`
+          )
+        }
+        if (
+          String(asignacionPuestoNuevoPara.id) !==
+          participantePara.idAsignacionPuesto
+        ) {
+          await this.flujoService.actualizarFlujo(
+            {
+              id: participantePara.id,
+              estadoBandeja: participantePara.estadoBandeja,
+              ordenParticipacion: participantePara.ordenParticipacion,
+              idUsuario: usuarioAuditoria,
+              tipoParticipacion: participantePara.tipoParticipacion,
+              idUsuarioRol: String(asignacionPuestoNuevoPara.idUsuarioRol),
+              idAsignacionPuesto: String(asignacionPuestoNuevoPara.id),
+            },
+            transaccion
+          )
+        }
       }
       if (esEnvio) {
         await this.flujoService.enviar(
@@ -5689,10 +5951,6 @@ export class SolicitudSalidaService extends BaseService {
           TiposSolicitudesSalida.SOLICITUD_SALIDA,
           gestionActual
         )
-      /*
-      const nextval =
-        await this.solicitudSalidaRepository.obtenerSecuenciaSolicitudSalida()
-        */
       cite = LibreriaCiteService.generarCite(
         nextval,
         TiposSolicitudesSalida.SOLICITUD_SALIDA

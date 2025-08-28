@@ -241,7 +241,7 @@ export class MarcacionService extends BaseService {
       await this.marcacionRepository.runTransaction(op)
     } else {
       this.logger.info(
-        '[ZKTeco] La recuperación de marcaciones de asistencia no esta habilitada.'
+        '[ZKTeco] La recuperación de marcaciones de asistencia no está habilitada.'
       )
     }
   }
@@ -515,7 +515,7 @@ export class MarcacionService extends BaseService {
           totalMarcacionesBiometricos += nuevasMarcaciones.length
           nuevasMarcacionesGlobal.push(...nuevasMarcaciones)
           this.logger.info(
-            `[${biometrico.url} - ${biometrico.nombre}] Se obtuvieron ${nuevasMarcaciones.length} nuevas marcaciones.`
+            `[${biometrico.url} ${biometrico.nombre}] Se obtuvieron ${nuevasMarcaciones.length} nuevas marcaciones.`
           )
         }
       }

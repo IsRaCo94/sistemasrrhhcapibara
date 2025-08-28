@@ -18,18 +18,18 @@ export class usuario1611171041790 implements MigrationInterface {
     const pass = await TextService.encrypt(DEFAULT_PASS)
     const items = [
       {
-        nombreUsuario: 'jorge.ayllon',
-        correoElectronicoInstitucional: 'jorge.ayllon@agetic.gob.bo',
+        nombreUsuario: 'nombre.usuario',
+        correoElectronicoInstitucional: 'correo.institucional@dominio.org',
         idDepartamento: '2',
         persona: {
-          nombres: 'JORGE ROMULO',
-          nroDocumento: '3373772',
+          nombres: 'NOMBRE USUARIO',
+          nroDocumento: '0000000',
           tipoDocumento: TipoDocumento.CI,
-          primerApellido: 'AYLLON',
-          fechaNacimiento: '1970-02-17',
-          segundoApellido: 'CARRASCO',
-          correoElectronicoPersonal: 'jorge.ayllon@gmail.com',
-          telefono: '70122099',
+          primerApellido: 'APELLIDO_USUARIO',
+          fechaNacimiento: 'YYYY-MM-DD',
+          segundoApellido: 'APELLIDO_USUARIO',
+          correoElectronicoPersonal: 'correo.personal@agetic.gob.bo',
+          telefono: '7894561',
           genero: Genero.MASCULINO,
         },
       },

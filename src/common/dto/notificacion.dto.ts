@@ -25,9 +25,6 @@ export class NotificacionDto {
 
   @IsNotEmpty()
   enlaces: EnlaceDto[]
-
-  // @IsNotEmpty()
-  // formularioNotificacion: FormularioNotificacionDto
 }
 
 class DatoAdicionalEntidadDto {
@@ -57,21 +54,3 @@ class EnlaceDto {
   @IsString()
   hash: string
 }
-
-// class FormularioNotificacionDto {
-//   @IsNotEmpty()
-//   @IsString()
-//   etiqueta: string
-
-//   @IsNotEmpty()
-//   @IsString()
-//   url: string
-
-//   @IsNotEmpty()
-//   @IsString()
-//   hash: string
-
-//   @IsNotEmpty()
-//   @IsString()
-//   tipo: string
-// }

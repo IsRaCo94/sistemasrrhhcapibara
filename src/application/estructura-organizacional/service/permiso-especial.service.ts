@@ -25,14 +25,6 @@ export class PermisoEspecialService {
     await transaction.startTransaction()
 
     try {
-      //TODO: CONSULTAR REGLAS DE DUPLICIDAD DE PERMISOS
-      // const duplicidad = await this.repoPermisoEspecial.getValidarDuplicidad(data.idUnidadOrg,
-      //   data.areas,
-      //   data.tipoPermisos,
-      //   transaction.manager
-      // )
-      // if (duplicidad)
-      //   throw new NotFoundException('Existen permisos ya configurados.')
       const newPermiso = new FlujoPermisoEspecial()
       newPermiso.idUnidadOrg = data.idUnidadOrg
       newPermiso.tipoPermisos = data.tipoPermisos
@@ -49,8 +41,6 @@ export class PermisoEspecialService {
       )
 
       await transaction.commitTransaction()
-      //   console.log('addPermiso', addPermiso)
-
       return addPermiso
     } catch (err) {
       await transaction.rollbackTransaction()

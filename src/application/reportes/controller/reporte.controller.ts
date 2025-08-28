@@ -33,6 +33,7 @@ import { OidcAccessToken } from '../../../core/authentication/decorator/oidc-acc
 import {
   FiltroReporteAsistenciaDto,
   bodyGenerarReporteEstructuraOrganizacionalDto,
+  bodyGenerarReporteSaldoVacacionesDto,
 } from '../dto/filtro-reportes.dto'
 import { ReporteEstructuraOrganizacionalService } from '../services/reporte-estructura-organizacional.service'
 import {
@@ -292,6 +293,17 @@ export class ReporteController extends BaseController {
     return this.successListRows(resultado)
   }
 
+  @Get('saldo-vacaciones')
+  async obtenerReportesSaldoVacaciones(
+    @Query() paginacionQueryDto: PaginacionQueryDto
+  ) {
+    const resultado =
+      await this.reporteEstructuraOrganizacionalService.listarReporteSaldoVacaciones(
+        paginacionQueryDto
+      )
+    return this.successListRows(resultado)
+  }
+
   @ApiOperation({ summary: 'Genera reporte de Estructura organizacional' })
   @Post('estructura-organizacional-pdf')
   async generarReporteEstructuraOrganizacional(
@@ -305,6 +317,36 @@ export class ReporteController extends BaseController {
         body
       )
     return base64
+  }
+
+  @ApiOperation({ summary: 'Genera reporte de Estructura organizacional' })
+  @Post('vacaciones-pdf')
+  async generarReporteSaldosVacaciones(
+    @Req() req: Request,
+    @Body() body: bodyGenerarReporteSaldoVacacionesDto
+  ) {
+    const usuario = this.getUser(req)
+    const base64 =
+      await this.reporteEstructuraOrganizacionalService.generarReporteSaldosVacaciones(
+        usuario,
+        body
+      )
+    return base64
+  }
+
+  @ApiOperation({ summary: 'Guardar reportes consolidado refrigerio' })
+  @Post('consolidado-saldo-vacaciones')
+  async crearReportesConsolidadoSaldoVacaciones(
+    @Req() req: Request,
+    @Body() body: bodyGenerarReporteSaldoVacacionesDto
+  ) {
+    const idUsuario = this.getUser(req)
+    const reportes =
+      await this.reporteEstructuraOrganizacionalService.crearReporteConsolidadoSaldoVacaciones(
+        idUsuario,
+        body
+      )
+    return this.successList(reportes)
   }
 
   @ApiOperation({ summary: 'Guardar reportes consolidado refrigerio' })

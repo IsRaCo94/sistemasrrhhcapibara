@@ -7,7 +7,7 @@ import { TextService } from '../../../common/lib/text.service'
 import { cleanText } from '../../../common/utils/file-upload.utils'
 import { ExperienciaLaboralRepository } from '../repositories/experiencia-laboral.repository'
 import { CrearExperienciaLaboralDto } from '../dto/experiencia-laboral.dto'
-import { Transaccion } from '../../../common/constants'
+import { Status, Transaccion } from '../../../common/constants'
 import { ExperienciaLaboral } from '../entities/experiencia-laboral.entity'
 import { PaginacionQueryDto } from '../../../common/dto/paginacion-query.dto'
 import { DateService } from '../../../common/lib/date.service'
@@ -83,6 +83,43 @@ export class ExperienciaLaboralService extends BaseService {
       }
       return experienciaLaboral
     }
+    return await this.experienciaLaboralRepository.runTransaction(op)
+  }
+
+  async cambiarEstadoEstudioAcademico(
+    idExperienciaLaboral: string,
+    usuarioAuditoria: string
+  ) {
+    const op = async (transaction: EntityManager) => {
+      const experienciaLaboral =
+        await this.experienciaLaboralRepository.buscarPorIdSoloExperiencia(
+          idExperienciaLaboral
+        )
+
+      if (!experienciaLaboral) {
+        throw new PreconditionFailedException(
+          'No se encontró ese estudio académico'
+        )
+      }
+
+      experienciaLaboral.estado =
+        experienciaLaboral.estado === Status.ACTIVE
+          ? Status.INACTIVE
+          : Status.ACTIVE
+
+      experienciaLaboral.fechaModificacion = new Date()
+      experienciaLaboral.usuarioModificacion = usuarioAuditoria
+      experienciaLaboral.transaccion = Transaccion.ACTUALIZAR
+
+      await this.experienciaLaboralRepository.editarExperienciaLaboral(
+        experienciaLaboral.id,
+        experienciaLaboral,
+        transaction
+      )
+
+      return experienciaLaboral
+    }
+
     return await this.experienciaLaboralRepository.runTransaction(op)
   }
 
@@ -242,7 +279,8 @@ export class ExperienciaLaboralService extends BaseService {
     const resultado =
       await this.experienciaLaboralRepository.listarPorFichaPersonal(
         idFichaPersonal,
-        paginacionQueryDto
+        paginacionQueryDto,
+        rolToken
       )
     const resultados: Array<any> = resultado[0]
     for await (const ExperienciaLaboral of resultados) {
@@ -257,7 +295,7 @@ export class ExperienciaLaboralService extends BaseService {
       }
       ExperienciaLaboral.documento = firmas
     }
-    return [resultados, resultados.length]
+    return [resultados, resultado[1]]
   }
 
   async listarPorFichaPersonalReporte(idFichaPersonal: string) {

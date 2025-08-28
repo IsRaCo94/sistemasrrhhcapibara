@@ -328,4 +328,27 @@ export class UsuarioRolRepository {
       })
       .getMany()
   }
+
+  async obtenerUsuarioRolPorUsuarioRol(idUsuario: string, rol: RolEnum) {
+    return await this.dataSource
+      .getRepository(UsuarioRol)
+      .createQueryBuilder('usuarioRol')
+      .leftJoinAndSelect('usuarioRol.rol', 'rol')
+      .select(['usuarioRol.id', 'rol.id', 'rol.rol'])
+      .where('usuarioRol.id_usuario = :idUsuario', { idUsuario })
+      .andWhere('rol = :rol', { rol: rol })
+      .andWhere('usuarioRol.estado = :estado', { estado: Status.ACTIVE })
+      .getOne()
+  }
+
+  async obtenerUsuariosRolesPorRoles(roles: RolEnum[]) {
+    return await this.dataSource
+      .getRepository(UsuarioRol)
+      .createQueryBuilder('usuarioRol')
+      .leftJoinAndSelect('usuarioRol.rol', 'rol')
+      .select(['usuarioRol.id', 'usuarioRol.idUsuario', 'rol.id', 'rol.rol'])
+      .where('rol IN (:...roles)', { roles: roles })
+      .andWhere('usuarioRol.estado = :estado', { estado: Status.ACTIVE })
+      .getMany()
+  }
 }

@@ -14,6 +14,7 @@ import {
 import { DateService } from '../../../common/lib/date.service'
 import { DocumentoService } from '../../solicitud-salida/service/documento.service'
 import {
+  Status,
   TiposAsignacionPuesto,
   TiposMovimientosConsultor,
   TiposMovimientosItem,
@@ -122,14 +123,20 @@ export class DatoLaboralService extends BaseService {
         }
       }
 
-      datoLaboralDto.estado = String(
-        this.verificarFechasVigentes(
-          String(datoLaboralDto.fechaIngreso),
-          datoLaboralDto.fechaDesvinculacion
-            ? String(datoLaboralDto.fechaDesvinculacion)
-            : undefined
-        )
-      )
+      if (
+        String(
+          this.verificarFechasVigentes(
+            String(datoLaboralDto.fechaIngreso),
+            datoLaboralDto.fechaDesvinculacion
+              ? String(datoLaboralDto.fechaDesvinculacion)
+              : undefined
+          )
+        ) === DatosLaboralesEstado.HISTORICO
+      ) {
+        datoLaboralDto.esPuestoAnterior = 'true'
+      } else {
+        datoLaboralDto.esPuestoAnterior = 'false'
+      }
 
       const esTipoMovimientoPermitido = [
         String(TiposMovimientosItem.DESVINCULACION),
@@ -387,20 +394,26 @@ export class DatoLaboralService extends BaseService {
           )
         }
       }
-      datoLaboral.estado = String(
-        this.verificarFechasVigentes(
-          String(datoLaboralDto.fechaIngreso),
-          datoLaboralDto.fechaDesvinculacion
-            ? String(datoLaboralDto.fechaDesvinculacion)
-            : undefined
-        )
-      )
+
+      if (
+        String(
+          this.verificarFechasVigentes(
+            String(datoLaboralDto.fechaIngreso),
+            datoLaboralDto.fechaDesvinculacion
+              ? String(datoLaboralDto.fechaDesvinculacion)
+              : undefined
+          )
+        ) === DatosLaboralesEstado.HISTORICO
+      ) {
+        datoLaboralDto.esPuestoAnterior = 'true'
+      } else {
+        datoLaboralDto.esPuestoAnterior = 'false'
+      }
 
       datoLaboral.tipoMovimiento = datoLaboralDto.tipoMovimiento
       datoLaboral.fechaDocumento = datoLaboralDto.fechaDocumento
       datoLaboral.nroDocumento = datoLaboralDto.nroDocumento
       datoLaboral.unidadOrganizacional = datoLaboralDto.unidadOrganizacional
-      datoLaboral.esPuestoAnterior = datoLaboralDto.esPuestoAnterior === 'true'
       datoLaboral.fechaModificacion = new Date()
       datoLaboral.usuarioModificacion = usuarioAuditoria
       datoLaboral.transaccion = Transaccion.ACTUALIZAR
@@ -469,7 +482,8 @@ export class DatoLaboralService extends BaseService {
     )
     const resultado = await this.datoLaboralRepository.listarPorFichaPersonal(
       idFichaPersonal,
-      paginacionQueryDto
+      paginacionQueryDto,
+      rolToken
     )
 
     const resultados: Array<any> = resultado[0]
@@ -487,6 +501,53 @@ export class DatoLaboralService extends BaseService {
     }
 
     return resultado
+  }
+
+  async cambiarEstadoDatoLaboral(
+    idDatoLaboral: string,
+    usuarioAuditoria: string
+  ) {
+    const op = async (transaction: EntityManager) => {
+      const datoLaboral = await this.datoLaboralRepository.buscarPorId(
+        idDatoLaboral
+      )
+
+      if (!datoLaboral) {
+        throw new PreconditionFailedException(
+          'No se encontró ese estudio académico'
+        )
+      }
+
+      const existeFechaDatoLaboral =
+        await this.datoLaboralRepository.existeDatoLaboralEnFechas(
+          datoLaboral.idFichaPersonal,
+          String(datoLaboral.fechaIngreso),
+          String(datoLaboral.fechaDesvinculacion)
+        )
+
+      if (datoLaboral.estado === Status.INACTIVE && existeFechaDatoLaboral) {
+        throw new PreconditionFailedException(
+          'Se tiene un registro con las fechas similares, No se puede habilitar el registro.'
+        )
+      }
+
+      datoLaboral.estado =
+        datoLaboral.estado === Status.ACTIVE ? Status.INACTIVE : Status.ACTIVE
+
+      datoLaboral.fechaModificacion = new Date()
+      datoLaboral.usuarioModificacion = usuarioAuditoria
+      datoLaboral.transaccion = Transaccion.ACTUALIZAR
+
+      await this.datoLaboralRepository.editarDatoLaboral(
+        datoLaboral.id,
+        datoLaboral,
+        transaction
+      )
+
+      return datoLaboral
+    }
+
+    return await this.datoLaboralRepository.runTransaction(op)
   }
 
   async listarPorFichaPersonalReporte(idFichaPersonal: string) {
