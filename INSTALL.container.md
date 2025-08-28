@@ -27,7 +27,7 @@
 
 ```bash
 # Clonación del proyecto
-git clone https://gitlab.agetic.gob.bo/agetic/agetic/crp/recursos-humanos/control-registro-personal/recursos-humanos-frontend
+git clone https://gitlab.softwarelibre.gob.bo/agetic/recursos-humanos/recursos-humanos-frontend.git
 
 # Ingresamos dentro de la carpeta del proyecto
 cd recursos-humanos-frontend
