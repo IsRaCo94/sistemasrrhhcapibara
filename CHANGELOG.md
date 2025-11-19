@@ -1,5 +1,34 @@
 # 📋 CHANGELOG
 
+### 1.2.0 <small>(2025-08-27)</small>
+
+#### ✨ Added
+
+- Se adiciona el registro de personal a través de Ciudadanía Digital.
+- Se adiciona la aprobacion reportes de consolidades de asistencia y refrigerios de con Ciudadanía Digital.
+- Se adiciona la verificacion de reportes de consolidades de asistencia y refrigerios aprobados con con Ciudadanía Digital.
+- Se adiciona diálogo de confirmación a guardar un reporte de consolidado asistencia.
+- Se mejora la administracion de ficha de personal.
+- Se mejora la aprobacion de solicitudes de salida para Jefe UAF con puesto Director a.i.
+- Se mejora la administración de tokens para la notificación de aprobación con Ciudadanía Digital.
+
+
+#### 🐛 Fixed
+
+- Se adiciona la creacion de reportes de consolidades de asistencia y refrigerios.
+- Se corrige la administración de puestos de organigrama desde la bandeja de tablas.
+- Se corrige la generación manual de vacaciones.
+- Se corrige la verificación de reportes duplicados en consolidados de asistencia.
+- Se corrige la verificación de saldos de vacaciones en solicitud de salida.
+- Se corrige la administración de horarios.
+- Se corrige la obtención de meses de cierre y gestiones en el diálogo que genera reportes de solicitudes salida.
+- Se corrige la validación de campos al registrar o editar horarios.
+- Se realizan ajustes en los formularios de registro y edición de horarios, incorporando el nuevo campo horaCorte.
+- Se modifican los diálogos y formularios de solicitud de permiso tipo vacación, reemplazando los campos de hora inicio y hora fin por un componente de selección de horario, mejorando el conteo de días y el envío de datos al backend.
+- Se ajusta el diálogo de detalle y anulación de permisos de vacación, mostrando correctamente los horarios correspondientes a cada permiso.
+- Se corrigen errores menores y validaciones en las solicitudes de salida de tipo vacación.
+
+
 ### 1.1.0 <small>(2025-08-27)</small>
 #### ✨ Added
 * Agregar alerta si no esta habilitado segip
