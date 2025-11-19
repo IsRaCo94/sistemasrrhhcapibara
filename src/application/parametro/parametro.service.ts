@@ -47,9 +47,12 @@ export class ParametroService extends BaseService {
 
   async listarPorGrupoTipoFuncionario(grupo: string) {
     const parametro = await this.parametroRepository.listarPorGrupo(grupo)
+
     if (grupo === GruposParametricas.TIPO_FUNCIONARIO) {
       return parametro.filter(
-        (item) => item.codigo !== CodigoParametricas.PASANTIA
+        (item) =>
+          item.codigo !== CodigoParametricas.PASANTIA &&
+          item.codigo !== CodigoParametricas.TODOS
       )
     }
     return parametro

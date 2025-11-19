@@ -40,7 +40,6 @@ import {
   CANTIDAD_MAX_ADJUNTOS,
   TAMANO_MAX_MB_IMAGEN,
 } from '../../../common/constants'
-import { VerificarUsuarioSegipDto } from '../dto/usuario.dto'
 import { filtroListarUsuarioReporteAsistencia } from '../dto/filtroUsuarioPuestoReporteAsistencia.dto'
 
 @ApiBearerAuth('defaultBearerAuth')
@@ -343,12 +342,6 @@ export class UsuarioController extends BaseController {
   }
 
   @UseGuards(JwtAuthGuard, CasbinGuard)
-  @Post('verificar')
-  async verificarSegip(@Body() usuarioDto: VerificarUsuarioSegipDto) {
-    return await this.usuarioService.verificarSegip(usuarioDto)
-  }
-
-  @UseGuards(JwtAuthGuard, CasbinGuard)
   @Get('listar/sin-puesto')
   async listarUsuariosSinPuesto() {
     const result = await this.usuarioService.obtenerUsuariosSinPuesto()
@@ -382,11 +375,11 @@ export class UsuarioController extends BaseController {
   }
 
   @UseGuards(JwtAuthGuard, CasbinGuard)
-  @Patch('/:id/eliminacion')
-  async elimiar(@Req() req, @Param() params: ParamIdDto) {
+  @Patch('/:id/activar-nuevo')
+  async activarNuevo(@Req() req, @Param() params: ParamIdDto) {
     const { id: idUsuario } = params
     const usuarioAuditoria = this.getUser(req)
-    const result = await this.usuarioService.eliminar(
+    const result = await this.usuarioService.activarNuevo(
       idUsuario,
       usuarioAuditoria
     )

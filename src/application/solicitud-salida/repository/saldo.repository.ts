@@ -1,7 +1,12 @@
 import { Injectable } from '@nestjs/common'
 import { DataSource, EntityManager } from 'typeorm'
 import { Saldos } from '../entities/saldo.entity'
-import { Order, Status, TiposMovimientosItem } from '../../../common/constants'
+import {
+  Order,
+  Status,
+  TiposMovimientosItem,
+  GESTIONES_ANTERIORES_PERMITIDAS,
+} from '../../../common/constants'
 import { CrearSaldoPermisoDto } from '../dto/crear-saldo-permiso.dto'
 import { Usuario } from '../../../core/usuario/entity/usuario.entity'
 import { DatoLaboral } from '../../../application/ficha-personal/entities/dato-laboral.entity'
@@ -303,7 +308,7 @@ export class SaldoRepository {
       .where('saldos.idPermiso = :idPermiso', { idPermiso: idTipoPermiso })
       .andWhere('saldos.idUsuario = :idUsuario', { idUsuario })
       .andWhere('saldos.estado = :estado', { estado: Status.ACTIVE })
-      .limit(2)
+      .limit(GESTIONES_ANTERIORES_PERMITIDAS)
       .orderBy('saldos.gestion', Order.DESC)
     return await query.getMany()
   }

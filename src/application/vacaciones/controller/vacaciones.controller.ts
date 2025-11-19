@@ -17,7 +17,7 @@ export class VacacionesController extends BaseController {
 
   @ApiOperation({ summary: 'Fecha de cálculo de vacaciones' })
   @Get()
-  async listarDepartamento(
+  async calcularManualmente(
     @Req() req: Request,
     @Query() query: CalculoManualVacacionesDto
   ) {

@@ -5,13 +5,18 @@ import {
   IsDateString,
   IsNotEmpty,
   IsOptional,
+  Length,
 } from '../../../common/validation'
 
 export class CrearExperienciaLaboralDto {
   @ApiProperty({ description: 'Entidad donde realizo el cargo' })
+  @Transform(({ value }) => value?.trim())
+  @Length(3, 150)
   entidad: string
 
   @ApiProperty({ description: 'Cargo que ocupo en la entidad' })
+  @Transform(({ value }) => value?.trim())
+  @Length(3, 150)
   cargo: string
 
   @ApiProperty({ description: 'Fecha de inicio del cargo' })
@@ -27,10 +32,13 @@ export class CrearExperienciaLaboralDto {
   fechaFin: Date
 
   @ApiProperty({ description: 'Pais de la empresa' })
+  @Transform(({ value }) => value?.trim())
+  @IsNotEmpty()
   pais: string
 
   @ApiProperty({ description: 'Tipo de entidad' })
-  @IsOptional()
+  @Transform(({ value }) => value?.trim())
+  @IsNotEmpty()
   tipoEntidad: string
 
   @ApiProperty({ description: 'Identificador de ficha personal' })

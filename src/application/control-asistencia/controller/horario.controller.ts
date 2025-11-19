@@ -120,4 +120,11 @@ export class HorarioController extends BaseController {
     const result = await this.horarioService.obtenerHorarioPorUsuario(idUsaurio)
     return this.successList(result)
   }
+
+  @Get('obtener-horario/:id')
+  async obtenerHorarioPorId(@Param() params: ParamIdDto) {
+    const { id: idHorario } = params
+    const result = await this.horarioService.obtenerHorarioPorId(idHorario)
+    return this.successList(result)
+  }
 }

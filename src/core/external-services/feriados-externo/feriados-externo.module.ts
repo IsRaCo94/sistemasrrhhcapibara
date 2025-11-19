@@ -11,7 +11,7 @@ import { FeriadosExternoService } from './feriados-externo.service'
       useFactory: (configService: ConfigService) => ({
         baseURL: configService.get('URL_SERVICIO_EXTERNO_FERIADOS'),
         // headers: {
-        //   authorization: `Bearer ${configService.get('IOP_SEGIP_TOKEN')}`,
+        //   authorization: `Bearer ${configService.get('')}`,
         // },
       }),
     }),

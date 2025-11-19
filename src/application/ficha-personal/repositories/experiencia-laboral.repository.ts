@@ -7,7 +7,6 @@ import {
   ExperienciaLaboralEstado,
 } from '../entities/experiencia-laboral.entity'
 import { PaginacionQueryDto } from '../../../common/dto/paginacion-query.dto'
-import { RolEnum } from 'src/core/authorization/rol.enum'
 
 @Injectable()
 export class ExperienciaLaboralRepository {
@@ -35,8 +34,7 @@ export class ExperienciaLaboralRepository {
 
   async listarPorFichaPersonal(
     idFichaPersonal: string,
-    paginacionQueryDto: PaginacionQueryDto,
-    rolToken?: string
+    paginacionQueryDto: PaginacionQueryDto
   ) {
     const { limite, saltar } = paginacionQueryDto
     const query = this.dataSource
@@ -58,12 +56,6 @@ export class ExperienciaLaboralRepository {
       .where('experienciaLaboral.idFichaPersonal = :idFichaPersonal', {
         idFichaPersonal,
       })
-
-    if (rolToken !== RolEnum.USUARIO) {
-      query.andWhere('experienciaLaboral.estado = :estado', {
-        estado: ExperienciaLaboralEstado.ACTIVE,
-      })
-    }
 
     query
       .take(limite)

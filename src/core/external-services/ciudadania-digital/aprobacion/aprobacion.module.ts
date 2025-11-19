@@ -9,11 +9,9 @@ import { CiudadaniaDigitalService } from './aprobacion.service'
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        baseURL: configService.get('IOP_APROBACIONES_URL'),
+        baseURL: configService.get('CD_APROBACION_URL'),
         headers: {
-          Authorization: `Bearer ${configService.get(
-            'IOP_APROBACIONES_TOKEN'
-          )}`,
+          Authorization: `Bearer ${configService.get('CD_APROBACION_TOKEN')}`,
           'Content-Type': 'application/json',
         },
       }),

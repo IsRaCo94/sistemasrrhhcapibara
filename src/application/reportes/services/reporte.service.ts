@@ -6,6 +6,7 @@ import {
   FiltroAsistenciaDto,
   FiltrosListaReportesAsistencia,
   FiltrosListaReportesBoletas,
+  GuardarConsolidadoReporteDto,
 } from '../../../application/control-asistencia/dto/asistencia.dto'
 import {
   RegistroReporteAsistenciaDto,
@@ -17,14 +18,18 @@ import { CadenaService } from '../../../common/lib/cadena.service'
 import { DateService } from '../../../common/lib/date.service'
 import {
   CodigoParametricas,
+  CONFIGURACION_SISTEMA,
   EstadoReportes,
   EstadoSolicitudSalida,
   GruposParametricas,
   ParticipacionFlujo,
   TipoCorte,
+  TipoPermisos,
+  TiposConfiguracionSistema,
   TiposDocumento,
   TiposReporte,
   TituloReporte,
+  USUARIO_SISTEMA,
 } from '../../../common/constants'
 import { reportes as periodos } from '../lib/asistencia-reportes'
 import { HTMLPdfService } from '../../../common/lib/pdf.service'
@@ -56,7 +61,12 @@ import { createReadStream } from 'fs'
 import { CarboneService } from '../../../core/external-services/carbone/carbone.service'
 import { SolicitudSalidaService } from '../../../application/solicitud-salida/service/solicitud-salida.service'
 import { CarboneInterface } from '../../../core/external-services/carbone/interfaces/carbone.interface'
-import { RespaldoSolicitudSalidadType } from '../../../application/solicitud-salida/dto/respaldo-solicitud-salida.dto'
+import {
+  DetallePermiso,
+  DetalleSolicitudVacaciones,
+  RespaldoSolicitudSalidadType,
+  TurnosVacaciones,
+} from '../../../application/solicitud-salida/dto/respaldo-solicitud-salida.dto'
 import path from 'path'
 import { Asistencia } from '../../../application/control-asistencia/entity/asistencia.entity'
 import { MiAsistenciaResumenObservacionesService } from '../../../application/control-asistencia/lib/mi-asistencia-resumen-observaciones.service'
@@ -881,7 +891,15 @@ export class ReporteService extends BaseService {
 
     const unidadesOrganizacionales = unidadOrganizacional?.includes('-1')
       ? CodigoParametricas.TODOS.toString()
-      : [...new Set(registros.map((r) => r.unidadOrganizacional))].toString()
+      : (
+          await Promise.all(
+            (filtroQueryDto.unidadOrganizacional ?? []).map((uo: string) =>
+              this.unidadOrganizacionalService
+                ._buscarUnidadOrganizacionalPorId(uo)
+                .then((u) => u.nombre)
+            )
+          )
+        ).join(', ')
 
     const datosBoletasSalida: ReportesBoletasSalida = {
       tituloReporte: 'REPORTE DE BOLETAS DE SALIDA',
@@ -964,25 +982,102 @@ export class ReporteService extends BaseService {
   ) {
     const rutaBase = process.env.STORAGE_NFS_REPORTES_PATH
     if (!rutaBase) {
-      throw new Error(
-        'La variable de entorno STORAGE_NFS_REPORTES_PATH no está definida'
+      throw new PreconditionFailedException(
+        'La ruta del directorio de reportes no esta configurada.'
       )
     }
-    const periodos = await this.fechaCorteService.obtenerDocumentosAsistencia(
-      filtros,
-      tipoCorte
-    )
+    const [reportes, cantidad] =
+      await this.fechaCorteService.obtenerDocumentosAsistencia(
+        filtros,
+        tipoCorte
+      )
 
-    const periodosConExistencia = await Promise.all(
-      periodos[0].map(async (periodo) => {
-        const archivoExiste = await this.archivoService.existeArchivoFisico(
+    const reportesVerificados = await Promise.all(
+      reportes.map(async (reporte) => {
+        const existeAdjunto = this.archivoService.existeArchivoFisico(
           rutaBase,
-          periodo.nombre
+          reporte.nombre
         )
-        return { ...periodo, archivoExiste }
+        const estaAprobadoCD = reporte.transactionCode ? true : false
+        const urlVerificacionAprobacion = estaAprobadoCD
+          ? process.env.CD_APROBACION_VERIFICACION +
+            '/' +
+            reporte.transactionCode
+          : null
+        return { ...reporte, urlVerificacionAprobacion, existeAdjunto }
       })
     )
-    return [periodosConExistencia, periodos[1]]
+    return [reportesVerificados, cantidad]
+  }
+
+  async guardarConsolidadoReporte(
+    archivo: Express.Multer.File,
+    datos: GuardarConsolidadoReporteDto
+  ) {
+    const adjunto = {
+      nombre: `reporte-asistencia-periodo-${datos.idFechaCorte}`,
+      buffer: archivo.buffer,
+      originalname: archivo.originalname || 'reporte-asistencia-periodo.pdf',
+      mimetype: archivo.mimetype,
+    }
+    if (!datos.tipoFuncionario || datos.tipoFuncionario.length === 0) {
+      throw new PreconditionFailedException(
+        'El tipo de funcionario es requerido.'
+      )
+    }
+    const tipoFuncionario = await this.parametroService.buscarPorId(
+      datos.tipoFuncionario
+    )
+
+    if (!tipoFuncionario) {
+      throw new PreconditionFailedException('Ya existe el Tipo de funcionario.')
+    }
+    const verificar = await this.documentoService.verificarFechaCorteExistente(
+      datos.idFechaCorte,
+      tipoFuncionario.nombre
+    )
+
+    if (verificar) {
+      throw new PreconditionFailedException(
+        'El reporte con la fecha y tipo seleccionados ya fue registrado previamente.'
+      )
+    }
+
+    const op = async (transaction: EntityManager) => {
+      const adjuntoCreado = await this.documentoService.crear(
+        {
+          estado: DocumentoEstado.CREADO,
+          nombrePublico: cleanText(adjunto.originalname),
+          nombre: `${TextService.generateUuid()}.pdf`,
+          tipo: (datos.tipoReporte = TipoCorte.ASISTENCIA
+            ? TiposDocumento.REPORTE_ASISTENCIA
+            : TiposDocumento.REPORTE),
+          tipoReporte: tipoFuncionario?.nombre,
+          idFechaCorte: datos.idFechaCorte,
+        },
+        USUARIO_SISTEMA,
+        transaction
+      )
+
+      if (!process.env.STORAGE_NFS_REPORTES_PATH) {
+        throw new PreconditionFailedException(
+          'La ruta para el registro de reportes no está configurada.'
+        )
+      }
+
+      await this.archivoService.escribirArchivo(
+        process.env.STORAGE_NFS_REPORTES_PATH,
+        adjuntoCreado.nombre,
+        adjunto.buffer
+      )
+      return adjuntoCreado
+    }
+    const documento = await this.documentoRepository.runTransaction(op)
+    return {
+      nombre: documento.nombre,
+      estado: documento.estado,
+      tipoReporte: documento.tipoReporte,
+    }
   }
 
   async obtenerReportesBoletasSalida(query: FiltrosListaReportesBoletas) {
@@ -1039,6 +1134,18 @@ export class ReporteService extends BaseService {
       if (!tipoFuncionario) {
         throw new PreconditionFailedException(
           'Ya existe el Tipo de funcionario.'
+        )
+      }
+
+      const verificar =
+        await this.documentoService.verificarFechaCorteExistente(
+          idFechaCorte,
+          tipoFuncionario.nombre
+        )
+
+      if (verificar) {
+        throw new PreconditionFailedException(
+          'El reporte con la fecha y tipo seleccionados ya fue registrado previamente.'
         )
       }
       const op = async (transaction: EntityManager) => {
@@ -1219,8 +1326,14 @@ export class ReporteService extends BaseService {
     if (!documento.nombre) {
       throw new PreconditionFailedException('El documento no tiene nombre.')
     }
-
-    if (tipoCorte === TipoCorte.ASISTENCIA) {
+    const tipoCortePermitido = [
+      TipoCorte.ASISTENCIA,
+      TipoCorte.REFRIGERIO,
+    ].includes(tipoCorte)
+    if (
+      tipoCortePermitido &&
+      TiposConfiguracionSistema.CIUDADANIA === CONFIGURACION_SISTEMA
+    ) {
       const responseDeCiudadania = await this.documentoService.aprobarDocumento(
         process.env.STORAGE_NFS_REPORTES_PATH ?? null,
         documento.nombre,
@@ -1236,6 +1349,7 @@ export class ReporteService extends BaseService {
 
       return responseDeCiudadania
     }
+
     const fechaCorteSiguiente =
       await this.fechaCorteRepository.obtenerPeriodoPorFecha(
         fechaSiguientePeriodo,
@@ -1412,6 +1526,19 @@ export class ReporteService extends BaseService {
 
     const entidad = await this.entidadService.obtenerLogoBase64()
 
+    const validarFormatoVacaciones =
+      this.validarVacacionFormato(solicitudSalida)
+
+    let detalleActualizado = detalleSolicitudSalida
+    if (validarFormatoVacaciones) {
+      const { detallesSolicitudSalida } = solicitudSalida
+
+      detalleActualizado = this.actualizarArrayVacaciones(
+        detalleSolicitudSalida,
+        detallesSolicitudSalida
+      )
+    }
+
     const datosBoletaSolicitudSalida: RespaldoSolicitudSalidadType = {
       logo: entidad.logoBase64 ?? '',
       titulo: esOmision ? TituloReporte.OMISION : TituloReporte.SOLICITUD,
@@ -1461,7 +1588,7 @@ export class ReporteService extends BaseService {
         solicitudSalida,
         ParticipacionFlujo.PARA
       ),
-      detalle: detalleSolicitudSalida,
+      detalle: detalleActualizado,
       columnaDetalleTotal:
         RespaldoBoletaSalidaReporte.obtenerColumnaDetalleTotal(solicitudSalida),
       tiempoTotalSolicitudSalida: tiempoTotalSolicitudSalida,
@@ -1476,6 +1603,7 @@ export class ReporteService extends BaseService {
         ParticipacionFlujo.RECURSOS_HUMANOS
       ),
       esRespaldo: solicitudSalida.permiso.esRespaldoSalida,
+      esVacacion: validarFormatoVacaciones,
       marcaAgua: this.verificarEstado(solicitudSalida.estado),
       nombreEntidad: entidad.nombre,
     }
@@ -1491,6 +1619,46 @@ export class ReporteService extends BaseService {
     return await this.carboneServicio.generarReportePdf(contenidoReporte)
   }
 
+  validarVacacionFormato(solicitudSalida: any): boolean {
+    const esVacacion =
+      solicitudSalida?.permiso?.sigla === TipoPermisos.VACACIONES
+    const tieneTurnoPrincipal = solicitudSalida?.turnoPeriodo !== null
+    const tieneTurnoEnDetalles =
+      Array.isArray(solicitudSalida?.detallesSolicitudSalida) &&
+      solicitudSalida.detallesSolicitudSalida.some(
+        (detalle: any) => detalle?.turnoPeriodo !== null
+      )
+
+    return esVacacion && (tieneTurnoPrincipal || tieneTurnoEnDetalles)
+  }
+
+  actualizarArrayVacaciones(
+    base: DetallePermiso[],
+    detalles: DetalleSolicitudVacaciones[]
+  ): any[] {
+    return base.map((item) => {
+      const [dia, mes, anio] = item.fechaSolicitudSalida.split('/')
+      const fechaFormateada = `${anio}-${mes}-${dia}`
+
+      const detalle = detalles.find(
+        (d) => d.fechaSolicitudSalida === fechaFormateada
+      )
+
+      if (detalle?.turnoPeriodo) {
+        const literalTurno =
+          TurnosVacaciones[
+            detalle.turnoPeriodo as keyof typeof TurnosVacaciones
+          ] || detalle.turnoPeriodo
+
+        return {
+          ...item,
+          horaInicio: `\n\n\n\n\n\n${literalTurno}`,
+          horaFin: '',
+        }
+      }
+      return item
+    })
+  }
   verificarEstado(estado: string) {
     return estado === EstadoSolicitudSalida.ANULADO ||
       estado === EstadoSolicitudSalida.MODIFICADO

@@ -1831,11 +1831,13 @@ export class SolicitudSalidaRepository {
         'solicitudSalida.estado',
         'solicitudSalida.metadata',
         'solicitudSalida.tipoAccion',
+        'solicitudSalida.turnoPeriodo',
         'documento.nombre',
         'documento.nombrePublico',
         'detalleSolicitudSalida.fechaSolicitudSalida',
         'detalleSolicitudSalida.horaInicio',
         'detalleSolicitudSalida.horaFin',
+        'detalleSolicitudSalida.turnoPeriodo',
         'detallesCompensacion.horasACompensar',
         'detallesCompensacion.fechaCompensacion',
         'detallesCompensacion.horaInicio',
@@ -2387,6 +2389,7 @@ export class SolicitudSalidaRepository {
         'solicitudSalida.fechaFin',
         'solicitudSalida.horaInicio',
         'solicitudSalida.horaFin',
+        'solicitudSalida.turnoPeriodo',
         'solicitudSalida.estado',
         'solicitudSalida.fechaAprobacion',
         'usuarioSolicitudSalida.id',
@@ -2396,9 +2399,10 @@ export class SolicitudSalidaRepository {
         'detallesSolicitudSalida.fechaSolicitudSalida',
         'detallesSolicitudSalida.horaInicio',
         'detallesSolicitudSalida.horaFin',
-
+        'detallesSolicitudSalida.turnoPeriodo',
         'permiso.id',
         'permiso.nombre',
+        'permiso.sigla',
         'permiso.esRespaldoSalida',
         'permiso.esOmision',
 
@@ -2709,7 +2713,6 @@ export class SolicitudSalidaRepository {
           SolicitudSalidaEstado.CUMPLE,
           SolicitudSalidaEstado.ENVIADO,
           SolicitudSalidaEstado.APROBADO,
-          SolicitudSalidaEstado.MODIFICADO,
         ],
       })
       .andWhere('solicitudSalida.tipoAccion is null')

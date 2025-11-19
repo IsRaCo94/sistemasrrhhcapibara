@@ -222,49 +222,6 @@ export class ExperienciaLaboralService extends BaseService {
     return await this.experienciaLaboralRepository.runTransaction(op)
   }
 
-  async eliminarExperienciaLaboral(
-    idExperienciaLaboral: string,
-    usuarioAuditoria: string,
-    rolToken: string
-  ) {
-    const op = async (transaction: EntityManager) => {
-      const experienciaLaboral =
-        await this.experienciaLaboralRepository.buscarPorId(
-          idExperienciaLaboral
-        )
-      if (!experienciaLaboral) {
-        throw new PreconditionFailedException(
-          'No se encontro la Experiencia Labaoral'
-        )
-      }
-      await this.fichaPersonalService.validarSiUsuarioPuedeCrearModificarDependenciaDeFichaPersonal(
-        usuarioAuditoria,
-        rolToken,
-        experienciaLaboral.idFichaPersonal
-      )
-      const documentoAeliminar =
-        await this.documentoService.buscarDocumentoPorId(
-          experienciaLaboral.documento[0].id
-        )
-      if (!documentoAeliminar) {
-        throw new PreconditionFailedException(
-          'no se encontro el documento a eliminar'
-        )
-      }
-      await this.documentoService.eliminarDocumento(
-        documentoAeliminar.id,
-        `${process.env.STORAGE_NFS_ADJUNTOS_PATH}`
-      )
-      const expericiaEliminada =
-        await this.experienciaLaboralRepository.eliminarExperienciaLaboral(
-          experienciaLaboral.id,
-          transaction
-        )
-
-      return expericiaEliminada
-    }
-    return await this.experienciaLaboralRepository.runTransaction(op)
-  }
   async listarPorFichaPersonal(
     usuarioAuditoria: string,
     rolToken: string,
@@ -279,8 +236,7 @@ export class ExperienciaLaboralService extends BaseService {
     const resultado =
       await this.experienciaLaboralRepository.listarPorFichaPersonal(
         idFichaPersonal,
-        paginacionQueryDto,
-        rolToken
+        paginacionQueryDto
       )
     const resultados: Array<any> = resultado[0]
     for await (const ExperienciaLaboral of resultados) {

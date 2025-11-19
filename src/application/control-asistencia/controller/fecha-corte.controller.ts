@@ -23,7 +23,7 @@ import {
   ParamsTipoCorteDto,
 } from '../dto/fecha-corte.dto'
 import { ParamIdDto } from '../../../common/dto/params-id.dto'
-import { TipoCorte } from '../../../common/constants'
+import { TipoCorte, TiposAsignacion } from '../../../common/constants'
 
 @ApiTags('fechas-cortes')
 @Controller('fechas-cortes')
@@ -98,7 +98,8 @@ export class FechaCorteController extends BaseController {
     const result = await this.fechaCorteService.listarPeriodos(
       query.tipo,
       query.estados,
-      query.gestion
+      query.gestion,
+      query.tipoAsignacion
     )
     return this.successList(result)
   }
@@ -182,7 +183,9 @@ export class FechaCorteController extends BaseController {
   ) {
     const { gestion } = params
     const usuarioAuditoria = this.getUser(req)
+    const tipoAsignacion = query.tipoAsignacion ?? TiposAsignacion.ITEM
     const result = await this.fechaCorteService.actualizarEstadoPeriodoCierre(
+      tipoAsignacion,
       Number(gestion),
       query,
       usuarioAuditoria

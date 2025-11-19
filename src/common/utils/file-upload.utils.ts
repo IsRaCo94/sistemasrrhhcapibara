@@ -73,3 +73,17 @@ export const sha256 = (base64) => {
 export const sha512 = (base64) => {
   return createHash('sha512').update(base64).digest('hex')
 }
+
+export const pdfFileFilter = (req, file, callback) => {
+  if (file.mimetype === 'application/pdf') {
+    callback(null, true)
+  } else {
+    callback(new Error('Solo se permiten archivos PDF'), false)
+  }
+}
+
+export function TAMANO_MAX_MB_PDF() {
+  return {
+    MAX_MB_CADA_ARCHIVO: 5, // 👈 máximo 5 MB por archivo PDF
+  }
+}

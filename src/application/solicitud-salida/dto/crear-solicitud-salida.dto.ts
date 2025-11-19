@@ -13,7 +13,8 @@ import {
   IsNumberString,
 } from '../../../common/validation'
 import { horasDinamicas } from './horasDinamicas.dto'
-import { IsArray, IsBoolean } from 'class-validator'
+import { IsArray, IsBoolean, IsEnum } from 'class-validator'
+import { TurnoPeriodoEnum } from 'src/common/constants'
 
 dayjs.extend(utc)
 export class ParticipantesFlujoSolicitud {
@@ -125,6 +126,13 @@ export class CrearSolicitudSalidaDto {
   cite?: string
 
   tipoAccion?: string
+
+  @IsOptional()
+  @IsEnum(TurnoPeriodoEnum, {
+    message:
+      'El campo turnoPeriodo debe ser un valor válido del enum TurnoPeriodoEnum (TM, TT o TC)',
+  })
+  turnoPeriodo?: TurnoPeriodoEnum
 }
 
 export class CrearEditarAnulacionSolicitudDto {

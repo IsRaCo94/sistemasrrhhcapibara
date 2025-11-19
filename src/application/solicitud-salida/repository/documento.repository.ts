@@ -201,6 +201,18 @@ export class DocumentoRepository {
     return await query.getMany()
   }
 
+  async verificarFechaCorteExistente(
+    idFechaCorte: string,
+    tipoReporte: string
+  ) {
+    const query = this.dataSource
+      .getRepository(Documento)
+      .createQueryBuilder('documento')
+      .where('documento.idFechaCorte = :idFechaCorte', { idFechaCorte })
+      .andWhere('documento.tipoReporte = :tipoReporte', { tipoReporte })
+    return await query.getOne()
+  }
+
   async buscarPorTipoReporte(
     idFechaCorte: string,
     filtro: FiltroReporteAsistenciaDto

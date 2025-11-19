@@ -9,7 +9,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm'
-import { Status } from '../../../common/constants'
+import { Status, TurnoPeriodoEnum } from '../../../common/constants'
 import { AuditoriaEntity } from '../../../common/entity/auditoria.entity'
 import { UtilService } from '../../../common/lib/util.service'
 import { SolicitudSalida } from './solicitud-salida.entity'
@@ -116,6 +116,15 @@ export class DetalleSolicitudSalida extends AuditoriaEntity {
   })
   marcacionFin: string
 
+  @Column({
+    name: 'turno_periodo',
+    type: 'enum',
+    enum: TurnoPeriodoEnum,
+    enumName: 'turno_periodo_enum',
+    nullable: true,
+  })
+  turnoPeriodo?: TurnoPeriodoEnum
+
   @ManyToOne(
     () => SolicitudSalida,
     (solicitudSalida) => solicitudSalida.detallesSolicitudSalida,
@@ -129,7 +138,6 @@ export class DetalleSolicitudSalida extends AuditoriaEntity {
     referencedColumnName: 'id',
   })
   solicitudSalida: SolicitudSalida
-
   @ManyToOne(
     () => Parametro,
     (parametro) => parametro.marcacionPermisoParametroInicio

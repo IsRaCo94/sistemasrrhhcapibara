@@ -21,6 +21,7 @@ import path from 'path'
 import { readFileSync } from 'fs'
 import { PaginacionQueryDto } from '../../../common/dto/paginacion-query.dto'
 import { GestionRepository } from '../repository/gestion.repository'
+import { RespuestaUnidadOrganizacionalParaPuesto } from '../dto/respuesta-unidad-organizacional.dto'
 
 export type listaOrganismo = UnidadOrganizacional & {
   ubicacion: string
@@ -78,6 +79,16 @@ export class UnidadOrganizacionalService extends BaseService {
       const response = await Promise.all(
         unidadesOrganizacionales[0].map(
           async (unidadOrganizacional: UnidadOrganizacional) => {
+            const unidadOrganizacionalParaPuesto: RespuestaUnidadOrganizacionalParaPuesto =
+              {
+                estado: unidadOrganizacional.estado,
+                id: unidadOrganizacional.id,
+                nombre: unidadOrganizacional.nombre,
+                sigla: unidadOrganizacional.sigla,
+                idOrganismoPadre: unidadOrganizacional.idOrganismoPadre,
+                nivel: unidadOrganizacional.nivel,
+              }
+
             return {
               estado: unidadOrganizacional.estado,
               id: unidadOrganizacional.id,
@@ -98,7 +109,8 @@ export class UnidadOrganizacionalService extends BaseService {
                   ? this._darFormatoPuesto(
                       unidadOrganizacional.puestos,
                       unidadOrganizacional.id,
-                      estadoGestion
+                      estadoGestion,
+                      unidadOrganizacionalParaPuesto
                     )
                   : [],
               padre: {
@@ -295,7 +307,8 @@ export class UnidadOrganizacionalService extends BaseService {
   private _darFormatoPuesto(
     puestos: respuestaPuestoType[],
     idUnidadPadre: string,
-    estadoGestion: string
+    estadoGestion: string,
+    unidadOrganizacionalParaPuesto?: any
   ) {
     return puestos.map((puesto) => {
       const asignacionActiva = puesto.asignacionesPuestos?.filter(
@@ -354,6 +367,7 @@ export class UnidadOrganizacionalService extends BaseService {
         idUnidadPadre: idUnidadPadre,
         estado: puesto.estado,
         escalaSalarial: puesto.escalaSalarial,
+        unidadOrganizacional: unidadOrganizacionalParaPuesto,
         asignacion:
           estadoGestion === 'ACTIVO'
             ? !asignacionActiva || asignacionActiva.length === 0

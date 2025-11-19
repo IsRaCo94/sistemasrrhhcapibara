@@ -86,10 +86,21 @@ export class UsuarioSolicitudSalidaRepository {
         }
       )
       .leftJoin('asignacionPuestoEventual.puestoEventual', 'puestoEventual')
-      .leftJoin('puesto.unidadOrganizacional', 'unidadOrganizacional')
+      .leftJoin(
+        'puesto.unidadOrganizacional',
+        'unidadOrganizacional',
+        unidadOrganizacional && !unidadOrganizacional.includes('-1')
+          ? 'unidadOrganizacional.id IN (:...idUnidadOrganizacional)'
+          : undefined,
+        { idUnidadOrganizacional: unidadOrganizacional }
+      )
       .leftJoin(
         'puestoEventual.unidadOrganizacional',
-        'unidadOrganizacionalEventual'
+        'unidadOrganizacionalEventual',
+        unidadOrganizacional && !unidadOrganizacional.includes('-1')
+          ? 'unidadOrganizacionalEventual.id IN (:...idUnidadOrganizacional)'
+          : undefined,
+        { idUnidadOrganizacional: unidadOrganizacional }
       )
       .select([
         'solicitudSalida.id as id',
@@ -157,14 +168,9 @@ export class UsuarioSolicitudSalidaRepository {
           SolicitudSalidaEstado.NO_CUMPLE,
         ],
       })
+
     if (usuarios && !usuarios.includes('-1')) {
       query.andWhere('usuario.id IN (:...usuarios)', { usuarios })
-    }
-
-    if (unidadOrganizacional && !unidadOrganizacional.includes('-1')) {
-      query.andWhere('unidadOrganizacional.id IN (:...unidadOrganizacional)', {
-        unidadOrganizacional,
-      })
     }
 
     query.orderBy('persona.primerApellido', 'ASC')

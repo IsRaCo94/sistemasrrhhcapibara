@@ -4,6 +4,7 @@ import { JwtAuthGuard } from '../../core/authentication/guards/jwt-auth.guard'
 import { CasbinGuard } from '../../core/authorization/guards/casbin.guard'
 import { ConfiguracionSistemaService } from './configuracion-sistema.service'
 import { ApiTags } from '@nestjs/swagger'
+import { ConfiguracionPeriodoHorarioLaboral } from 'src/common/constants'
 
 @ApiTags('Configuración de Sistema')
 @Controller('configuracion-sistema')
@@ -19,7 +20,7 @@ export class ConfiguracionSistemaController extends BaseController {
   async obtieneCantidadMaximaPeriodos() {
     const result =
       await this.configuracionSistemaService.obtieneConfiguracionSistema(
-        'CANTIDAD_PERIODOS_HORARIO'
+        ConfiguracionPeriodoHorarioLaboral.CANTIDAD_PERIODOS_HORARIO
       )
     return this.successListRows(result)
   }

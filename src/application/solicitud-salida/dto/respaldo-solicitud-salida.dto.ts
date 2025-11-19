@@ -1,7 +1,31 @@
+import { TurnoPeriodoEnum } from 'src/common/constants'
+
 export enum TipoNombreColumnaDetalle {
   horaDias = 'Hora/Días',
   observacion = 'Observación',
 }
+
+export enum TurnosVacaciones {
+  TM = 'Turno Mañana',
+  TT = 'Turno Tarde',
+  TC = 'Día Completo',
+}
+
+export interface DetallePermiso {
+  fechaSolicitudSalida: string
+  horaInicio: string
+  horaFin: string
+  tiempoSolicitado: string
+}
+
+export interface DetalleSolicitudVacaciones {
+  id: string
+  fechaSolicitudSalida: string | Date
+  horaInicio: string
+  horaFin: string
+  turnoPeriodo?: TurnoPeriodoEnum
+}
+
 export interface RespaldoSolicitudSalidadType {
   titulo: string
   tipoPermiso: string
@@ -55,4 +79,6 @@ export interface RespaldoSolicitudSalidadType {
   estado: string
   logo: string
   nombreEntidad: string
+
+  esVacacion: boolean
 }

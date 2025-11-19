@@ -58,7 +58,6 @@
 | GET    | /api/usuarios/listar/con-puesto                                |
 | GET    | /api/usuarios/listar/con-puesto-item                           |
 | GET    | /api/usuarios/obtener-archivo/:id                              |
-| PATCH  | /api/usuarios/:id/eliminacion                                  |
 | GET    | /api/gestiones                                                 |
 | GET    | /api/gestiones/:id/escalas-salariales                          |
 | GET    | /api/gestiones/:id/niveles                                     |

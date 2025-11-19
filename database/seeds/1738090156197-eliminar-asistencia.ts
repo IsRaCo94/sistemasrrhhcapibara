@@ -10,5 +10,6 @@ export class InsertCasbinEliminarAsistenciaHorario1738090156197
     `)
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-empty-function
   public async down(queryRunner: QueryRunner): Promise<void> {}
 }

@@ -5,7 +5,7 @@ import {
 } from '../../src/common/constants'
 import { MigrationInterface, QueryRunner } from 'typeorm'
 
-import { paises as listaPaises } from 'database/data/paises'
+import { paises as listaPaises } from 'database/datos/paises'
 import { Parametro } from '../../src/application/parametro/parametro.entity'
 
 export class insertPaises1690407902989 implements MigrationInterface {

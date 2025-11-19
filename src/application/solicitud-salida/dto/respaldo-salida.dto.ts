@@ -7,7 +7,8 @@ import {
   IsOptional,
   IsDateString,
 } from '../../../common/validation'
-import { IsBoolean } from 'class-validator'
+import { IsBoolean, IsEnum } from 'class-validator'
+import { TurnoPeriodoEnum } from 'src/common/constants'
 
 dayjs.extend(utc)
 
@@ -106,4 +107,8 @@ export class ActualizarRespaldoSalidaDto {
   @Transform(({ value }) => dayjs(value).toISOString())
   @IsOptional()
   fechaAprobacion: Date
+
+  @IsOptional()
+  @IsEnum(TurnoPeriodoEnum)
+  turnoPeriodo?: TurnoPeriodoEnum
 }

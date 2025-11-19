@@ -1,4 +1,4 @@
-import { items } from 'database/data/parametros/parametros.data'
+import { items } from 'database/datos/parametros/parametros.data'
 
 const parametros = [...items] as const
 

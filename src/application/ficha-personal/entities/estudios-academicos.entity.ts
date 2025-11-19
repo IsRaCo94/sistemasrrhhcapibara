@@ -31,7 +31,7 @@ export class EstudiosAcademicos extends AuditoriaEntity {
   @PrimaryGeneratedColumn({ type: 'bigint', name: 'id' })
   id: string
 
-  @ApiProperty({ description: 'Tipo de estudio puede ser Idioma o academico' })
+  @ApiProperty({ description: 'Tipo de estudio puede ser Idioma o Académico' })
   @Column({ type: 'varchar' })
   tipo: string
 
@@ -39,14 +39,14 @@ export class EstudiosAcademicos extends AuditoriaEntity {
   @Column({ type: 'varchar', nullable: true })
   otro?: string
 
-  @ApiProperty({ description: 'Area en la que se eralizo el studio' })
+  @ApiProperty({ description: 'Area en la que se realizó el estudio' })
   @Column({
     name: 'area_estudio',
     type: 'varchar',
   })
   areaEstudio: string
 
-  @ApiProperty({ description: 'Fecha de emision del certificado de estudio' })
+  @ApiProperty({ description: 'Fecha de emision de certificado' })
   @Column({
     name: 'fecha_emision',
     type: 'date',
@@ -68,13 +68,14 @@ export class EstudiosAcademicos extends AuditoriaEntity {
   })
   nivel: string
 
-  @ApiProperty({ description: 'hora academicas del certificado' })
+  @ApiProperty({ description: 'Horas academicas del certificado' })
   @Column({
     name: 'horas_academicas',
-    type: 'int4',
+    length: 10,
+    type: 'varchar',
     nullable: true,
   })
-  horasAcademicas?: number
+  horasAcademicas?: string
 
   @Column({
     name: 'id_documento',

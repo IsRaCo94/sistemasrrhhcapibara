@@ -1,3 +1,5 @@
+import { TurnoPeriodoEnum } from 'src/common/constants'
+
 export class DetallePermisoDto {
   idSolicitudSalida: string
   fechaSolicitudSalida: Date
@@ -9,6 +11,7 @@ export class DetallePermisoDto {
   minutosDeAtraso?: number
   marcacionInicio?: string
   marcacionFin?: string
+  turnoPeriodo?: TurnoPeriodoEnum
 }
 export class DetalleConHorarios {
   idPermiso: string

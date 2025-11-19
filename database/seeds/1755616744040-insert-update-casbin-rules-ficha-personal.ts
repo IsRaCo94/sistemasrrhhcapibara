@@ -5,16 +5,6 @@ export class InsertUpdateCasbinRulesFichaPersonal1755616744040
 {
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`
-      INSERT INTO ${process.env.DB_SCHEMA_USUARIOS}.casbin_rule (ptype, v0, v1, v2, v3)
-      VALUES('p', 'USUARIO', '/api/estudios-academicos/eliminar/:id', 'DELETE', 'backend');
-    `)
-
-    await queryRunner.query(`
-      INSERT INTO ${process.env.DB_SCHEMA_USUARIOS}.casbin_rule (ptype, v0, v1, v2, v3)
-      VALUES('p', 'USUARIO', '/api/experiencia-labroral/eliminar/:id', 'DELETE', 'backend');
-    `)
-
-    await queryRunner.query(`
       UPDATE ${process.env.DB_SCHEMA_USUARIOS}.casbin_rule
       SET v1 = '/api/estudios-academicos/activarDesactivar/:id', v2 = 'PATCH'
       WHERE v0 = 'USUARIO'

@@ -11,6 +11,14 @@ export const CANTIDAD_REPORTES_REFRIGERIO = 3
 export const ENTRADA_OBSERVACION_MAXIMA = 30
 export const TOLERANCIA_SOLICITUD = 0
 
+/**
+ * TODO: Revisar el valor de tolerancia para la variable `TOLERANCIA_SALIDA_SOLICITUD`.
+ *
+ * Actualmente está definida en 10 minutos para casos de salida antes
+ * de lo establecido en la solicitud de permiso.
+ */
+export const TOLERANCIA_SALIDA_SOLICITUD = 10
+
 export enum Roles {
   ADMINISTRADOR = 'ADMINISTRADOR',
   RECURSOS_HUMANOS = 'RECURSOS_HUMANOS',
@@ -52,7 +60,6 @@ export enum Status {
   FINISHED = 'FINALIZADO',
   AUSENTE = 'AUSENTE',
   NEW_USER = 'NUEVO_USUARIO',
-  DELETE = 'ELIMINADO',
 }
 
 export enum EstadosBiometrico {
@@ -265,6 +272,7 @@ export enum TiposDocumento {
   REPORTE_PERSONAL = 'REPORTE_PERSONAL',
   LOGO_ENTIDAD = 'LOGO_ENTIDAD',
   REPORTE_VACACIONES = 'REPORTE_VACACIONES',
+  ASISTENCIA = 'ASISTENCIA',
 }
 
 export enum EstadoSolicitudSalida {
@@ -312,6 +320,11 @@ export enum validacioncas {
 export enum TipoDocumentoCD {
   JSON = 'JSON',
   PDF = 'PDF',
+}
+
+export enum ValidacionBisiesto {
+  mes = 2,
+  dia = 28,
 }
 
 export enum EstadoReportes {
@@ -437,6 +450,17 @@ export enum TiposAsignacionPuesto {
   ITEM = 'ÍTEM',
 }
 
+export enum TurnoPeriodoEnum {
+  TURNO_MANANAN = 'TM',
+  TURNO_TARDE = 'TT',
+  TURNO_COMPLETO = 'TC',
+}
+
+export enum TipoPuestoRecorte {
+  CONSULTORIA = 'CONSULTORIA',
+  ITEM = 'ITEM',
+}
+
 export enum TiposAsignacion {
   CONSULTORIA = 'CONSULTORÍA',
   ITEM = 'ÍTEM',
@@ -495,6 +519,7 @@ export enum AbreviacionReporteRefrigerio {
   CORRESPONDE_REFRIGERIO = '1',
   LIMITE_HORAS = 4,
   VACIO = '',
+  LICENCIA = 'Li',
 }
 
 export enum TipoPermisos {
@@ -618,6 +643,8 @@ export const LIMITE_ASISTENCIA = process.env.LIMITE_ASISTENCIA
   ? Number(process.env.LIMITE_ASISTENCIA)
   : 300
 
+export const SIGLA_ENTIDAD = process.env.SIGLA_ENTIDAD
+
 export enum TiposArchivos {
   PNG = 'PNG',
   JPEG = 'JPEG',
@@ -660,4 +687,11 @@ export enum TiposMovimientosConsultor {
 export enum TiposBiometricos {
   AGETIC = 'AGETIC',
   ZKTECO = 'ZKTECO',
+}
+
+// Limite de gestiones permitidas para saldos de vacaciones con respecto a la gestion actual
+export const GESTIONES_ANTERIORES_PERMITIDAS = 2
+
+export enum ConfiguracionPeriodoHorarioLaboral {
+  CANTIDAD_PERIODOS_HORARIO = 'CANTIDAD_PERIODOS_HORARIO',
 }

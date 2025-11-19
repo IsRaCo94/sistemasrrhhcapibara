@@ -55,6 +55,7 @@ import { ParametroRepository } from '../../../application/parametro/parametro.re
 import { EntidadService } from '../../../application/estructura-organizacional/service/entidad.service'
 import { Feriados } from '../../../application/control-asistencia/entity/feriados.entity'
 import { Usuario } from '../../../core/usuario/entity/usuario.entity'
+import { PermisoRepository } from 'src/application/solicitud-salida/repository/permiso.repository'
 
 @Injectable()
 export class ReporteRefrigerioService extends BaseService {
@@ -70,7 +71,8 @@ export class ReporteRefrigerioService extends BaseService {
     private feriadosService: FeriadosService,
     private carboneServicio: CarboneService,
     private parametroRepository: ParametroRepository,
-    private entidadService: EntidadService
+    private entidadService: EntidadService,
+    private permisoRepository: PermisoRepository
   ) {
     super()
   }
@@ -169,18 +171,13 @@ export class ReporteRefrigerioService extends BaseService {
       if (asistencia.mereceRefrigerio) {
         return DiasRefrigerio.CORRESPONDE_REFRIGERIO
       }
-      /*evaluar permisos
-      palabraAbreviada = await this.verificarPermisos(
-        resultadoArray,
-        esContinuo
-      )
-      */
-      if (esContinuo)
+
+      if (esContinuo) {
         palabraAbreviada = await this.verificarPermisosHorarioContinuo(
           asistencia,
           resultadoArray
         )
-      else
+      } else
         palabraAbreviada = await this.verificarPermisosHorarioNormal(
           asistencia,
           resultadoArray
@@ -586,6 +583,29 @@ export class ReporteRefrigerioService extends BaseService {
           fechaIngresoRetiroArray.push(datoLaboralFecha)
           return
         }
+        if (
+          datoLaboral.fechaIngreso &&
+          datoLaboral.fechaDesvinculacion &&
+          filtroQueryDto.fechaDesde &&
+          filtroQueryDto.fechaHasta &&
+          DateService.verificarEntreRangosDeFechas(
+            DateService.formatearFechaYYYYMMDD(filtroQueryDto.fechaDesde),
+            DateService.formatearFechaYYYYMMDD(filtroQueryDto.fechaHasta),
+            DateService.formatearFechaYYYYMMDD(datoLaboral.fechaIngreso),
+            DateService.formatearFechaYYYYMMDD(datoLaboral.fechaDesvinculacion)
+          )
+        ) {
+          datoLaboralFecha.fechaIngreso = DateService.formatearFechaYYYYMMDD(
+            datoLaboral.fechaIngreso
+          )
+          datoLaboralFecha.fechaDesvinculacion = datoLaboral.fechaDesvinculacion
+            ? DateService.formatearFechaYYYYMMDD(
+                datoLaboral.fechaDesvinculacion
+              )
+            : null
+          fechaIngresoRetiroArray.push(datoLaboralFecha)
+          return
+        }
       })
       if (
         fechaIngresoRetiroArray.length === 0 &&
@@ -631,10 +651,22 @@ export class ReporteRefrigerioService extends BaseService {
         item: nroItem,
         nroPrograma: nroPrograma,
         fechaIngreso: fechaIngresoRetiroArray
-          .map((fechaIngresoRetiro) => fechaIngresoRetiro.fechaIngreso)
+          .map(
+            (fechaIngresoRetiro) =>
+              fechaIngresoRetiro.fechaIngreso &&
+              DateService.formatearFechaDDMMYYYY(
+                fechaIngresoRetiro.fechaIngreso
+              )
+          )
           .join(' '),
         fechaRetiro: fechaIngresoRetiroArray
-          .map((fechaIngresoRetiro) => fechaIngresoRetiro.fechaDesvinculacion)
+          .map(
+            (fechaIngresoRetiro) =>
+              fechaIngresoRetiro.fechaDesvinculacion &&
+              DateService.formatearFechaDDMMYYYY(
+                fechaIngresoRetiro.fechaDesvinculacion
+              )
+          )
           .join(' '),
         asistencias: asistencias.map((asistencia) => {
           return {
@@ -757,20 +789,28 @@ export class ReporteRefrigerioService extends BaseService {
         'La variable de entorno STORAGE_NFS_REPORTES_PATH no está definida'
       )
     }
-    const periodos = await this.fechaCorteService.obtenerDocumentosAsistencia(
-      filtros,
-      tipoCorte
-    )
-    const periodosConExistencia = await Promise.all(
-      periodos[0].map(async (periodo) => {
-        const archivoExiste = await this.archivoService.existeArchivoFisico(
+    const [reportes, cantidad] =
+      await this.fechaCorteService.obtenerDocumentosAsistencia(
+        filtros,
+        tipoCorte
+      )
+
+    const reportesVerificados = await Promise.all(
+      reportes.map(async (reporte) => {
+        const existeAdjunto = this.archivoService.existeArchivoFisico(
           rutaBase,
-          periodo.nombre
+          reporte.nombre
         )
-        return { ...periodo, archivoExiste }
+        const estaAprobadoCD = reporte.transactionCode ? true : false
+        const urlVerificacionAprobacion = estaAprobadoCD
+          ? process.env.CD_APROBACION_VERIFICACION +
+            '/' +
+            reporte.transactionCode
+          : null
+        return { ...reporte, existeAdjunto, urlVerificacionAprobacion }
       })
     )
-    return [periodosConExistencia, periodos[1]]
+    return [reportesVerificados, cantidad]
   }
 
   async crearReporteConsolidadoRefrigerio(
@@ -833,6 +873,19 @@ export class ReporteRefrigerioService extends BaseService {
       ) {
         throw new PreconditionFailedException('Tipo funcionario no valido')
       }
+
+      const verificar =
+        await this.documentoService.verificarFechaCorteExistente(
+          idFechaCorte,
+          tipoFuncionario.nombre
+        )
+
+      if (verificar) {
+        throw new PreconditionFailedException(
+          'El reporte con la fecha y tipo seleccionados ya fue registrado previamente.'
+        )
+      }
+
       const op = async (transaction: EntityManager) => {
         const adjuntoCreado = await this.documentoService.crear(
           {
@@ -1022,13 +1075,86 @@ export class ReporteRefrigerioService extends BaseService {
         }
         if (contadorInasistencias >= 2)
           return AbreviacionReporteRefrigerio.FALTA
-        else return AbreviacionReporteRefrigerio.CORRESPONDE_REFRIGERIO
+        else {
+          let totalHoras = 0
+          if (resultadoArray.length > 0) {
+            const permisos =
+              await this.permisoRepository.listarPermisosRefrigerio()
+
+            const solicitudes = [
+              ...asistencias.arrayObservacionEntradaPrimerPeriodo,
+              ...asistencias.arrayObservacionSalidaPrimerPeriodo,
+            ]
+
+            solicitudes.forEach((solicitud) => {
+              const refrigerio = this.existePermisoOJustificacion(
+                permisos,
+                solicitud.tipo
+              )
+              if (!refrigerio) {
+                if (solicitud.horaInicio && solicitud.horaFin) {
+                  const horasSolicitud =
+                    HorarioHoraService.diferenciaEntreHorasHHMM(
+                      solicitud.horaInicio,
+                      solicitud.horaFin
+                    ) || 0
+                  totalHoras += horasSolicitud
+                }
+              }
+            })
+          }
+
+          if (totalHoras >= 4)
+            return await this.obtenerAbreviacionReporteRefrigerio(
+              resultadoArray,
+              AbreviacionReporteRefrigerio.LICENCIA
+            )
+
+          return AbreviacionReporteRefrigerio.CORRESPONDE_REFRIGERIO
+        }
       }
     }
     if (
       asistencias.entradaPrimerPeriodo !== AusenciaAsistenciaType.NO_MARCO ||
       asistencias.salidaPrimerPeriodo !== AusenciaAsistenciaType.NO_MARCO
     ) {
+      let totalHoras = 0
+      let abreviacionPermiso = AbreviacionReporteRefrigerio.LICENCIA
+      if (
+        Array.isArray(asistencias.solicitudesSalida) &&
+        asistencias.solicitudesSalida.length > 1
+      ) {
+        const permisos = await this.permisoRepository.listarPermisosRefrigerio()
+
+        const solicitudes = [
+          ...asistencias.arrayObservacionEntradaPrimerPeriodo,
+          ...asistencias.arrayObservacionSalidaPrimerPeriodo,
+        ]
+
+        solicitudes.forEach((solicitud) => {
+          const refrigerio = this.existePermisoOJustificacion(
+            permisos,
+            solicitud.tipo
+          )
+          if (!refrigerio) {
+            abreviacionPermiso =
+              solicitud.justificacion?.sigla ||
+              AbreviacionReporteRefrigerio.LICENCIA
+            if (solicitud.horaInicio && solicitud.horaFin) {
+              const horasSolicitud =
+                HorarioHoraService.diferenciaEntreHorasHHMM(
+                  solicitud.horaInicio,
+                  solicitud.horaFin
+                ) || 0
+              totalHoras += horasSolicitud
+            }
+          }
+        })
+      }
+      if (totalHoras >= 4) {
+        return abreviacionPermiso
+      }
+
       return await this.obtenerAbreviacionReporteRefrigerio(
         resultadoArray,
         AbreviacionReporteRefrigerio.CORRESPONDE_REFRIGERIO
@@ -1039,6 +1165,17 @@ export class ReporteRefrigerioService extends BaseService {
         AbreviacionReporteRefrigerio.FALTA
       )
     }
+  }
+
+  existePermisoOJustificacion(permisos: any[], texto: string): boolean {
+    return permisos.some((permiso) => {
+      if (permiso.nombre === texto) {
+        return true
+      }
+      return permiso.permisoJustificacion.some(
+        (pj: any) => pj.justificacion.nombre === texto
+      )
+    })
   }
 
   async verificarPermisosHorarioNormal(

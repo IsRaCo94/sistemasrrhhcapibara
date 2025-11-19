@@ -181,7 +181,7 @@ export class PuestoService extends BaseService {
     }
   }
 
-  async ObtenerPuestosReporteEstructuraOrganizacional(
+  async obtenerPuestosReporteEstructuraOrganizacional(
     datosFiltro: bodyGenerarReporteEstructuraOrganizacionalDto,
     transaccion?: EntityManager
   ) {
@@ -191,7 +191,7 @@ export class PuestoService extends BaseService {
     )
   }
 
-  async ObtenerSaldosVacionesConPuestos(
+  async obtenerSaldosVacionesConPuestos(
     datosFiltro: cuerpoGenerarReporteSaldoVacacionesDto,
     transaccion?: EntityManager
   ) {

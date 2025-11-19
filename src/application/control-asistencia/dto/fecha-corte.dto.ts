@@ -64,18 +64,26 @@ export class CrearPeriodoDto {
   @ApiProperty()
   @IsNotEmpty()
   fechaInicial: string
+
   @ApiProperty()
   @IsNotEmpty()
   fechaFinal: string
+
   @ApiProperty()
   @IsNotEmpty()
   gestion: number
+
   @ApiProperty()
   @IsNotEmpty()
   mes: number
+
   @ApiProperty()
   @IsString()
   estado: string
+
+  @ApiProperty()
+  @IsString()
+  tipoAsignacion: string
 }
 
 export class CrearPeriodosPorGestionDto {
@@ -87,36 +95,54 @@ export class CrearPeriodosPorGestionDto {
   @Type(() => CrearPeriodoDto)
   @ValidateNested()
   periodos: CrearPeriodoDto[]
+
+  @ApiProperty()
+  @IsNotEmpty()
+  tipoAsignacion: string
 }
 
 export class ActualizarPeriodoDto {
   @ApiProperty()
   @IsNotEmpty()
   id: string
+
   @ApiProperty()
   @IsNotEmpty()
   fechaInicial: string
+
   @ApiProperty()
   @IsNotEmpty()
   fechaFinal: string
+
   @ApiProperty()
   @IsNotEmpty()
   gestion: number
+
   @ApiProperty()
   @IsNotEmpty()
   mes: number
+
   @ApiProperty()
   @IsString()
   estado: string
+
+  @ApiProperty()
+  @IsNotEmpty()
+  tipoAsignacion: string
 }
 
 export class ActualizarPeriodosPorGestionDto {
   @ApiProperty()
   @IsNotEmpty()
   tipo: TipoCorte
+
   @ApiProperty()
   @IsNotEmpty()
   @Type(() => CrearPeriodoDto)
   @ValidateNested()
   periodos: ActualizarPeriodoDto[]
+
+  @ApiProperty()
+  @IsNotEmpty()
+  tipoAsignacion: string
 }

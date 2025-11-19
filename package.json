@@ -1,7 +1,7 @@
 {
   "name": "sistema-de-recursos-humanos",
-  "version": "1.15.0-rc",
-  "description": "Sistema de Recursos Humanos - Capibara",
+  "version": "1.41.0",
+  "description": "Sistema de Recursos Humanos",
   "author": "agetic@agetic.gob.bo",
   "private": true,
   "license": "LPG-Bolivia",

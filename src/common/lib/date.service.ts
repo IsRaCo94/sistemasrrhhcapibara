@@ -52,8 +52,17 @@ export class DateService {
   }
 
   static obtenerDiaDeFecha(fecha: string): number {
-    const fechaDate = new Date(fecha)
-    const dia = fechaDate.getDate() + 1
+    const regex = /^\d{4}-\d{2}-\d{2}$/
+    if (!regex.test(fecha)) {
+      throw new Error(
+        `Formato de fecha inválido: "${fecha}". Se espera "yyyy-mm-dd"`
+      )
+    }
+    const partes = fecha.split('-')
+    const dia = Number(partes[2])
+    if (dia < 1 || dia > 31) {
+      throw new Error(`Día inválido en la fecha: "${fecha}"`)
+    }
 
     return dia
   }
@@ -403,6 +412,7 @@ export class DateService {
       horaInicio: string
       horaFin: string
       tiempoSolicitado: string
+      turnoPeriodo?: string
     }[] = []
 
     const LUNES = 1
@@ -847,15 +857,31 @@ export class DateService {
     fecha: string
   ) => {
     const Inicio = dayjs(fechaInicio)
-
     const Fin = dayjs(fechaFin)
-
     const Hora = dayjs(fecha)
 
     return (
       (Hora.isAfter(Inicio) && Hora.isBefore(Fin)) ||
       Hora.isSame(Inicio) ||
       Hora.isSame(Fin)
+    )
+  }
+
+  static verificarEntreRangosDeFechas = (
+    fechaInicioReporte: string,
+    fechaFinReporte: string,
+    fechaInicioLaboral: string,
+    fechaFinLaboral: string
+  ): boolean => {
+    const inicioReporte = dayjs(fechaInicioReporte)
+    const finReporte = dayjs(fechaFinReporte)
+    const inicioLaboral = dayjs(fechaInicioLaboral)
+    const finLaboral = dayjs(fechaFinLaboral)
+    return (
+      (inicioReporte.isBefore(finLaboral, 'day') ||
+        inicioReporte.isSame(finLaboral, 'day')) &&
+      (finReporte.isAfter(inicioLaboral, 'day') ||
+        finReporte.isSame(inicioLaboral, 'day'))
     )
   }
 
@@ -920,6 +946,12 @@ export class DateService {
     return { horas, minutos, totalMinutos }
   }
 
+  static convertirHorasADias(horas: number, horasTrabajo: number) {
+    const cantidadDias = Math.trunc(horas / horasTrabajo)
+    const cantidadHoras = horas % horasTrabajo
+    return { cantidadDias, cantidadHoras }
+  }
+
   static convertirDiasLaboralesAMinutos(dias: number) {
     return dias * diaLaboralHoras * 60
   }
@@ -976,5 +1008,9 @@ export class DateService {
     const fechaUnoDayjs = dayjs(fechaUno)
     const fechaDosDayjs = dayjs(fechaDos)
     return fechaUnoDayjs.isSame(fechaDosDayjs, 'date')
+  }
+
+  static esAnioBisiesto(gestion: number): boolean {
+    return (gestion % 4 === 0 && gestion % 100 !== 0) || gestion % 400 === 0
   }
 }

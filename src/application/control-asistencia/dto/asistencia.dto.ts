@@ -1,10 +1,11 @@
 import { IsArray, IsDateYYYYMMDD, IsNotEmpty } from '../../../common/validation'
 import { IsString, Length } from '../../../common/validation'
 import { PaginacionQueryDto } from '../../../common/dto/paginacion-query.dto'
-import { IsOptional } from 'class-validator'
+import { IsIn, IsOptional } from 'class-validator'
 import { ApiProperty } from '@nestjs/swagger'
 import { ActualizarEstadoDocumentoDto } from '../../../application/solicitud-salida/dto/documento.dto'
 import { FiltroReporteAsistenciaDto } from '../../../application/reportes/dto/filtro-reportes.dto'
+import { TipoCorte, TiposDocumento } from 'src/common/constants'
 export class CreateAsistenciaDto {
   @ApiProperty({ description: 'fecha de asistencia' })
   @IsNotEmpty()
@@ -165,6 +166,26 @@ export class CrearReporteDto {
   idFechaCorte: string
 }
 
+export class GuardarConsolidadoReporteDto {
+  @IsDateYYYYMMDD()
+  fechaDesde: string
+
+  @IsDateYYYYMMDD()
+  fechaHasta: string
+
+  @IsString()
+  tipoFuncionario: string
+
+  @IsString()
+  @IsIn([TiposDocumento.ASISTENCIA, TiposDocumento.REPORTE], {
+    message: 'tipoReporte solo puede ser ASISTENCIA o REPORTE',
+  })
+  tipoReporte: string
+
+  @IsString()
+  idFechaCorte: string
+}
+
 export class ActualizarReporteDto {
   @ApiProperty({ description: 'Actualizar reporte' })
   @IsNotEmpty()
@@ -173,7 +194,7 @@ export class ActualizarReporteDto {
   fechaInicial: string
   fechaFinal: string
   documento: ActualizarEstadoDocumentoDto
-  tipoCorte: string
+  tipoCorte: TipoCorte
 }
 
 export class EliminarReporteDto {

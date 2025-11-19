@@ -374,7 +374,7 @@ export class CasService extends BaseService {
       await this.casRepository.obtenerCasParaCalculoVacaciones(idFichaPersonal)
 
     const datosLaborales =
-      await this.datosLaboralesRepository.obtenerRegistrosActivos(
+      await this.datosLaboralesRepository.obtenerDatoLaboralIngreso(
         idFichaPersonal
       )
 

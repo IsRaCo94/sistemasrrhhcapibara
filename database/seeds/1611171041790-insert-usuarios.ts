@@ -2,52 +2,34 @@ import { Usuario } from '../../src/core/usuario/entity/usuario.entity'
 import { MigrationInterface, QueryRunner } from 'typeorm'
 import { TextService } from '../../src/common/lib/text.service'
 import {
-  Genero,
   Status,
-  TipoDocumento,
   Transaccion,
   USUARIO_SISTEMA,
 } from '../../src/common/constants'
 import { Persona } from '../../src/core/usuario/entity/persona.entity'
 import { DateService } from '../../src/common/lib/date.service'
 import { FichaPersonal } from '../../src/application/ficha-personal/entities/ficha-personal.entity'
+import { administradores } from 'database/datos/administradores'
 
 export class usuario1611171041790 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
     const DEFAULT_PASS = '123'
     const pass = await TextService.encrypt(DEFAULT_PASS)
-    const items = [
-      {
-        nombreUsuario: 'nombre.usuario',
-        correoElectronicoInstitucional: 'correo.institucional@dominio.org',
-        idDepartamento: '2',
-        persona: {
-          nombres: 'NOMBRE USUARIO',
-          nroDocumento: '0000000',
-          tipoDocumento: TipoDocumento.CI,
-          primerApellido: 'APELLIDO_USUARIO',
-          fechaNacimiento: 'YYYY-MM-DD',
-          segundoApellido: 'APELLIDO_USUARIO',
-          correoElectronicoPersonal: 'correo.personal@agetic.gob.bo',
-          telefono: '7894561',
-          genero: Genero.MASCULINO,
-        },
-      },
-    ]
 
-    for (const item of items) {
+    for (const administrador of administradores) {
       const persona = new Persona({
         fechaNacimiento: DateService.obtenerFormatoYYYYMMDD(
-          item.persona.fechaNacimiento
+          administrador.persona.fechaNacimiento
         ),
-        genero: item.persona.genero,
-        nombres: item.persona.nombres,
-        nroDocumento: item.persona.nroDocumento,
-        primerApellido: item.persona.primerApellido,
-        segundoApellido: item.persona.segundoApellido,
-        tipoDocumento: item.persona.tipoDocumento,
-        correoElectronicoPersonal: item.persona.correoElectronicoPersonal,
-        telefono: item.persona.telefono,
+        genero: administrador.persona.genero,
+        nombres: administrador.persona.nombres,
+        nroDocumento: administrador.persona.nroDocumento,
+        primerApellido: administrador.persona.primerApellido,
+        segundoApellido: administrador.persona.segundoApellido,
+        tipoDocumento: administrador.persona.tipoDocumento,
+        correoElectronicoPersonal:
+          administrador.persona.correoElectronicoPersonal,
+        telefono: administrador.persona.telefono,
         estado: Status.ACTIVE,
         transaccion: Transaccion.SEMILLA,
         usuarioCreacion: USUARIO_SISTEMA,
@@ -59,10 +41,11 @@ export class usuario1611171041790 implements MigrationInterface {
         ciudadaniaDigital: false,
         contrasena: pass,
         intentos: 0,
-        nombreUsuario: item.nombreUsuario,
-        correoElectronicoInstitucional: item.correoElectronicoInstitucional,
+        nombreUsuario: administrador.nombreUsuario,
+        correoElectronicoInstitucional:
+          administrador.correoElectronicoInstitucional,
         idPersona: idPersona,
-        idDepartamento: item.idDepartamento,
+        idDepartamento: administrador.idDepartamento,
         estado: Status.ACTIVE,
         transaccion: Transaccion.SEMILLA,
         usuarioCreacion: USUARIO_SISTEMA,

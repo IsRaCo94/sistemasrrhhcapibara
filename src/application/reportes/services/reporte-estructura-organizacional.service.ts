@@ -204,7 +204,7 @@ export class ReporteEstructuraOrganizacionalService extends BaseService {
     )
 
     const optenerPuestosEstructuraOrganizacional =
-      await this.puestoService.ObtenerPuestosReporteEstructuraOrganizacional(
+      await this.puestoService.obtenerPuestosReporteEstructuraOrganizacional(
         newBodyFiltro
       )
 
@@ -319,13 +319,13 @@ export class ReporteEstructuraOrganizacionalService extends BaseService {
 
     const gestion = await this.gestionRepositorio.obtenerGestionActiva()
     if (!gestion) {
-      throw new PreconditionFailedException('La gestion no existe.')
+      throw new PreconditionFailedException('La gestión no existe.')
     }
 
     const permiso = await this.permisoRepository.obtenerPermisoVacacion()
 
     if (!permiso) {
-      throw new PreconditionFailedException('No se encontro permiso Vacación')
+      throw new PreconditionFailedException('No se encontró permiso Vacación')
     }
 
     const cuerpoFiltros: cuerpoGenerarReporteSaldoVacacionesDto = {
@@ -342,7 +342,7 @@ export class ReporteEstructuraOrganizacionalService extends BaseService {
       cuerpoFiltros.unidadesOrganizacionalesIds
     )
     const obtenerSaldosVacionesFechaIngreso =
-      await this.puestoService.ObtenerSaldosVacionesConPuestos(cuerpoFiltros)
+      await this.puestoService.obtenerSaldosVacionesConPuestos(cuerpoFiltros)
 
     const datos: Array<RegistrosSaldoVacaciones> =
       obtenerSaldosVacionesFechaIngreso.map((puesto, index) => {
@@ -425,7 +425,7 @@ export class ReporteEstructuraOrganizacionalService extends BaseService {
       }))
 
     const entidad = await this.entidadService.obtenerLogoBase64()
-    const logoBase64 = entidad.logoBase64 ?? ''
+    const logoBase64 = entidad?.logoBase64 ?? ''
 
     const datosReporteEstructuraOrganizacional: SaldoDeVacaciones = {
       logo: logoBase64,
@@ -659,7 +659,7 @@ export class ReporteEstructuraOrganizacionalService extends BaseService {
       }
 
       return {
-        dias: parseFloat(totalSaldo.toFixed(2)),
+        dias: parseFloat(totalSaldo.toFixed(1)),
         gestion: gestionId,
       }
     })
@@ -671,7 +671,7 @@ export class ReporteEstructuraOrganizacionalService extends BaseService {
     saldos.forEach((s) => {
       total = total + s.dias
     })
-    return total
+    return parseFloat(total.toFixed(1))
   }
 
   validarGestiones(gestionesIds: string[]): number[] {

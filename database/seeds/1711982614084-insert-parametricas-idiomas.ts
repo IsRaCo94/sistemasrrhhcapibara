@@ -6,7 +6,7 @@ import {
 import { MigrationInterface, QueryRunner } from 'typeorm'
 
 import { Parametro } from '../../src/application/parametro/parametro.entity'
-import { idiomas as arrayIdiomas } from 'database/data/idiomas'
+import { idiomas as arrayIdiomas } from 'database/datos/idiomas'
 
 export class insertIdiomas1690407902989 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {

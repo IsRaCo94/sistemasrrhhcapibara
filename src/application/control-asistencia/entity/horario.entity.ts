@@ -56,6 +56,15 @@ export class Horario extends AuditoriaEntity {
   esRefrigerio: boolean
 
   @Column({
+    type: 'varchar',
+    length: 5,
+    default: '12:30',
+    name: 'hora_corte',
+    nullable: true,
+  })
+  horaCorte?: string
+
+  @Column({
     comment:
       'Indica si el horario es el horario principal/horario por defecto o no',
     name: 'es_principal',

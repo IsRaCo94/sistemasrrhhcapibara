@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common'
 import { MensajeriaModule } from './mensajeria/mensajeria.module'
-import { IopModule } from './iop/iop.module'
 import { CiudadaniaDigitalModule } from './ciudadania-digital/ciudadania-digital.module'
 import { ReporteadorModule } from './reportes/reporteador.module'
 import { FeriadosExternoModule } from './feriados-externo/feriados-externo.module'
@@ -11,7 +10,6 @@ import { CarboneModule } from './carbone/carbone.module'
 @Module({
   imports: [
     MensajeriaModule,
-    IopModule,
     ReporteadorModule,
     CiudadaniaDigitalModule,
     FeriadosExternoModule,
@@ -22,7 +20,6 @@ import { CarboneModule } from './carbone/carbone.module'
   providers: [],
   exports: [
     MensajeriaModule,
-    IopModule,
     CiudadaniaDigitalModule,
     ReporteadorModule,
     FeriadosExternoModule,

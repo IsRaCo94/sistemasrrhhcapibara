@@ -5,7 +5,7 @@ import { EntityManager } from 'typeorm'
 import { EstudiosAcademicosRepository } from '../repositories/estudios-academicos.repository'
 import { FichaPersonalService } from './ficha-personal.service'
 import { TextService } from '../../../common/lib/text.service'
-import { CrearEstudioAcademicoDto } from '../dto/estudios-academicos.dto'
+import { CrearEditarEstudioAcademicoDto } from '../dto/estudios-academicos.dto'
 import { cleanText } from '../../../common/utils/file-upload.utils'
 import {
   Status,
@@ -30,7 +30,7 @@ export class EstudiosAcademicosService extends BaseService {
 
   async crearEstudiosAcademicos(
     idFichaPersonal: string,
-    estudioAcademicoDto: CrearEstudioAcademicoDto,
+    estudioAcademicoDto: CrearEditarEstudioAcademicoDto,
     adjunto: Express.Multer.File,
     usuarioAuditoria: string,
     rolToken: string
@@ -81,9 +81,9 @@ export class EstudiosAcademicosService extends BaseService {
     return await this.estudiosAcademicosRepository.runTransaction(op)
   }
 
-  async EditarEstudiosAcademicos(
+  async editarEstudiosAcademicos(
     idEstudioAcademico: string,
-    estudioAcademicoDto: CrearEstudioAcademicoDto,
+    estudioAcademicoDto: CrearEditarEstudioAcademicoDto,
     adjunto: Express.Multer.File,
     usuarioAuditoria: string,
     rolToken: string
@@ -206,48 +206,6 @@ export class EstudiosAcademicosService extends BaseService {
     return await this.estudiosAcademicosRepository.runTransaction(op)
   }
 
-  async eliminarEstudiosAcademicos(
-    idEstudioAcademico: string,
-    usuarioAuditoria: string,
-    rolToken: string
-  ) {
-    const op = async (transaction: EntityManager) => {
-      const estudioAcademico =
-        await this.estudiosAcademicosRepository.buscarPorId(idEstudioAcademico)
-
-      if (!estudioAcademico) {
-        throw new PreconditionFailedException(
-          'No se encontro Ese estudio Academico'
-        )
-      }
-      await this.fichaPersonalService.validarSiUsuarioPuedeCrearModificarDependenciaDeFichaPersonal(
-        usuarioAuditoria,
-        rolToken,
-        estudioAcademico.idFichaPersonal
-      )
-      const documentoAeliminar =
-        await this.documentoService.buscarDocumentoPorId(
-          estudioAcademico.documento[0].id
-        )
-      if (!documentoAeliminar) {
-        throw new PreconditionFailedException(
-          'no se encontro el documento a eliminar'
-        )
-      }
-      await this.documentoService.eliminarDocumento(
-        documentoAeliminar.id,
-        `${process.env.STORAGE_NFS_ADJUNTOS_PATH}`
-      )
-      const estudioEliminado =
-        await this.estudiosAcademicosRepository.eliminarEstudioAcademico(
-          estudioAcademico.id,
-          transaction
-        )
-      return estudioEliminado
-    }
-    return await this.estudiosAcademicosRepository.runTransaction(op)
-  }
-
   async listarPorFichaPersonal(
     idFichaPersonal: string,
     paginacionQueryDto: PaginacionQueryDto,
@@ -264,8 +222,7 @@ export class EstudiosAcademicosService extends BaseService {
       await this.estudiosAcademicosRepository.listarPorFichaPersonal(
         idFichaPersonal,
         tipo,
-        paginacionQueryDto,
-        rolToken
+        paginacionQueryDto
       )
 
     const resultados: Array<any> = resultado[0]

@@ -63,4 +63,6 @@ export class PaginacionQueryDto {
   get saltar(): number {
     return (this.pagina - 1) * this.limite
   }
+
+  tipoAsignacion?: string
 }

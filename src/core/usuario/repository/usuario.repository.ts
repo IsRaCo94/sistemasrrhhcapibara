@@ -37,6 +37,7 @@ import { FiltroReporteAsistenciaDto } from '../../../application/reportes/dto/fi
 import { BiometricoUsuario } from '../entity/biometrico-usuario.entity'
 import { Huella } from '../entity/huella.entity'
 import { FiltroReportePersonalDto } from '../../../application/reportes/dto/personal.dto'
+import { RolEnum } from 'src/core/authorization/rol.enum'
 
 @Injectable()
 export class UsuarioRepository extends Repository<Usuario> {
@@ -370,14 +371,15 @@ export class UsuarioRepository extends Repository<Usuario> {
       .skip(saltar)
       .orderBy('cas.fechaCreacion', Order.ASC, 'NULLS LAST')
 
-    if (esNuevo)
-      query.andWhere(`usuario.estado = :estadoFiltro`, {
-        estadoFiltro: Status.NEW_USER,
+    if (esNuevo) {
+      query.andWhere('rol.rol IN (:...roles)', {
+        roles: [RolEnum.CIUDADANO_DIGITAL],
       })
-    else
-      query.andWhere('usuario.estado NOT IN (:...estados)', {
-        estados: [Status.DELETE, Status.NEW_USER],
+    } else {
+      query.andWhere('rol.rol NOT IN (:...roles)', {
+        roles: [RolEnum.CIUDADANO_DIGITAL],
       })
+    }
     if (idUsuario) {
       query.andWhere('usuario.id = :idUsuario', {
         idUsuario: idUsuario,
@@ -1134,6 +1136,7 @@ export class UsuarioRepository extends Repository<Usuario> {
       .innerJoinAndSelect('usuario.persona', 'persona')
       .select([
         'usuario.nombreUsuario',
+        'usuario.estado',
         'persona.nroDocumento',
         'persona.nombres',
         'persona.primerApellido',

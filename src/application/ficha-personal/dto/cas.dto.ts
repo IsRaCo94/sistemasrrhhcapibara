@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger'
-import { IsOptional } from '../../../common/validation'
+import { IsOptional, Length } from '../../../common/validation'
 import { EstadosCas } from '../../../common/constants'
 import { Transform } from 'class-transformer'
 import { IsDateString, IsNotEmpty } from 'class-validator'
@@ -7,6 +7,8 @@ import dayjs from 'dayjs'
 
 export class CrearEditarCasDto {
   @ApiProperty({ description: 'numero de cas' })
+  @Transform(({ value }) => value?.trim())
+  @Length(8, 12)
   numero_cas: string
 
   @ApiProperty({ description: 'Años de servicio' })

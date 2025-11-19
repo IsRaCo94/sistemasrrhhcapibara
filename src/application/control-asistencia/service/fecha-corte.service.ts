@@ -69,10 +69,12 @@ export class FechaCorteService extends BaseService {
 
   async obtenerFechaCorteSinReporte(
     fecha: string,
+    tipoAsignacion: string,
     transaction?: EntityManager
   ) {
     return await this.fechaCorteRepository.obtenerFechaCorteSinReporte(
       fecha,
+      tipoAsignacion,
       transaction
     )
   }
@@ -94,12 +96,14 @@ export class FechaCorteService extends BaseService {
   async listarPeriodos(
     tipoCorte: TipoCorte,
     estados?: Status[],
-    gestion?: number
+    gestion?: number,
+    tipoAsignacion?: string
   ) {
     return await this.fechaCorteRepository.listarPeriodos(
       tipoCorte,
       estados,
-      gestion
+      gestion,
+      tipoAsignacion
     )
   }
 
@@ -311,9 +315,9 @@ export class FechaCorteService extends BaseService {
       const ultimoRegistro =
         await this.fechaCorteRepository.obtenerUltimoRegistro({
           tipoCorte: periodosDto.tipo,
+          tipoAsignacion: periodosDto.tipoAsignacion,
           transaction,
         })
-
       if (ultimoRegistro) {
         const periodoAnterior: CrearPeriodoDto = {
           mes: ultimoRegistro.mes,
@@ -321,6 +325,7 @@ export class FechaCorteService extends BaseService {
           fechaInicial: ultimoRegistro['fecha_inicial'],
           fechaFinal: ultimoRegistro['fecha_final'],
           estado: ultimoRegistro['_estado'],
+          tipoAsignacion: periodosDto.tipoAsignacion,
         }
 
         const gestionCorrecta = periodoAnterior.gestion + 1
@@ -343,6 +348,7 @@ export class FechaCorteService extends BaseService {
           gestion: gestionACrear - 1,
           mes: 12,
           estado: Status.CLOSED,
+          tipoAsignacion: periodosDto.tipoAsignacion,
         }
         this.validarListaPeriodos({
           periodos: periodosDto.periodos,
@@ -359,7 +365,7 @@ export class FechaCorteService extends BaseService {
       )
 
       if (respuesta && ultimoRegistro)
-        await this.actualizarEstadoPeriodoCierre()
+        await this.actualizarEstadoPeriodoCierre(periodosDto.tipoAsignacion)
     }
     return await this.fechaCorteRepository.runTransaction(op)
   }
@@ -404,6 +410,7 @@ export class FechaCorteService extends BaseService {
         gestion: gestionABuscar,
         estado: estadoABuscar,
         tipoCorte: periodosPorGestionDto.tipo,
+        tipoAsignacion: periodosPorGestionDto.tipoAsignacion,
       })
 
     if (ultimoRegistro) {
@@ -414,6 +421,7 @@ export class FechaCorteService extends BaseService {
         fechaInicial: ultimoRegistro['fecha_inicial'],
         fechaFinal: ultimoRegistro['fecha_final'],
         estado: ultimoRegistro['_estado'],
+        tipoAsignacion: ultimoRegistro.tipoAsignacion,
       }
       this.validarListaPeriodos({
         periodos: periodosEditables,
@@ -430,6 +438,7 @@ export class FechaCorteService extends BaseService {
         gestion: gestion - 1,
         mes: 12,
         estado: Status.CLOSED,
+        tipoAsignacion: periodosPorGestionDto.tipoAsignacion,
       }
       this.validarListaPeriodos({
         periodos: periodosEditables,
@@ -444,7 +453,10 @@ export class FechaCorteService extends BaseService {
       usuarioAuditoria
     )
 
-    if (respuesta) await this.actualizarEstadoPeriodoCierre()
+    if (respuesta)
+      await this.actualizarEstadoPeriodoCierre(
+        periodosPorGestionDto.tipoAsignacion
+      )
 
     return respuesta
   }
@@ -478,6 +490,7 @@ export class FechaCorteService extends BaseService {
 
   @Cron(ACTUALIZAR_PERIDOS_DE_CORTE)
   async actualizarEstadoPeriodoCierre(
+    tipoAsignacion?: string,
     gestion?: number,
     query?: PaginacionQueryDto,
     usuarioAuditoria?: string
@@ -485,12 +498,14 @@ export class FechaCorteService extends BaseService {
     this.logger.info('Actualizando estado de los periodos de cierre')
     const op = async (transaction: EntityManager) => {
       const fechaActual = DateService.obtenerFechaActual()
+
       const fechaCorteVigente =
         await this.fechaCorteRepository.obtenerFechaCortePorFechaActual(
           fechaActual.format('YYYY-MM-DD'),
           query?.filtro,
           gestion,
-          transaction
+          transaction,
+          tipoAsignacion
         )
 
       if (fechaCorteVigente.length === 0) {
@@ -514,16 +529,16 @@ export class FechaCorteService extends BaseService {
           await this.fechaCorteRepository.obtenerFechasCortesPorTipoCorteOGestion(
             TipoCorte.ASISTENCIA,
             gestion,
+            tipoAsignacion,
             transaction
           )
-
         const fechasCortesRefrigerio =
           await this.fechaCorteRepository.obtenerFechasCortesPorTipoCorteOGestion(
             TipoCorte.REFRIGERIO,
             gestion,
+            tipoAsignacion,
             transaction
           )
-
         const idsFechaCorteAsistenciaParaCerrar = fechasCortesAsistencia
           .filter(
             (fc) =>
@@ -532,13 +547,14 @@ export class FechaCorteService extends BaseService {
           )
           .map((fc) => fc.id)
 
-        const idsFechaCorteRefrigerioParaCerrar = fechasCortesRefrigerio
-          .filter(
-            (fc) =>
-              fc.fechaFinal < fechaCorteVigenteRefrigerio[0].fechaFinal &&
-              fc.estado !== FechaCorteEstado.FINISHED
-          )
-          .map((fc) => fc.id)
+        const idsFechaCorteRefrigerioParaCerrar =
+          fechasCortesRefrigerio
+            ?.filter(
+              (fc) =>
+                fc.fechaFinal < fechaCorteVigenteRefrigerio[0].fechaFinal &&
+                fc.estado !== FechaCorteEstado.FINISHED
+            )
+            .map((fc) => fc.id) || []
 
         if (idsFechaCorteAsistenciaParaCerrar.length > 0) {
           await this.fechaCorteRepository.actualizarEstadoFechasCortes(
@@ -565,7 +581,6 @@ export class FechaCorteService extends BaseService {
               fc.estado !== FechaCorteEstado.PENDING
           )
           .map((fc) => fc.id)
-
         const idsFechaCorteRefrigerioParaPendiente = fechasCortesRefrigerio
           .filter(
             (fc) =>
@@ -591,7 +606,6 @@ export class FechaCorteService extends BaseService {
             transaction
           )
         }
-
         if (
           fechaCorteVigenteAsistencia[0].estado !== FechaCorteEstado.IN_PROGRES
         ) {
@@ -602,8 +616,8 @@ export class FechaCorteService extends BaseService {
             transaction
           )
         }
-
         if (
+          fechaCorteVigenteRefrigerio.length > 0 &&
           fechaCorteVigenteRefrigerio[0].estado !== FechaCorteEstado.IN_PROGRES
         ) {
           await this.fechaCorteRepository.actualizarEstadoFechasCortes(
@@ -620,7 +634,8 @@ export class FechaCorteService extends BaseService {
       const fechasCortes =
         await this.fechaCorteRepository.obtenerFechasCortesPorTipoCorteOGestion(
           fechaCorteVigente[0].tipo,
-          fechaCorteVigente[0].gestion
+          fechaCorteVigente[0].gestion,
+          tipoAsignacion
         )
       const idsParaCerrar = fechasCortes
         .filter(

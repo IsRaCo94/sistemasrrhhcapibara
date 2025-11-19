@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsString, Length } from '../../../common/validation'
 import { ApiProperty } from '@nestjs/swagger'
-import { IsBoolean, IsNumber, IsOptional } from 'class-validator'
+import { IsBoolean, IsNumber, IsOptional, Min } from 'class-validator'
 import { CreatePeriodosDto } from './periodos.dto'
 export class ParamGrupoDto {
   @IsString()
@@ -48,11 +48,16 @@ export class CreateHorarioDto {
 
   @IsOptional()
   @IsNotEmpty()
+  @Min(0)
   horasTrabajo: string
 
   @IsOptional()
   @IsBoolean()
   esPrincipal: boolean
+
+  @IsOptional()
+  @IsString()
+  horaCorte: string
 }
 
 export class UpdateHorarioDto {
@@ -95,11 +100,16 @@ export class UpdateHorarioDto {
 
   @IsOptional()
   @IsNumber()
+  @Min(0)
   horasTrabajo: number
 
   @IsOptional()
   @IsBoolean()
   esPrincipal: boolean
+
+  @IsOptional()
+  @IsString()
+  horaCorte: string
 }
 
 export class HorarioPeriodoDto {

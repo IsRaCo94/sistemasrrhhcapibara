@@ -10,6 +10,7 @@ import {
   AsignacionPuestoEstado,
   Order,
   Status,
+  TiposAdicionalesAsignacionPuesto,
   TiposDocumento,
   TiposMovimientosItem,
   asignacionFiltroReporteEstructuraOrganizcional,
@@ -580,7 +581,6 @@ export class PuestoRepository {
       .createQueryBuilder('puesto')
       .leftJoinAndSelect('puesto.escalaSalarial', 'escalaSalarial')
       .leftJoinAndSelect('puesto.unidadOrganizacional', 'unidadOrganizacional')
-      // TODO : añadimos jerarquía
       .leftJoinAndSelect('unidadOrganizacional.padre', 'unidadPadre')
       .leftJoinAndSelect('unidadOrganizacional.dependencias', 'unidadHijas')
       .leftJoinAndSelect(
@@ -592,8 +592,8 @@ export class PuestoRepository {
       .leftJoin(
         'asignacionesPuestos.usuario',
         'usuario',
-        'usuario.estado=:estadoU',
-        { estadoU: Status.ACTIVE }
+        'usuario.estado = :estado',
+        { estado: Status.ACTIVE }
       )
       .innerJoinAndSelect('usuario.persona', 'persona')
       .leftJoinAndSelect(
@@ -607,10 +607,10 @@ export class PuestoRepository {
         'fichaPersonal.datosLaborales',
         DatoLaboral,
         'datosLaborales',
-        'datosLaborales.idFichaPersonal = usuario.id AND datosLaborales.tipoMovimiento = :tipo AND datosLaborales.estado = :estadoDL',
+        'datosLaborales.idFichaPersonal = usuario.id AND datosLaborales.tipoMovimiento = :tipo AND datosLaborales.estado = :estadoDatoLaboral',
         {
           tipo: TiposMovimientosItem.INCORPORACION,
-          estadoDL: Status.ACTIVE,
+          estadoDatoLaboral: Status.ACTIVE,
         }
       )
       .select([
@@ -667,6 +667,9 @@ export class PuestoRepository {
       ])
       .where('unidadOrganizacional.idGestion = :gestionId', { gestionId })
       .andWhere('puesto.estado = :estado', { estado: Status.ACTIVE })
+      .andWhere('asignacionesPuestos.asignacion = :asignacion', {
+        asignacion: TiposAdicionalesAsignacionPuesto.TITULAR,
+      })
       .addSelect(
         "CONCAT_WS(' ', persona.primerApellido, persona.segundoApellido)",
         'nombreOrden'
@@ -684,9 +687,12 @@ export class PuestoRepository {
     }
 
     if (unidadesOrganizacionalesIds.length > 0) {
-      query.andWhere('unidadOrganizacional.id IN (:...idsUnidades)', {
-        idsUnidades: unidadesOrganizacionalesIds,
-      })
+      query.andWhere(
+        'unidadOrganizacional.id IN (:...idsUnidadesOrganizacionales)',
+        {
+          idsUnidadesOrganizacionales: unidadesOrganizacionalesIds,
+        }
+      )
     }
 
     return await query.getMany()

@@ -1,13 +1,12 @@
 import { Injectable } from '@nestjs/common'
 import { Status, TipoEstudioAcademico } from '../../../common/constants'
 import { DataSource, EntityManager } from 'typeorm'
-import { CrearEstudioAcademicoDto } from '../dto/estudios-academicos.dto'
+import { CrearEditarEstudioAcademicoDto } from '../dto/estudios-academicos.dto'
 import {
   EstudioAcademicoEstado,
   EstudiosAcademicos,
 } from '../entities/estudios-academicos.entity'
 import { PaginacionQueryDto } from '../../../common/dto/paginacion-query.dto'
-import { RolEnum } from 'src/core/authorization/rol.enum'
 
 @Injectable()
 export class EstudiosAcademicosRepository {
@@ -18,7 +17,7 @@ export class EstudiosAcademicosRepository {
   }
 
   async crearEstudiosAcademicos(
-    estudiosAcademicosDto: CrearEstudioAcademicoDto,
+    estudiosAcademicosDto: CrearEditarEstudioAcademicoDto,
     usuarioAuditoria: string,
     transaction?: EntityManager
   ) {
@@ -32,6 +31,7 @@ export class EstudiosAcademicosRepository {
       this.dataSource.getRepository(EstudiosAcademicos)
     ).save(estudiosAcademicos)
   }
+
   async editarEstudiosAcademicos(
     idEstudioAcademico: string,
     estudiosAcademicos: EstudiosAcademicos,
@@ -46,8 +46,7 @@ export class EstudiosAcademicosRepository {
   async listarPorFichaPersonal(
     idFichaPersonal: string,
     tipo: TipoEstudioAcademico,
-    paginacionQueryDto: PaginacionQueryDto,
-    rolToken?: string
+    paginacionQueryDto: PaginacionQueryDto
   ) {
     const { limite, saltar } = paginacionQueryDto
     const query = this.dataSource
@@ -72,12 +71,6 @@ export class EstudiosAcademicosRepository {
         idFichaPersonal,
       })
       .andWhere('estudiosAcademicos.tipo = :tipo', { tipo: tipo })
-
-    if (rolToken !== RolEnum.USUARIO) {
-      query.andWhere('estudiosAcademicos.estado = :estado', {
-        estado: EstudioAcademicoEstado.ACTIVE,
-      })
-    }
 
     query
       .take(limite)
@@ -135,6 +128,7 @@ export class EstudiosAcademicosRepository {
       .orderBy('estudiosAcademicos.fechaEmision', 'ASC')
     return await query.getManyAndCount()
   }
+
   async eliminarEstudioAcademico(
     idEstudioAcademico: string,
     transaction?: EntityManager

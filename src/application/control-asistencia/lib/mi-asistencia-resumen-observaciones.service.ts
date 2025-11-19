@@ -587,6 +587,9 @@ export class MiAsistenciaResumenObservacionesService {
     const tieneOmision = arrayObservacionSalida.some(
       (item) => item.observacion === AusenciaAsistenciaType.OMISION
     )
+    const tieneAusencia = arrayObservacionSalida.some(
+      (item) => item.observacion === AusenciaAsistenciaType.AUSENCIA
+    )
     const esEntradaOmision =
       entrada === null || entrada === AusenciaAsistenciaType.NO_MARCO
     const esSalidaOmision =
@@ -700,11 +703,13 @@ export class MiAsistenciaResumenObservacionesService {
                 ) && observacion.horaFin >= horaSalida
             )
           } else {
-            return !arrayObservacionSalida.some(
+            const validarOmision = !arrayObservacionSalida.some(
               (observacion) =>
                 observacion.horaInicio === horaEntrada ||
                 observacion.horaFin >= horaSalida
             )
+
+            if (validarOmision && !tieneAusencia) return true
           }
         }
       }
@@ -722,7 +727,9 @@ export class MiAsistenciaResumenObservacionesService {
         ) {
           return false
         }
-        return true
+        if (!tieneAusencia) {
+          return true
+        }
       }
       if (!esEntradaConSolicitudSalida && esSalidaConSolicitudSalida) {
         return false
@@ -798,6 +805,15 @@ export class MiAsistenciaResumenObservacionesService {
           )
         ) {
           return false
+        }
+
+        if (
+          arrayObservacionSalida.some(
+            (observacion) =>
+              observacion.tipo === AusenciaAsistenciaType.AUSENCIA
+          )
+        ) {
+          return true
         }
       }
       const observacionesEntrada = arrayObservacionEntrada
@@ -902,6 +918,17 @@ export class MiAsistenciaResumenObservacionesService {
         }
       }
     }
+
+    const esAusencia = arrayObservacionSalida.some(
+      (observacion) =>
+        observacion.horaFin === '' &&
+        observacion.observacion === AusenciaAsistenciaType.AUSENCIA
+    )
+
+    if (esAusencia && esSalidaAusencia) {
+      return true
+    }
+
     return false
   }
 

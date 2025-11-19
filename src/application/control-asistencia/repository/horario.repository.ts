@@ -67,6 +67,7 @@ export class HorarioRepository {
         'horario.cantidadPeriodos',
         'horario.fechaInicio',
         'horario.fechaFin',
+        'horario.horaCorte',
         'periodo.id',
         'periodo.horaEntrada',
         'periodo.entradaMaxima',
@@ -86,6 +87,41 @@ export class HorarioRepository {
       })
       .orderBy('horario.fechaInicio', Order.DESC)
       .addOrderBy('periodo.id', Order.ASC)
+      .getOne()
+  }
+
+  async obtenerHorarioPorId(idHorario: string, transaccion?: EntityManager) {
+    return await (
+      transaccion?.getRepository(Horario) ??
+      this.dataSource.getRepository(Horario)
+    )
+      .createQueryBuilder('horario')
+      .leftJoin('horario.periodos', 'periodo')
+      .select([
+        'horario.id',
+        'horario.nombre',
+        'horario.descripcion',
+        'horario.respaldo',
+        'horario.cantidadPeriodos',
+        'horario.fechaInicio',
+        'horario.fechaFin',
+        'horario.esPrincipal',
+        'horario.esRefrigerio',
+        'horario.horasTrabajo',
+        'horario.horaCorte',
+        'periodo.id',
+        'periodo.horaEntrada',
+        'periodo.entradaMaxima',
+        'periodo.entradaMinima',
+        'periodo.horaSalida',
+        'periodo.salidaMaxima',
+        'periodo.salidaMinima',
+        'periodo.minutosTolerancia',
+        'periodo.incluirMinutosTolerancia',
+      ])
+      .where('horario.id = :idHorario', {
+        idHorario: idHorario,
+      })
       .getOne()
   }
 
@@ -173,6 +209,7 @@ export class HorarioRepository {
       esPrincipal: periodoDto.esPrincipal,
       horasTrabajo: periodoDto.horasTrabajo,
       usuarioModificacion: usuarioAuditoria,
+      horaCorte: periodoDto.horaCorte,
     }
 
     const resultHorario = await horarioRepo.update(id, horarioActualizar)
@@ -265,6 +302,7 @@ export class HorarioRepository {
       cantidadPeriodos: horarioDto.cantidadPeriodos,
       estado: horarioDto.estado,
       usuarioModificacion: usuarioAuditoria,
+      horaCorte: horarioDto.horaCorte,
     })
     return await this.dataSource
       .getRepository(Horario)
@@ -482,6 +520,8 @@ export class HorarioRepository {
       esRefrigerio: horarioDto.esRefrigerio,
       esPrincipal: horarioDto.esPrincipal,
       usuarioCreacion: usuarioAuditoria,
+      horasTrabajo: Number(horarioDto.horasTrabajo),
+      horaCorte: horarioDto.horaCorte,
     })
     const resultHorario = await this.dataSource
       .getRepository(Horario)

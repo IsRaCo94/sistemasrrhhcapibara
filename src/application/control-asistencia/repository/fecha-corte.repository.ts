@@ -6,7 +6,12 @@ import {
   LessThanOrEqual,
   MoreThanOrEqual,
 } from 'typeorm'
-import { Status, TipoCorte } from '../../../common/constants'
+import {
+  Order,
+  Status,
+  TipoCorte,
+  TiposAsignacionPuesto,
+} from '../../../common/constants'
 import { FechaCorte, FechaCorteEstado } from '../entity/fecha-corte.entity'
 import { PaginacionQueryDto } from '../../../common/dto/paginacion-query.dto'
 import {
@@ -45,10 +50,10 @@ export class FechaCorteRepository {
         'fechaCorte.gestion',
       ])
       .where('_estado = :estado', { estado: Status.IN_PROGRESS })
-      .orderBy('fechaCorte.id', 'DESC')
+      .orderBy('fechaCorte.id', Order.DESC)
 
     if (tipoCorte) {
-      resultado.andWhere('fechaCorte.tipo=:tipoCorte', { tipoCorte })
+      resultado.andWhere('fechaCorte.tipo = :tipoCorte', { tipoCorte })
     }
 
     return await resultado.getOne()
@@ -68,11 +73,11 @@ export class FechaCorteRepository {
         'fechaCorte.fechaFinal',
       ])
       .where('_estado = :estado', { estado: Status.IN_PROGRESS })
-      .andWhere('fechaCorte.tipo=:tipoCorte', {
+      .andWhere('fechaCorte.tipo = :tipoCorte', {
         tipoCorte: TipoCorte.ASISTENCIA,
       })
       .andWhere(
-        '((:fecha BETWEEN fechaCorte.fechaInicial AND fechaCorte.fechaFinal) or (fechaCorte.fechaInicial <=:fecha and fechaCorte.fechaFinal is null))',
+        '((:fecha BETWEEN fechaCorte.fechaInicial AND fechaCorte.fechaFinal) or (fechaCorte.fechaInicial <= :fecha and fechaCorte.fechaFinal IS NULL))',
         { fecha }
       )
       .getOne()
@@ -80,6 +85,7 @@ export class FechaCorteRepository {
 
   async obtenerFechaCorteSinReporte(
     fecha: string,
+    tipoAsignacion: string,
     transaction?: EntityManager
   ) {
     const repository = transaction ? transaction : this.dataSource
@@ -94,11 +100,14 @@ export class FechaCorteRepository {
       .where('_estado in (:...estado)', {
         estado: [Status.IN_PROGRESS, Status.FINISHED],
       })
-      .andWhere('fechaCorte.tipo=:tipoCorte', {
+      .andWhere('fechaCorte.tipo = :tipoCorte', {
         tipoCorte: TipoCorte.ASISTENCIA,
       })
+      .andWhere('fechaCorte.tipoAsignacion = :tipoAsignacion', {
+        tipoAsignacion: tipoAsignacion,
+      })
       .andWhere(
-        '((:fecha BETWEEN fechaCorte.fechaInicial AND fechaCorte.fechaFinal) or (fechaCorte.fechaInicial <=:fecha and fechaCorte.fechaFinal is null))',
+        '((:fecha BETWEEN fechaCorte.fechaInicial AND fechaCorte.fechaFinal) or (fechaCorte.fechaInicial <= :fecha and fechaCorte.fechaFinal IS NULL))',
         { fecha }
       )
       .getOne()
@@ -108,7 +117,7 @@ export class FechaCorteRepository {
     paginacionQueryDto: PaginacionQueryDto,
     tipoCorte: TipoCorte
   ) {
-    const { limite, saltar, filtro } = paginacionQueryDto
+    const { limite, saltar, filtro, tipoAsignacion } = paginacionQueryDto
     const query = this.dataSource
       .getRepository(FechaCorte)
       .createQueryBuilder('fechaCorte')
@@ -120,16 +129,23 @@ export class FechaCorteRepository {
         'fechaCorte.gestion',
         'fechaCorte.estado',
       ])
-      .where('fechaCorte.tipo=:tipoCorte', { tipoCorte })
-      .orderBy('fechaCorte.mes', 'ASC')
+      .where('fechaCorte.tipo = :tipoCorte', { tipoCorte })
+      .orderBy('fechaCorte.mes', Order.ASC)
       .take(limite)
       .skip(saltar)
 
     if (filtro) {
-      query.andWhere('(fechaCorte.gestion = :filtro)', {
-        filtro: `${filtro}`,
+      const gestion = Number(filtro)
+      query.andWhere('(fechaCorte.gestion = :gestion)', {
+        gestion: gestion,
       })
     }
+    if (tipoAsignacion) {
+      query.andWhere('fechaCorte.tipoAsignacion = :tipoAsignacion', {
+        tipoAsignacion,
+      })
+    }
+
     return await query.getMany()
   }
 
@@ -153,17 +169,22 @@ export class FechaCorteRepository {
           FechaCorteEstado.CLOSED,
         ],
       })
-      .andWhere('fechaCorte.tipo=:tipoCorte', { tipoCorte: tipo })
+      .andWhere('fechaCorte.tipo = :tipoCorte', { tipoCorte: tipo })
     if (idsFechasCorte.length > 0) {
       query.andWhere('fechaCorte.id not in (:...idsFechasCorte)', {
         idsFechasCorte,
       })
     }
-    query.orderBy('fechaCorte.mes', 'ASC')
+    query.orderBy('fechaCorte.mes', Order.ASC)
     return await query.getMany()
   }
 
-  async listarPeriodos(tipo: TipoCorte, estados?: Status[], gestion?: number) {
+  async listarPeriodos(
+    tipo: TipoCorte,
+    estados?: Status[],
+    gestion?: number,
+    tipoAsignacion?: string
+  ) {
     const estadosArray: Status[] = [
       FechaCorteEstado.IN_PROGRES,
       FechaCorteEstado.FINISHED,
@@ -186,10 +207,15 @@ export class FechaCorteRepository {
       .where(`fechaCorte.estado IN (:...estados) `, {
         estados: estadosArray,
       })
-      .andWhere('fechaCorte.tipo=:tipoCorte', { tipoCorte: tipo })
-      .orderBy('fechaCorte.mes', 'ASC')
+      .andWhere('fechaCorte.tipo = :tipoCorte', { tipoCorte: tipo })
+      .orderBy('fechaCorte.mes', Order.ASC)
     if (gestion) {
-      query.andWhere('fechaCorte.gestion=:gestion', { gestion })
+      query.andWhere('fechaCorte.gestion = :gestion', { gestion })
+    }
+    if (tipoAsignacion) {
+      query.andWhere('fechaCorte.tipoAsignacion = :tipoAsignacion', {
+        tipoAsignacion,
+      })
     }
     return await query.getMany()
   }
@@ -209,25 +235,30 @@ export class FechaCorteRepository {
       .where(`fechaCorte.estado not in (:...estados) `, {
         estados: [FechaCorteEstado.PENDING],
       })
-      .andWhere('fechaCorte.tipo=:tipoCorte', { tipoCorte: tipo })
-      .orderBy('fechaCorte.gestion', 'ASC')
-      .addOrderBy('fechaCorte.mes', 'ASC')
+      .andWhere('fechaCorte.tipo = :tipoCorte', { tipoCorte: tipo })
+      .orderBy('fechaCorte.gestion', Order.ASC)
+      .addOrderBy('fechaCorte.mes', Order.ASC)
     return await query.getMany()
   }
 
   async obtenerGestiones(paginacionQueryDto: PaginacionQueryDto) {
-    const { limite, saltar, filtro } = paginacionQueryDto
+    const { limite, saltar, filtro, tipoAsignacion } = paginacionQueryDto
     const query = this.dataSource
       .getRepository(FechaCorte)
       .createQueryBuilder('fechaCorte')
       .select('fechaCorte.gestion', 'gestion')
       .addSelect('COUNT(*)', 'cantidad_de_meses')
     if (filtro) {
-      query.where('fechaCorte.tipo=:tipoCorte', { tipoCorte: filtro })
+      query.where('fechaCorte.tipo = :tipoCorte', { tipoCorte: filtro })
+    }
+    if (tipoAsignacion) {
+      query.where('fechaCorte.tipoAsignacion = :tipoAsignacion', {
+        tipoAsignacion,
+      })
     }
     query
       .groupBy('fechaCorte.gestion')
-      .orderBy('fechaCorte.gestion', 'DESC')
+      .orderBy('fechaCorte.gestion', Order.DESC)
       .take(limite)
       .skip(saltar)
     return query.getRawMany()
@@ -264,11 +295,13 @@ export class FechaCorteRepository {
     gestion,
     estado,
     tipoCorte,
+    tipoAsignacion,
     transaction,
   }: {
     gestion?: number | null
     estado?: string | null
     tipoCorte: string
+    tipoAsignacion?: string
     transaction?: EntityManager
   }) {
     const repository = transaction ? transaction : this.dataSource
@@ -276,7 +309,7 @@ export class FechaCorteRepository {
       .getRepository(FechaCorte)
       .createQueryBuilder('fechaCorte')
       .select(['id', 'mes', 'gestion', 'fecha_final'])
-      .where('fechaCorte.tipo=:tipoCorte', { tipoCorte })
+      .where('fechaCorte.tipo = :tipoCorte', { tipoCorte })
 
     if (gestion && estado) {
       query.where({
@@ -285,13 +318,18 @@ export class FechaCorteRepository {
       query.andWhere('fechaCorte.estado = :estado', { estado: estado })
     } else {
       if (gestion) {
-        query.where('fechaCorte.gestion = :gestion', { gestion: gestion })
+        query.andWhere('fechaCorte.gestion = :gestion', { gestion: gestion })
       }
       if (estado) {
-        query.where('fechaCorte.estado = :estado', { estado: estado })
+        query.andWhere('fechaCorte.estado = :estado', { estado: estado })
       }
     }
-    query.orderBy('fechaCorte.fecha_final', 'DESC')
+    if (tipoAsignacion) {
+      query.andWhere('fechaCorte.tipoAsignacion = :tipoAsignacion', {
+        tipoAsignacion,
+      })
+    }
+    query.orderBy('fechaCorte.fecha_final', Order.DESC)
     return query.getRawOne()
   }
 
@@ -325,6 +363,9 @@ export class FechaCorteRepository {
         tipo: tipo,
         estado: periodo.estado,
         usuarioCreacion: usuarioAuditoria,
+        tipoAsignacion: periodo.tipoAsignacion
+          ? (periodo.tipoAsignacion as TiposAsignacionPuesto)
+          : TiposAsignacionPuesto.ITEM,
       })
       return fechaCorte
     })
@@ -369,7 +410,7 @@ export class FechaCorteRepository {
       .getRepository(FechaCorte)
       .createQueryBuilder('fechaCorte')
       .leftJoinAndSelect('fechaCorte.documento', 'documento')
-      .where('fechaCorte.tipo=:tipoCorte', { tipoCorte })
+      .where('fechaCorte.tipo = :tipoCorte', { tipoCorte })
       .andWhere('fechaCorte.estado IN (:...estados)', {
         estados: [
           FechaCorteEstado.CLOSED,
@@ -401,9 +442,9 @@ export class FechaCorteRepository {
         'documento.fechaModificacion',
         'documento.tipoReporte',
       ])
-      .orderBy('fechaCorte.gestion', 'DESC')
-      .addOrderBy('fechaCorte.mes', 'DESC')
-      .addOrderBy('fechaCorte.id', 'DESC')
+      .orderBy('fechaCorte.gestion', Order.DESC)
+      .addOrderBy('fechaCorte.mes', Order.DESC)
+      .addOrderBy('fechaCorte.id', Order.DESC)
       .getMany()
     return query
   }
@@ -417,7 +458,7 @@ export class FechaCorteRepository {
       .getRepository(Documento)
       .createQueryBuilder('documento')
       .leftJoinAndSelect('documento.fechaCorte', 'fechaCorte')
-      .where('fechaCorte.tipo=:tipoCorte', { tipoCorte })
+      .where('fechaCorte.tipo = :tipoCorte', { tipoCorte })
       .andWhere('fechaCorte.estado IN (:...estados)', {
         estados: [
           FechaCorteEstado.CLOSED,
@@ -449,11 +490,12 @@ export class FechaCorteRepository {
         'documento.fechaCreacion',
         'documento.fechaModificacion',
         'documento.tipoReporte',
+        'documento.transactionCode',
       ])
-      .orderBy('fechaCorte.gestion', 'DESC')
-      .addOrderBy('fechaCorte.mes', 'DESC')
-      .addOrderBy('fechaCorte.id', 'DESC')
-      .addOrderBy('documento.id', 'DESC')
+      .orderBy('fechaCorte.gestion', Order.DESC)
+      .addOrderBy('fechaCorte.mes', Order.DESC)
+      .addOrderBy('fechaCorte.id', Order.DESC)
+      .addOrderBy('documento.id', Order.DESC)
       .take(limite)
       .skip(saltar)
     return await query.getManyAndCount()
@@ -474,7 +516,7 @@ export class FechaCorteRepository {
       .andWhere(`fechaCorte.tipo = :tipoCorte`, {
         tipoCorte: TipoCorte.ASISTENCIA,
       })
-      .orderBy('fechaCorte.id', 'DESC')
+      .orderBy('fechaCorte.id', Order.DESC)
       .getOne()
   }
 
@@ -482,7 +524,8 @@ export class FechaCorteRepository {
     fechaActual: string,
     tipoCorte?: string,
     gestion?: number,
-    transaction?: EntityManager
+    transaction?: EntityManager,
+    tipoAsignacion?: string
   ) {
     const repo = transaction ? transaction : this.dataSource
     const query = repo
@@ -499,6 +542,11 @@ export class FechaCorteRepository {
     }
     if (gestion) {
       query.andWhere('fechaCorte.gestion = :gestion', { gestion })
+    }
+    if (tipoAsignacion) {
+      query.andWhere('fechaCorte.tipoAsignacion = :tipoAsignacion', {
+        tipoAsignacion,
+      })
     }
     return await query.getMany()
   }
@@ -527,6 +575,7 @@ export class FechaCorteRepository {
   async obtenerFechasCortesPorTipoCorteOGestion(
     tipoCorte: string,
     gestion?: number,
+    tipoAsignacion?: string,
     transaction?: EntityManager
   ) {
     const repo = transaction ? transaction : this.dataSource
@@ -534,10 +583,15 @@ export class FechaCorteRepository {
       .getRepository(FechaCorte)
       .createQueryBuilder('fechaCorte')
       .where('fechaCorte.tipo = :tipoCorte', { tipoCorte })
-      .orderBy('fechaCorte.mes', 'ASC')
     if (gestion) {
       query.andWhere('fechaCorte.gestion = :gestion', { gestion })
     }
+    if (tipoAsignacion) {
+      query.andWhere('fechaCorte.tipoAsignacion = :tipoAsignacion', {
+        tipoAsignacion,
+      })
+    }
+    query.orderBy('fechaCorte.mes', Order.ASC)
 
     return await query.getMany()
   }
@@ -570,7 +624,7 @@ export class FechaCorteRepository {
         'fechaCorte.fechaFinal',
       ])
       .where('_estado = :estado', { estado: Status.IN_PROGRESS })
-      .andWhere('fechaCorte.tipo=:tipoCorte', {
+      .andWhere('fechaCorte.tipo = :tipoCorte', {
         tipoCorte: TipoCorte.ASISTENCIA,
       })
       .andWhere(

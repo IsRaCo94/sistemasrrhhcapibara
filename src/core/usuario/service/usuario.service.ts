@@ -12,13 +12,11 @@ import { UsuarioRepository } from '../repository/usuario.repository'
 import {
   CodigoParametricas,
   Status,
-  TiposConfiguracionSistema,
   TiposDocumento,
   USUARIO_NORMAL,
   formatoValidoImagen,
   DIMENSION_FOTO_REPORTE_USUARIOS,
   USUARIO_SISTEMA,
-  CONFIGURACION_SISTEMA,
 } from '../../../common/constants'
 import { CrearUsuarioDto } from '../dto/crear-usuario.dto'
 import { TextService } from '../../../common/lib/text.service'
@@ -46,10 +44,7 @@ import { DocumentoService } from '../../../application/solicitud-salida/service/
 import { cleanText } from '../../../common/utils/file-upload.utils'
 import { FichaPersonalService } from '../../../application/ficha-personal/services/ficha-personal.service'
 import { AsignacionPuestoService } from '../../../application/estructura-organizacional/service/asignacion-puesto.service'
-import { SegipService } from '../../external-services/iop/segip/segip.service'
-import { VerificarUsuarioSegipDto } from '../dto/usuario.dto'
 import { ArchivoService } from '../../../common/lib/archivo.service'
-import { CiudadaniaDigitalService } from '../../external-services/ciudadania-digital/aprobacion/aprobacion.service'
 import { RolEnum } from '../../authorization/rol.enum'
 import { CadenaService } from '../../../common/lib/cadena.service'
 import { UnidadOrganizacionalService } from '../../../application/estructura-organizacional/service/unidad-organizacional.service'
@@ -64,10 +59,8 @@ import { AsignacionPuestoRepository } from '../../../application/estructura-orga
 import { AsignacionPuestoEventualRepository } from '../../../application/estructura-organizacional/repository/asignacion-puesto-eventual.repository'
 import { FiltroReportePersonalDto } from '../../../application/reportes/dto/personal.dto'
 import { EntidadService } from '../../../application/estructura-organizacional/service/entidad.service'
-import { PersonaRepository } from '../repository/persona.repository'
 import { TokensProcesados } from 'src/core/authentication/entity/tokens-procesados.entity'
 import { AccionesTokensProcesados } from 'src/core/authentication/dto/index.dto'
-import { JwtService } from '@nestjs/jwt'
 import { TokensProcesadosRepository } from 'src/core/authentication/repository/tokensProcesados.repository'
 
 @Injectable()
@@ -87,17 +80,12 @@ export class UsuarioService extends BaseService {
     private documentoService: DocumentoService,
     private fichaPersonalService: FichaPersonalService,
     private asignacionPuestoService: AsignacionPuestoService,
-    private readonly segipService: SegipService,
-    private readonly ciudadaniaDigitalService: CiudadaniaDigitalService,
     private archivoService: ArchivoService,
     private parametroRepository: ParametroRepository,
     private fechaCorte: FechaCorteRepository,
     private asignacionPuestoRepository: AsignacionPuestoRepository,
     private asignacionPuestoEventualRepository: AsignacionPuestoEventualRepository,
     private entidadService: EntidadService,
-    private personaRepository: PersonaRepository,
-    @Inject(JwtService)
-    private readonly jwtService: JwtService,
     @Inject(TokensProcesadosRepository)
     private tokensProcesadosRepository: TokensProcesadosRepository
   ) {
@@ -379,10 +367,6 @@ export class UsuarioService extends BaseService {
     usuarioAuditoria: string
   ) {
     await this.validacionesUsuarioPorCI(usuarioDto)
-    if (CONFIGURACION_SISTEMA === TiposConfiguracionSistema.SEGIP) {
-      await this.contrastarOVerificarDatos(usuarioDto)
-    }
-
     const op = async (transaction: EntityManager) => {
       usuarioDto.contrasena = await TextService.encrypt(
         TextService.generateShortRandomText()
@@ -681,31 +665,26 @@ export class UsuarioService extends BaseService {
     }
   }
 
-  async eliminar(idUsuario: string, usuarioAuditoria: string) {
+  async activarNuevo(idUsuario: string, usuarioAuditoria: string) {
     this.verificarPermisos(idUsuario, usuarioAuditoria)
     const usuario = await this.usuarioRepositorio.buscarPorId(idUsuario)
-
     if (!usuario) {
       throw new NotFoundException(Messages.INVALID_USER)
     }
-
     await this.usuarioRepositorio.actualizarUsuario(
       idUsuario,
       {
-        estado: Status.DELETE,
+        estado: Status.NEW_USER,
       },
 
       usuarioAuditoria
     )
-
     const usuarioActualizado = await this.usuarioRepositorio.buscarPorId(
       usuario.id
     )
-
     if (!usuarioActualizado) {
       throw new NotFoundException(Messages.INVALID_USER)
     }
-
     return {
       id: usuarioActualizado.id,
       estado: usuarioActualizado.estado,
@@ -984,25 +963,6 @@ export class UsuarioService extends BaseService {
     }
   }
 
-  async contrastarOVerificarDatos(usuarioDto: CrearUsuarioDto) {
-    const datos = {
-      nroDocumento: usuarioDto.persona.nroDocumento,
-      complemento: usuarioDto.persona.complemento,
-      tipoDocumento: usuarioDto.persona.tipoDocumento,
-      nombres: usuarioDto.persona.nombres,
-      primerApellido: usuarioDto.persona.primerApellido,
-      segundoApellido: usuarioDto.persona.segundoApellido,
-      fechaNacimiento: usuarioDto.persona.fechaNacimiento,
-    }
-
-    const respuesta = await this.segipService.contrastar(datos)
-
-    if (!respuesta?.finalizado) {
-      throw new PreconditionFailedException(respuesta?.mensaje)
-    }
-    return respuesta
-  }
-
   async actualizarDatos(
     idUsuario: string,
     usuarioDto: ActualizarUsuarioRolDto,
@@ -1015,10 +975,9 @@ export class UsuarioService extends BaseService {
     const usuario = await this.usuarioRepositorio.buscarUsuarioPersonaPorId(
       idUsuario
     )
-    if (!usuario) {
+    if (!usuario || usuario.estado === Status.INACTIVE) {
       throw new NotFoundException(Messages.INVALID_USER)
     }
-
     await this.validarActualizacionUsuario(idUsuario, usuarioDto, rol)
 
     const op = async (transaction: EntityManager) => {
@@ -1372,10 +1331,6 @@ export class UsuarioService extends BaseService {
     return await this.usuarioRepositorio.buscarUsuarioPersonaPorId(
       idUsuarioABuscar
     )
-  }
-
-  async verificarSegip(usuario: VerificarUsuarioSegipDto) {
-    return await this.segipService.contrastar(usuario)
   }
 
   async buscarRolPorId(idRol: string) {

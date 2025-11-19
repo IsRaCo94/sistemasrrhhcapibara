@@ -5,7 +5,11 @@ import { CasService } from '../../ficha-personal/services/cas.service'
 import { PermisoRepository } from '../../solicitud-salida/repository/permiso.repository'
 import { SaldoRepository } from '../../solicitud-salida/repository/saldo.repository'
 import { BaseService } from '../../../common/base/base-service'
-import { CALCULAR_VACACIONES, USUARIO_SISTEMA } from '../../../common/constants'
+import {
+  CALCULAR_VACACIONES,
+  USUARIO_SISTEMA,
+  ValidacionBisiesto,
+} from '../../../common/constants'
 import { DateService } from '../../../common/lib/date.service'
 import { CalculoSistema } from '../../solicitud-salida/dto/registroGasto.dto'
 import { Saldos } from '../../solicitud-salida/entities/saldo.entity'
@@ -35,12 +39,30 @@ export class VacacionesService extends BaseService {
     )
     const mes = DateService.obtenerMesActual()
     const dia = DateService.obtenerDiaActual()
+    const gestion = DateService.obtenerGestionActual()
+    const esAnioBisiesto = DateService.esAnioBisiesto(gestion)
 
-    const usuariosFechaCumplimiento =
+    let usuariosFechaCumplimiento =
       await this.datosLaboralesRepository.obtenerUsuariosConFechaCumplimiento(
         mes,
         dia
       )
+
+    if (
+      dia === ValidacionBisiesto.dia &&
+      mes === ValidacionBisiesto.mes &&
+      !esAnioBisiesto
+    ) {
+      const usuariosAnioBisiesto =
+        await this.datosLaboralesRepository.obtenerUsuariosConFechaCumplimiento(
+          mes,
+          dia + 1
+        )
+      usuariosFechaCumplimiento = [
+        ...usuariosFechaCumplimiento,
+        ...usuariosAnioBisiesto,
+      ]
+    }
 
     const idUsuarioCumplimiento = usuariosFechaCumplimiento.map(
       (item) => item.fichaPersonal.id
@@ -77,11 +99,22 @@ export class VacacionesService extends BaseService {
     idUsuarioAuditoria: string
   ) {
     this.logger.info(
-      `🚀 [CRON][${DateService.obtenerFechaHoraYYYYMMDDHHmm()}] Iniciando cálculo manual de vacaciones...`
+      `[${DateService.obtenerFechaHoraYYYYMMDDHHmm()}]: Iniciando cálculo manual de vacaciones...`
     )
     const mes = DateService.obtenerMes(fecha)
     const dia = DateService.obtenerDiaDeFecha(fecha)
-    const usuariosFechaCumplimiento =
+    const gestion = DateService.obtenerGestion(fecha)
+    const esAnioBisiesto = DateService.esAnioBisiesto(gestion)
+
+    const permiso = await this.permisoRepository.buscarPorSigla('V')
+    if (!permiso)
+      return {
+        estado: EstadoRespuesta.NO_ENCONTRADO,
+        mensaje: 'No se encontró el tipo de permiso.',
+      }
+
+    await this.actualizarSaldosVencidos(idUsuario, permiso.id)
+    let usuariosFechaCumplimiento =
       await this.datosLaboralesRepository.obtenerUsuariosConFechaCumplimiento(
         mes,
         dia,
@@ -105,11 +138,32 @@ export class VacacionesService extends BaseService {
       )
       .join(' ')
 
-    if (usuariosFechaCumplimiento.length <= 0)
+    if (usuariosFechaCumplimiento.length <= 0) {
+      if (
+        dia === ValidacionBisiesto.dia &&
+        mes === ValidacionBisiesto.mes &&
+        !esAnioBisiesto
+      ) {
+        usuariosFechaCumplimiento =
+          await this.datosLaboralesRepository.obtenerUsuariosConFechaCumplimiento(
+            mes,
+            dia + 1,
+            idUsuario
+          )
+      } else {
+        return {
+          estado: EstadoRespuesta.NO_ENCONTRADO,
+          mensaje: `Con la fecha seleccionada no se identificó ningún cumplimiento de gestión del funcionario ${nombreCompleto}`,
+        }
+      }
+    }
+
+    if (usuariosFechaCumplimiento.length < 1) {
       return {
         estado: EstadoRespuesta.NO_ENCONTRADO,
         mensaje: `Con la fecha seleccionada no se identificó ningún cumplimiento de gestión del funcionario ${nombreCompleto}`,
       }
+    }
 
     const idUsuarioCumplimiento = usuariosFechaCumplimiento[0].fichaPersonal.id
 

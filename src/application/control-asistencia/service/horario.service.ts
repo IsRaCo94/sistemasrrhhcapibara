@@ -50,6 +50,14 @@ export class HorarioService extends BaseService {
     return resultado
   }
 
+  async obtenerHorarioPorId(idHorario: string, transaccion?: EntityManager) {
+    const resultado = await this.horarioRepository.obtenerHorarioPorId(
+      idHorario,
+      transaccion
+    )
+    return resultado
+  }
+
   async listar(paginacionQueryDto: PaginacionQueryDto) {
     const horarios = await this.horarioRepository.listar(paginacionQueryDto)
     const horariosConPeriodosOrdenados = horarios[0].map((horario) => {

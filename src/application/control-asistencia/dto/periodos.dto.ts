@@ -1,4 +1,4 @@
-import { Length } from 'class-validator'
+import { Length, Min } from 'class-validator'
 import {
   IsBoolean,
   IsNotEmpty,
@@ -46,6 +46,7 @@ export class CreatePeriodosDto {
   @ApiProperty()
   @IsNotEmpty()
   @IsString()
+  @Min(0)
   minutosTolerancia: string
 
   @ApiProperty()
@@ -65,22 +66,29 @@ export class UpdatePeriodosDto {
   @ApiProperty()
   @IsNotEmpty()
   periodosEntrada: string
+
   @ApiProperty()
   @IsNotEmpty()
   entradaMaxima: string
+
   @ApiProperty()
   @IsNotEmpty()
   entradaMinima: string
+
   @ApiProperty()
   @IsNotEmpty()
   periodosSalida: string
+
   @ApiProperty()
   @IsNotEmpty()
   salidaMaxima: string
+
   @ApiProperty()
   @IsNotEmpty()
   salidaMinima: string
+
   @ApiProperty()
+  @Min(0)
   minutosTolerancia: string
 
   @ApiProperty()

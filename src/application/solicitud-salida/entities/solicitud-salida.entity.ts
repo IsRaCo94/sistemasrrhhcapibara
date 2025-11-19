@@ -14,6 +14,7 @@ import {
 import {
   EstadoSolicitudSalida,
   TipoAccionSolicitudSalida,
+  TurnoPeriodoEnum,
 } from '../../../common/constants'
 import { UtilService } from '../../../common/lib/util.service'
 import { Documento } from './documento.entity'
@@ -130,6 +131,15 @@ export class SolicitudSalida extends AuditoriaEntity {
     default: [],
   })
   arrayHorasDinamicas?: horasDinamicas[]
+
+  @Column({
+    name: 'turno_periodo',
+    type: 'enum',
+    enum: TurnoPeriodoEnum,
+    enumName: 'turno_periodo_enum',
+    nullable: true,
+  })
+  turnoPeriodo?: TurnoPeriodoEnum
 
   @ApiProperty({ description: 'Hora fin de la solicitud de salida' })
   @Column({

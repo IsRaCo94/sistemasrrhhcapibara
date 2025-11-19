@@ -106,14 +106,14 @@ export class CarboneService {
           .pipe(map((response) => response.data))
       )
 
-      const buffers: Buffer[] = []
+      const buffers: Uint8Array[] = []
 
       return await new Promise((resolve, reject) => {
         response.on('error', (error: Error) => {
           reject(error)
         })
 
-        response.on('data', (data: Buffer) => {
+        response.on('data', (data: Uint8Array) => {
           buffers.push(data)
         })
 

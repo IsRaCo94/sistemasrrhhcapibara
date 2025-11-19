@@ -8,7 +8,11 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm'
 import { AuditoriaEntity } from '../../../common/entity/auditoria.entity'
-import { Status, TipoCorte } from '../../../common/constants'
+import {
+  Status,
+  TipoCorte,
+  TiposAsignacionPuesto,
+} from '../../../common/constants'
 import { Asistencia } from '../../control-asistencia/entity/asistencia.entity'
 import { Documento } from '../../../application/solicitud-salida/entities/documento.entity'
 
@@ -39,6 +43,14 @@ export class FechaCorte extends AuditoriaEntity {
 
   @Column({ type: 'enum', enum: TipoCorte, default: TipoCorte.ASISTENCIA })
   tipo: TipoCorte
+
+  @Column({
+    type: 'enum',
+    enum: TiposAsignacionPuesto,
+    default: TiposAsignacionPuesto.ITEM,
+    name: 'tipo_asignacion',
+  })
+  tipoAsignacion: TiposAsignacionPuesto
 
   constructor(data?: Partial<FechaCorte>) {
     super(data)

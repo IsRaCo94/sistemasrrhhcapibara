@@ -10,7 +10,9 @@ export class CryptoService {
   constructor() {
     const secret = process.env.TOKEN_SECRET_KEY
     if (!secret || secret.length !== 32) {
-      throw new Error('TOKEN_SECRET_KEY debe tener 32 caracteres')
+      throw new Error(
+        'El valor de la variable TOKEN_SECRET_KEY debe tener 32 caracteres.'
+      )
     }
     this.key = Buffer.from(secret)
   }

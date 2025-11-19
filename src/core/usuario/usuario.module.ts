@@ -25,7 +25,6 @@ import { RolRepository } from '../authorization/repository/rol.repository'
 import { UsuarioRolRepository } from '../authorization/repository/usuario-rol.repository'
 import { BiometricoAgeticModule } from '../external-services/biometrico/biometrico.module'
 import { ZKTecoModule } from '../external-services/zkteco/zkteco.module'
-import { IopModule } from '../external-services/iop/iop.module'
 import { AprobacionModule } from '../external-services/ciudadania-digital/aprobacion/aprobacion.module'
 import { MensajeriaModule } from '../external-services/mensajeria/mensajeria.module'
 import { VerificadorFirmaModule } from '../external-services/verificador-firma/verificador-firma.module'
@@ -72,7 +71,6 @@ import { TokensProcesadosRepository } from '../authentication/repository/tokensP
   imports: [
     TypeOrmModule.forFeature([Usuario, Persona, UsuarioRol, Rol, Entidad]),
     MensajeriaModule,
-    IopModule,
     AprobacionModule,
     VerificadorFirmaModule,
     ConfigModule,

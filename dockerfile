@@ -1,4 +1,4 @@
-FROM hub.agcs.agetic.gob.bo/dockerhub-proxy/library/node:20-alpine AS base
+FROM node:20-alpine AS base
 WORKDIR /home/node/app
 
 RUN npm set registry https://registry.agcs.agetic.gob.bo/ && \
@@ -17,7 +17,7 @@ FROM deps AS prod-deps
 ENV NODE_ENV=production
 RUN npm prune --omit=dev
 
-FROM hub.agcs.agetic.gob.bo/dockerhub-proxy/library/node:20-alpine AS release
+FROM node:20-alpine AS release
 WORKDIR /home/node/app
 RUN chown -R node:node /home/node/app
 

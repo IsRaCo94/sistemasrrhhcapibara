@@ -5,7 +5,7 @@ import {
   Transaccion,
   USUARIO_SISTEMA,
 } from '../../src/common/constants'
-import { items } from '../data/parametros/parametros.data'
+import { items } from '../datos/parametros/parametros.data'
 export class insertParametros1617820337609 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
     const parametros = items.map((item) => {

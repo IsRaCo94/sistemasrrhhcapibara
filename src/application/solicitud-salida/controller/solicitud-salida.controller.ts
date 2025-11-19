@@ -832,7 +832,7 @@ export class SolicitudSalidaController extends BaseController {
         idPermiso,
         idUsuarioPeticion
       )
-    return resultado
+    return this.success(resultado)
   }
 
   @ApiOperation({ summary: 'Obtener saldo con detalle' })

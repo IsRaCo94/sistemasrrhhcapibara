@@ -114,6 +114,7 @@ import { Saldos } from '../entities/saldo.entity'
 import { UsuarioSolicitudSalida } from '../entities/usuario-solicitud-salida.entity'
 import { VerificadorFirmaService } from '../../../core/external-services/verificador-firma/verificador-firma.service'
 import { PdfValidarService } from '../lib/validacion-pdf-malicioso.service'
+import { Horario } from 'src/application/control-asistencia/entity/horario.entity'
 
 @Injectable()
 export class SolicitudSalidaService extends BaseService {
@@ -1014,6 +1015,7 @@ export class SolicitudSalidaService extends BaseService {
           fechaSolicitudSalida: fechaSolicitud,
           horaInicio: solicitud.horaInicio,
           horaFin: solicitud.horaFin,
+          turnoPeriodo: solicitud.turnoPeriodo,
         }
         const registroDetalleSolicitud =
           await this.detalleSolicitudSalidaService.obtenerDetalleSolicitudSalida(
@@ -1276,6 +1278,11 @@ export class SolicitudSalidaService extends BaseService {
             fechaSolicitudSalida: fecha,
             horaInicio: horasDinamicas.horaInicio,
             horaFin: horasDinamicas.horaFin,
+            ...(horasDinamicas?.turnoPeriodo
+              ? {
+                  turnoPeriodo: horasDinamicas.turnoPeriodo,
+                }
+              : {}),
           }
           if (
             solicitud.tipoAccion !== TipoAccionSolicitudSalida.ANULACION &&
@@ -1465,6 +1472,7 @@ export class SolicitudSalidaService extends BaseService {
       idSolicitudReferencia: idSolicitudReferencia,
       esEnvio: '',
       participantesFlujo: participantesFlujo,
+      turnoPeriodo: solicitud.turnoPeriodo,
     }
   }
 
@@ -1783,7 +1791,6 @@ export class SolicitudSalidaService extends BaseService {
         )
       }
     }
-
     await this.validacionesSolicitudesSalidasService.validarCrearSolicitudSalida(
       {
         solicitudSalidaDto: solicitudSalida,
@@ -1858,7 +1865,6 @@ export class SolicitudSalidaService extends BaseService {
       permiso.id,
       usuarioAuditoria,
       horasSolicitadas,
-
       gestiones
     )
 
@@ -1894,6 +1900,7 @@ export class SolicitudSalidaService extends BaseService {
           detallesCompensacion: solicitudSalida.detallesCompensacion,
         },
         detallesCompensacion: [],
+        turnoPeriodo: solicitudSalida.turnoPeriodo,
       }
 
       let idSolicitud: null | string = null
@@ -5999,13 +6006,59 @@ export class SolicitudSalidaService extends BaseService {
       const solicitudSalida = await this.solicitudSalidaRepository.buscarPorId(
         idSolicitudSalida
       )
+      if (!solicitudSalida?.usuarioCreacion) continue
+      const esDirectorInterinoJefeUAF =
+        await this.verficiarSiEsRecursosHumanosYDirectorInterino(
+          solicitudSalida.usuarioCreacion
+        )
       if (
         solicitudSalida &&
-        solicitudSalida.estado === EstadoSolicitudSalida.APROBADO &&
+        (solicitudSalida.estado === EstadoSolicitudSalida.APROBADO ||
+          esDirectorInterinoJefeUAF) &&
         !solicitudSalida.tipoAccion &&
         !solicitudSalida.permiso.esOmision
       ) {
         idsSolictudVerificado.push(solicitudSalida.id)
+
+        let cite: string | null = null
+        if (
+          esDirectorInterinoJefeUAF &&
+          solicitudSalida.tipoAccion !==
+            TipoAccionSolicitudSalida.MODIFICACION &&
+          solicitudSalida.tipoAccion !== TipoAccionSolicitudSalida.ANULACION
+        ) {
+          const gestionActual = DateService.obtenerGestionActual()
+
+          const tipoSolicitudSalida = TiposSolicitudesSalida.SOLICITUD_SALIDA
+
+          const nextval =
+            await this.citesService.obtenerUltimaSecuenciaPorTipoGestion(
+              tipoSolicitudSalida,
+              gestionActual
+            )
+          cite = LibreriaCiteService.generarCite(nextval, tipoSolicitudSalida)
+          await this.citesService.crear(
+            {
+              cite,
+              tipo: tipoSolicitudSalida,
+              gestion: gestionActual,
+            },
+            idUsuario
+          )
+          solicitudSalida.fechaAprobacion = new Date()
+
+          await this.solicitudSalidaRepository.actualizar(
+            solicitudSalida.id,
+            {
+              estado: cumple
+                ? SolicitudSalidaEstado.CUMPLE
+                : SolicitudSalidaEstado.NO_CUMPLE,
+              cite: cite ? cite : solicitudSalida.cite,
+              fechaAprobacion: solicitudSalida.fechaAprobacion,
+            },
+            idUsuario
+          )
+        }
       }
     }
 
@@ -6013,7 +6066,7 @@ export class SolicitudSalidaService extends BaseService {
       idsSolictudVerificado
     )
     if (flujosSolicitudSalida.length === 0)
-      return 'No se proceso ninguna solicitud'
+      return 'No se procesó ninguna solicitud'
     const accion = cumple
       ? EstadoSolicitudSalida.CUMPLE
       : EstadoSolicitudSalida.NO_CUMPLE
@@ -6372,6 +6425,37 @@ export class SolicitudSalidaService extends BaseService {
     horasASolicitar: number,
     gestiones: number[]
   ) {
+    const horarioUsuario = await this.horarioService.obtenerHorarioPorUsuario(
+      usuarioAuditoria
+    )
+
+    let horasTrabajoUsuario = 0
+    if (horarioUsuario) {
+      const periodosHorario =
+        horarioUsuario.periodos.length === 1
+          ? [
+              {
+                id: horarioUsuario.id,
+                horaEntrada: horarioUsuario.periodos[0].horaEntrada,
+                horaSalida: horarioUsuario.periodos[0].horaSalida,
+              },
+            ]
+          : [
+              {
+                id: horarioUsuario.id,
+                horaEntrada: horarioUsuario.periodos[0].horaEntrada,
+                horaSalida: horarioUsuario.periodos[0].horaSalida,
+              },
+              {
+                id: horarioUsuario.id,
+                horaEntrada: horarioUsuario.periodos[1].horaEntrada,
+                horaSalida: horarioUsuario.periodos[1].horaSalida,
+              },
+            ]
+      const horasUsuario =
+        DateService.obtenerHorasTrabajoYDescanso(periodosHorario)
+      horasTrabajoUsuario = horasUsuario.horasTrabajo
+    }
     const permiso = await this.permisoService.obtenerPorId(idTipoPermiso)
     if (!permiso) {
       throw new PreconditionFailedException('No existe registro del permiso.')
@@ -6388,18 +6472,27 @@ export class SolicitudSalidaService extends BaseService {
       const minutosSaldo = this.convertirArrayDeSaldosEnMinutos(saldos)
       const saldo = minutosSaldo - totalminutosASolicitar
 
-      if (saldo < 0) {
+      if (saldo < 0 && horarioUsuario) {
+        const diferenciaHorasSolicitudSaldo =
+          horasASolicitar - DateService.convertirMinutosAHoras(minutosSaldo)
+
+        const { cantidadDias, cantidadHoras } = DateService.convertirHorasADias(
+          diferenciaHorasSolicitudSaldo,
+          horasTrabajoUsuario
+        )
+
+        const mensaje = `${cantidadDias > 0 ? `${cantidadDias} día(s)` : ''} ${
+          cantidadHoras > 0 ? `${cantidadHoras} hora(s)` : ''
+        }`
+
         throw new PreconditionFailedException(
-          `${
-            Messages.SALDO_ES_MENOR_A_LO_SOLICITADO
-          }, horas restantes:${DateService.convertirMinutosAHoras(
-            minutosSaldo
-          )} , horas Solicitadas : ${horasASolicitar}`
+          `El tiempo solicitado excede su tiempo disponible en ${mensaje}.`
         )
       }
     }
   }
 
+  ///aqui
   async obtenerSaldoRestanteVacacionDeUnUsuario(
     idTipoPermiso: string,
     usuarioAuditoria: string
@@ -6418,18 +6511,80 @@ export class SolicitudSalidaService extends BaseService {
         usuarioAuditoria,
         idTipoPermiso
       )
+
+    // Si el funcionario no tiene registro de saldos entonces se devuelve saldo 0
+    if (gestionesValidas.length === 0) {
+      return {
+        totalhoras: 0,
+      }
+    }
+
     const gestiones = gestionesValidas.map((saldo) => saldo.gestion)
 
     const saldos =
       await this.saldoRepository.obtenerSaldosDeUnUsuarioPorUnTipoDePermisoDeNGestiones(
         usuarioAuditoria,
         idTipoPermiso,
-
         gestiones
       )
-    return DateService.convertirMinutosAHoras(
-      this.convertirArrayDeSaldosEnMinutos(saldos)
+    const horarios = await this.horarioService.obtenerHorarioPorUsuario(
+      usuarioAuditoria
     )
+
+    if (!horarios) {
+      throw new PreconditionFailedException(
+        'No se encontró un horario asignado para el usuario.'
+      )
+    }
+    const turnos = this.obtenerTurnos(horarios)
+    return {
+      totalhoras: DateService.convertirMinutosAHoras(
+        this.convertirArrayDeSaldosEnMinutos(saldos)
+      ),
+      ...turnos,
+    }
+  }
+
+  obtenerTurnos(horario: Horario) {
+    const periodos = horario.periodos
+    const horaCorte = horario.horaCorte
+
+    if (horario.cantidadPeriodos === 1) {
+      const periodo = periodos[0]
+      return {
+        turnoManana: {
+          horaEntrada: periodo.horaEntrada,
+          horaSalida: horaCorte,
+        },
+        turnoTarde: {
+          horaEntrada: horaCorte,
+          horaSalida: periodo.horaSalida,
+        },
+        turnoCompleto: {
+          horaEntrada: periodo.horaEntrada,
+          horaSalida: periodo.horaSalida,
+        },
+      }
+    }
+
+    if (horario.cantidadPeriodos === 2) {
+      const [periodoManana, periodoTarde] = periodos
+      return {
+        turnoManana: {
+          horaEntrada: periodoManana.horaEntrada,
+          horaSalida: periodoManana.horaSalida,
+        },
+        turnoTarde: {
+          horaEntrada: periodoTarde.horaEntrada,
+          horaSalida: periodoTarde.horaSalida,
+        },
+        turnoCompleto: {
+          horaEntrada: periodoManana.horaEntrada,
+          horaSalida: periodoTarde.horaSalida,
+        },
+      }
+    }
+    throw new Error('El horario no puede tener más de 2 periodos')
   }
 
   async obtenerSaldoDetalle(idTipoPermiso: string, idUsuario: string) {

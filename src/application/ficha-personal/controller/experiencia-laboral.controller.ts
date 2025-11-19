@@ -1,7 +1,6 @@
 import {
   Body,
   Controller,
-  Delete,
   Get,
   Param,
   Patch,
@@ -125,20 +124,6 @@ export class ExperienciaLaboralController extends BaseController {
       await this.experienciaLaboralService.cambiarEstadoEstudioAcademico(
         id,
         usuarioAuditoria
-      )
-    return resultado
-  }
-
-  @Delete('/eliminar/:id')
-  async eliminarExperienciaLaboral(@Req() req, @Param() param: ParamIdDto) {
-    const { id } = param
-    const usuarioAuditoria = this.getUser(req)
-    const rolToken = this.getRol(req)
-    const resultado =
-      await this.experienciaLaboralService.eliminarExperienciaLaboral(
-        id,
-        usuarioAuditoria,
-        rolToken
       )
     return resultado
   }

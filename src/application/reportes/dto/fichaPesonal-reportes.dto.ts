@@ -58,7 +58,7 @@ export interface EstudiosAcademicosReporte {
   area: string
   fechaCertificado: string
   nombreEstablecimiento: string
-  horasAcademicas: number
+  horasAcademicas: string
 }
 
 export interface IdiomasReporte {

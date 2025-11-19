@@ -11,6 +11,7 @@ import {
 import {
   Order,
   Status,
+  TiposAsignacion,
   TiposAsignacionPuesto,
   TiposMovimientosConsultor,
   TiposMovimientosItem,
@@ -263,6 +264,40 @@ export class DatosLaboralesRepository {
       })
       .andWhere('datosLaborales.estado = :estado', {
         estado: Status.ACTIVE,
+      })
+      .orderBy('datosLaborales.fechaIngreso', Order.DESC)
+    return await query.getOne()
+  }
+
+  async obtenerDatoLaboralIngreso(idFichaPersonal: string) {
+    const query = this.dataSource
+      .getRepository(DatoLaboral)
+      .createQueryBuilder('datosLaborales')
+      .leftJoin('datosLaborales.documentos', 'documento')
+      .select([
+        'datosLaborales.id',
+        'datosLaborales.fechaIngreso',
+        'datosLaborales.tipoFuncionario',
+        'datosLaborales.nroPrograma',
+        'datosLaborales.nroContrato',
+        'datosLaborales.nroItem',
+        'datosLaborales.fechaDesvinculacion',
+        'datosLaborales.cargo',
+        'datosLaborales.estado',
+        'documento.nombre',
+        'documento.nombrePublico',
+      ])
+      .andWhere('datosLaborales.idFichaPersonal = :idFichaPersonal', {
+        idFichaPersonal,
+      })
+      .andWhere('datosLaborales.estado = :estado', {
+        estado: Status.ACTIVE,
+      })
+      .andWhere('datosLaborales.tipoMovimiento = :tipoMovimiento', {
+        tipoMovimiento: TiposMovimientosItem.INCORPORACION,
+      })
+      .andWhere('datosLaborales.tipoFuncionario = :tipoFuncionario', {
+        tipoFuncionario: TiposAsignacion.ITEM,
       })
       .orderBy('datosLaborales.fechaIngreso', Order.DESC)
     return await query.getOne()

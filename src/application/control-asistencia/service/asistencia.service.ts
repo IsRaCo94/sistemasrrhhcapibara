@@ -30,6 +30,8 @@ import {
   ENTRADA_OBSERVACION_MAXIMA,
   FECHA_INICIO_COMPARACION_HASH_MARCACION,
   TOLERANCIA_SOLICITUD,
+  TOLERANCIA_SALIDA_SOLICITUD,
+  TipoPuestoRecorte,
 } from '../../../common/constants'
 import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity'
 import { Asistencia } from '../entity/asistencia.entity'
@@ -82,6 +84,7 @@ import {
   LlamadaAtencionType,
 } from './observaciones.type'
 import { MarcacionRepository } from '../repository/marcacion.repository'
+import { AsignacionPuestoRepository } from 'src/application/estructura-organizacional/repository/asignacion-puesto.repository'
 
 @Injectable()
 export class AsistenciaService extends BaseService {
@@ -102,7 +105,8 @@ export class AsistenciaService extends BaseService {
     private unidadOrganizacionalService: UnidadOrganizacionalService,
     private registroService: RegistroService,
     private horarioService: HorarioService,
-    private marcacionRepository: MarcacionRepository
+    private marcacionRepository: MarcacionRepository,
+    private asignacionPuestoRepository: AsignacionPuestoRepository
   ) {
     super()
   }
@@ -420,12 +424,20 @@ export class AsistenciaService extends BaseService {
     filtroUsuarios?: string[],
     esPeticion?: boolean
   ) {
-    const fechaCorte = await this.fechaCorteService.obtenerFechaCorteSinReporte(
-      fechaActualYYYYMMDD,
-      transaction
-    )
+    const fechaCorteItem =
+      await this.fechaCorteService.obtenerFechaCorteSinReporte(
+        fechaActualYYYYMMDD,
+        TipoPuestoRecorte.ITEM,
+        transaction
+      )
 
-    if (!fechaCorte) {
+    const fechaCorteConsultoria =
+      await this.fechaCorteService.obtenerFechaCorteSinReporte(
+        fechaActualYYYYMMDD,
+        TipoPuestoRecorte.CONSULTORIA,
+        transaction
+      )
+    if (!fechaCorteItem || !fechaCorteConsultoria) {
       throw new PreconditionFailedException(Messages.FECHA_CORTE_NO_EN_CURSO)
     }
 
@@ -464,8 +476,19 @@ export class AsistenciaService extends BaseService {
 
     for await (const usuarioAsignacionHorarioPorFecha of usuariosAsignacionesHorarioPorFecha) {
       const { id: idUsuario } = usuarioAsignacionHorarioPorFecha
+
+      const puestoItem =
+        await this.asignacionPuestoRepository.obtenerPuestoItemPorUsuario(
+          idUsuario
+        )
+
+      let fechaCorteUsuario
+      if (puestoItem) fechaCorteUsuario = fechaCorteItem
+      else fechaCorteUsuario = fechaCorteConsultoria
+
       const idHorarioAsignado =
         usuarioAsignacionHorarioPorFecha.asignacionesHorarios[0].horario.id
+
       const fichaAsistencia = fichaAsistenciasDiccionario[idUsuario]
 
       if (!fichaAsistencia) {
@@ -473,7 +496,7 @@ export class AsistenciaService extends BaseService {
         asistencia.fecha = fechaActualYYYYMMDD
         asistencia.idHorario = idHorarioAsignado
         asistencia.idUsuario = idUsuario
-        asistencia.idFechaCorte = fechaCorte.id
+        asistencia.idFechaCorte = fechaCorteUsuario.id
 
         await this.asistenciaRepository.crear(asistencia, USUARIO_SISTEMA)
         this.logger.info(
@@ -544,6 +567,16 @@ export class AsistenciaService extends BaseService {
           if (!tieneHorarioPorDefecto) {
             continue
           }
+
+          const puestoItem =
+            await this.asignacionPuestoRepository.obtenerAsignacionPuestoPorIdUsuario(
+              usuariosSinFicha.id
+            )
+
+          let fechaCorteUsuario
+          if (puestoItem) fechaCorteUsuario = fechaCorteItem
+          else fechaCorteUsuario = fechaCorteConsultoria
+
           fichasDeAssitencias.push({
             idUsuario: Number(usuariosSinFicha.id),
             idHorario: tieneHorarioPorDefecto.idHorarios,
@@ -552,7 +585,7 @@ export class AsistenciaService extends BaseService {
             transaccion: Transaccion.CREAR,
             usuarioCreacion: USUARIO_SISTEMA,
             fechaCreacion: new Date(),
-            idFechaCorte: fechaCorte.id,
+            idFechaCorte: fechaCorteUsuario.id,
           })
         }
       }
@@ -1113,6 +1146,12 @@ export class AsistenciaService extends BaseService {
                 marcado: marcacion.marcacion.hora,
                 omision: false,
               })
+              if (sonSolicitudesContinuas) {
+                arrayEntradas.push({
+                  marcado: marcacion.marcacion.hora,
+                  omision: false,
+                })
+              }
             }
           }
         }
@@ -1218,20 +1257,43 @@ export class AsistenciaService extends BaseService {
             }
           })
           if (arraySalidas.length > 0) {
-            const ultimaMarcacionSalida =
-              arraySalidas[arraySalidas.length - 1].marcado
-            if (
-              !HorarioHoraService.HoraEstaEntreRango(
+            // TODO: Validar si marcó solicitud de salida antes de tiempo
+            let validarMarcacionEntrada = false
+            marcaciones.map((marcacion) => {
+              const tolerancia = HorarioHoraService.restarMinutos(
                 entradaObservacion.horaInicio,
-                entradaObservacion.horaFin,
-                ultimaMarcacionSalida
+                TOLERANCIA_SALIDA_SOLICITUD
               )
-            ) {
+              if (
+                HorarioHoraService.HoraEstaEntreRango(
+                  tolerancia,
+                  entradaObservacion.horaInicio,
+                  marcacion.marcacion.hora
+                )
+              ) {
+                validarMarcacionEntrada = true
+              }
+            })
+
+            if (validarMarcacionEntrada) {
+              const ultimaMarcacionSalida =
+                arraySalidas[arraySalidas.length - 1].marcado
+
+              if (
+                HorarioHoraService.HoraEstaEntreRango(
+                  entradaObservacion.horaInicio,
+                  entradaObservacion.horaFin,
+                  ultimaMarcacionSalida
+                )
+              ) {
+                entradaObservacion.marcacionInicio = ultimaMarcacionSalida
+              }
+
+              MarcacionOficialSolicitud.entradaObservacion.push(AusenciaType)
+            } else {
               MarcacionOficialSolicitud.entradaObservacion.push(
                 LlamadaAtencionType
               )
-            } else {
-              entradaObservacion.marcacionInicio = ultimaMarcacionSalida
             }
           }
         } else {
@@ -1301,11 +1363,19 @@ export class AsistenciaService extends BaseService {
             )
           }
         } else {
-          salidaObservacion.marcacionInicio =
-            arraySalidas[arraySalidas.length - 1].marcado
-          arrayDeMarcacionesValidasSalida.push(
-            arraySalidas[arraySalidas.length - 1].marcado
-          )
+          if (!sonSolicitudesContinuas) {
+            salidaObservacion.marcacionInicio =
+              arraySalidas[arraySalidas.length - 1].marcado
+            arrayDeMarcacionesValidasSalida.push(
+              arraySalidas[arraySalidas.length - 1].marcado
+            )
+          } else {
+            salidaObservacion.marcacionFin =
+              arraySalidas[arraySalidas.length - 1].marcado
+            arrayDeMarcacionesValidasSalida.push(
+              arraySalidas[arraySalidas.length - 1].marcado
+            )
+          }
         }
         if (arrayEntradas.length === 0) {
           if (arrayMarcacionesSalidaPeriodo.length === 0) {
@@ -1313,18 +1383,30 @@ export class AsistenciaService extends BaseService {
           }
         } else {
           this.logger.info(entradaObservacion)
+          let horaEntradaSolicitud = arrayEntradas[0].marcado
+          if (!sonSolicitudesContinuas && !salidaObservacion.marcacionFin) {
+            salidaObservacion.marcacionFin = arrayEntradas[0].marcado
+          } else {
+            horaEntradaSolicitud =
+              arraySalidas.length > 0
+                ? arraySalidas[arraySalidas.length - 1].marcado
+                : horaEntradaSolicitud
+          }
+          salidaObservacion.marcacionFin = horaEntradaSolicitud
+          arrayEntradas.push({
+            marcado: horaEntradaSolicitud,
+            omision: false,
+          })
           minutosDeAtraso =
             minutosDeAtraso +
             this.calcularMinutosDeAtrazo(
-              arrayEntradas[0].marcado,
+              horaEntradaSolicitud,
               periodo,
               salidaObservacion
             )
           if (minutosDeAtraso && minutosDeAtraso > 0) {
             salidaObservacion.atraso = minutosDeAtraso
           }
-          salidaObservacion.marcacionFin = arrayEntradas[0].marcado
-          arrayDeMarcacionesValidasSalida.push(arrayEntradas[0].marcado)
         }
       }
 
@@ -1424,6 +1506,7 @@ export class AsistenciaService extends BaseService {
 
       const arrayEntradaObservacion: ObservacionAsistencia[] = []
       const arraySalidaObservacion: ObservacionAsistencia[] = []
+
       if (arrayEntradas.length === 0 && !tieneObservacionEntrada) {
         const horasDeDiferencia = HorarioHoraService.diferenciaEntreHoras(
           periodo.entradaMaxima,
@@ -2153,7 +2236,7 @@ export class AsistenciaService extends BaseService {
           break
         }
 
-        if (solicitudResumen.justificacion?.esDescontableRefrigerio === true) {
+        if (!solicitudResumen.justificacion) {
           if (
             solicitudResumen.horaFin &&
             HorarioHoraService.esHoraValida(solicitudResumen.horaFin) &&
@@ -2198,13 +2281,18 @@ export class AsistenciaService extends BaseService {
       }
 
       if (horasDescuento >= 4) {
-        totalHorasTrabajadas = 0
+        totalHorasTrabajadas = 8 - horasDescuento
         tieneAusencia = true
         return totalHorasTrabajadas
       }
-      totalHorasTrabajadas = totalHorasTrabajadas + horasSolicitudValidas
+
+      totalHorasTrabajadas = totalHorasTrabajadas - horasSolicitudValidas
     }
     for (const periodo of periodos) {
+      const horasPeriodo = HorarioHoraService.diferenciaEntreHorasHHMM(
+        periodo.entradaMarcacion || '08:30',
+        periodo.salidaMarcacion || '16:30'
+      )
       if (
         (((periodo.entradaMarcacion !== AusenciaAsistenciaType.NO_MARCO ||
           periodo.entradaMarcacion !== null) &&
@@ -2215,7 +2303,7 @@ export class AsistenciaService extends BaseService {
           periodo.salidaMarcacion !== AusenciaAsistenciaType.FERIADO) ||
           tieneSalidaPeriodo)
       ) {
-        totalHorasTrabajadas = totalHorasTrabajadas + 4
+        totalHorasTrabajadas = totalHorasTrabajadas + horasPeriodo
       }
     }
 
@@ -2791,7 +2879,6 @@ export class AsistenciaService extends BaseService {
         transaccion,
         idUsuario
       )
-
       if (asistenciasFiltro[1] > 0) {
         const idAsistencias = asistenciasFiltro[0].map(
           (asistencia) => asistencia.id
@@ -2849,6 +2936,7 @@ export class AsistenciaService extends BaseService {
           fechaFinal = fechaHasta
         }
       } else {
+        //aqui tambien
         const fechaCorte =
           await this.fechaCorteService.obtenerFechaCorteEnCurso(
             TipoCorte.ASISTENCIA,

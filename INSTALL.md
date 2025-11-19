@@ -56,36 +56,40 @@ $ cp src/common/params/index.ts.sample src/common/params/index.ts
 $ cp ecosystem.config.js.sample ecosystem.config.js
 ```
 
-## Registar el Nuevo Sistema de Recursos Humanos - Capibara en Ciudadanía Digital
+## Registar el Sistema de Recursos Humanos - Capibara en Ciudadanía Digital
 
 Ver el manual de [registro](./CIUDADANIA_DIGITAL.md)
+
+## Registro de administradores en el sistema
+
+Los datos requeridos deberán ser registrados en el archivo `database/datos/administradores.ts`
+
+```json
+export const administradores = [
+  {
+    usuario: '',
+    correoElectronicoInstitucional: '',
+    persona: {
+      nombres: '',
+      nroDocumento: '',
+      tipoDocumento: 'CI',
+      primerApellido: '',
+      fechaNacimiento: '', // YYYY-MM-DD
+      segundoApellido: '',
+      correoElectronicoPersonal: '',
+      telefono: '',
+      genero: 'M', // M o F
+    },
+  },
+]
+
+```
+
+Posterior al registro de los datos de los administradores, se deberá continuar con el paso 'Crear y configurar la base de datos'.
 
 ## Crear y configurar la base de datos
 
 - Ver el manual de [configuración](./database/scripts/CREATE_DATABASE.md)
-
-- Editar los datos del archivo  [usuario.ts](./database/seeds/1611171041790-insert-usuarios.ts)
-
-Nota.- Esta acción **solo es para la primera vez**.
-
-Se debe cambiar lo siguiente:
-A partir de la línea 21
-
-| Propiedad | Valor |
-| --- | --- |
-| nombreUsuario | El nombre del usuario sin espacios |
-| correoElectronicoInstitucional | El nombre del usuario sin espacios |
-| nombres | Nombre de la persona|
-| tipoDocumento | TipoDocumento.CI, TipoDocumento.PASAPORTE, TipoDocumento.OTRO|
-| nroDocumento | Número de documento|
-| primerApellido | Primer Apellido |
-| segundoApellido | Segundo apellido|
-| fechaNacimiento | Fecha de nacimiento en el siguiente formato YYYY-MM-DD|
-| correoElectronicoPersonal | Correo electrónico personal|
-| telefono | Número de celular de la persona asignada|
-| genero | Genero.MASCULINO ó Genero.FEMENINO|
-
-
 - Crear registros a través de semillas en la base de datos.
 
 ```console
@@ -146,6 +150,16 @@ $ npm run test:e2e
 $ npm run test:cov
 ```
 
+## Registro de datos por defecto en la base de datos
+
+- En la instalación del sistema, se insertarán por defecto las semillas del directorio `seeds` ejecutando el comando:
+
+```console
+$ npm run setup
+```
+
+NOTA: No es necesario ejecutar las semillas adicionales del directorio `extra-seeds`.
+
 ## Comandos útiles para el modo desarrollo
 
 - Verificar la sintaxis
@@ -179,31 +193,29 @@ Por ejemplo, la URL de despliegue será: `http://localhost:3000/api/estado`
 
 ### Configuración de la base de datos
 
-| Variable                       | Valor por defecto    | Descripción                                                                                     |
-| ------------------------------ | -------------------- | ----------------------------------------------------------------------------------------------- |
-| DB_HOST                        | localhost            | Host de la base de datos.                                                                       |
-| DB_USERNAME                    | postgres             | Nombre de usuario de la base de datos.                                                          |
-| DB_PASSWORD                    | postgres             | Contraseña de la base de datos.                                                                 |
-| DB_DATABASE                    | database_db          | Nombre de la base de datos.                                                                     |
-| DB_PORT                        | 5432                 | Puerto de despliegue de la base de datos.                                                       |
-| DB_USE_SSL                     | false                | Habilita (true) o deshabilita (false) el uso de SSL en la conexión.                             |
-| DB_VERIFY_SSL                  | false                | Si está en true, verifica la autenticidad del certificado SSL del servidor.                     |
-| DB_SCHEMA                      | rrhh                 | Registra y almacena las tablas generales del sistema.                                           |
-| DB_SCHEMA_USUARIOS             | usuarios             | Registra y almacena la tabla usuarios, roles y todo lo relacionado con la autenticación.        |
-| DB_SCHEMA_GESTIONES            | gestiones            | Registra y almacena las tablas relacionadas a ficha de personas, personal eventual y gestiones. |
-| DB_SCHEMA_DOCUMENTOS           | documentos           | Registra y almacena las tablas relacionadas a documentos adjuntos y fecha de personal.          |
-| DB_SCHEMA_APROBACIONES         | usuarios             | Registra y almacena las tablas relacionadas al flujo de aprobación.                             |
-| DB_SCHEMA_ASISTENCIAS          | asistencias          | Registra y almacena las tablas relacionadas al control de asistencia.                           |
-| DB_SCHEMA_APROBACIONES         | aprobaciones         | Registra y almacena las tablas relacionadas al flujo de aprobación.                             |
-| DB_SCHEMA_SOLICITUDES_SALIDAS  | solicitudes_salidas  | Registra y almacena tablas de las solicitudes de salidas, compensaciones y omisiones.           |
-| DB_SCHEMA_COMISIONES_OFICIALES | comisiones_oficiales | Registra y almacena tablas de las comisiones oficiales e informes de viajes.                    |
-| DB_SCHEMA_PARAMETRICAS         | parametricas         | Registra y almacena tablas de tipo paramétricas.                                                |
+| Variable                      | Valor por defecto   | Descripción                                                                                     |
+| ----------------------------- | ------------------- | ----------------------------------------------------------------------------------------------- |
+| DB_HOST                       | localhost           | Host de la base de datos.                                                                       |
+| DB_USERNAME                   | postgres            | Nombre de usuario de la base de datos.                                                          |
+| DB_PASSWORD                   | postgres            | Contraseña de la base de datos.                                                                 |
+| DB_DATABASE                   | database            | Nombre de la base de datos.                                                                     |
+| DB_PORT                       | 5432                | Puerto de despliegue de la base de datos.                                                       |
+| DB_USE_SSL                    | false               | Habilita (true) o deshabilita (false) el uso de SSL en la conexión.                             |
+| DB_VERIFY_SSL                 | false               | Si está en true, verifica la autenticidad del certificado SSL del servidor.                     |
+| DB_SCHEMA                     | rrhh                | Registra y almacena las tablas generales del sistema.                                           |
+| DB_SCHEMA_USUARIOS            | usuarios            | Registra y almacena la tabla usuarios, roles y todo lo relacionado con la autenticación.        |
+| DB_SCHEMA_GESTIONES           | gestiones           | Registra y almacena las tablas relacionadas a ficha de personas, personal eventual y gestiones. |
+| DB_SCHEMA_DOCUMENTOS          | documentos          | Registra y almacena las tablas relacionadas a documentos adjuntos y fecha de personal.          |
+| DB_SCHEMA_ASISTENCIAS         | asistencias         | Registra y almacena las tablas relacionadas al control de asistencia.                           |
+| DB_SCHEMA_APROBACIONES        | aprobaciones        | Registra y almacena las tablas relacionadas al flujo de aprobación.                             |
+| DB_SCHEMA_SOLICITUDES_SALIDAS | solicitudes_salidas | Registra y almacena tablas de las solicitudes de salidas, compensaciones y omisiones.           |
+| DB_SCHEMA_PARAMETRICAS        | parametricas        | Registra y almacena tablas de tipo paramétricas.                                                |
 
 ### Seleccionar servicios para el sistema
 
-| Variable                 | Valor por defecto | Descripción                                                                                   |
-| ------------------------ | ----------------- | --------------------------------------------------------------------------------------------- |
-| CONFIGURACION_APLICACION | CIUDADANIA        | El tipo de registro de usuario se define segun los siguientes tipos: CIUDADANIA, SEGIP o BASE |
+| Variable                 | Valor por defecto | Descripción                                                                            |
+| ------------------------ | ----------------- | -------------------------------------------------------------------------------------- |
+| CONFIGURACION_APLICACION | CIUDADANIA        | El tipo de registro de usuario se define segun los siguientes tipos: CIUDADANIA o BASE |
 
 ### Configurar la aplicación
 
@@ -234,9 +246,20 @@ Por ejemplo, la URL de despliegue será: `http://localhost:3000/api/estado`
 | ACTUALIZAR_FICHA_ASISTENCIA | 59 23 \* \* \*    | Actualiza el estado de las marcaciones de asistencia de los de usuarios, su ejecución diaria por defecto es a las 23:59.        |
 | INACTIVAR_INTERINATOS       | 59 23 \* \* \*    | Inactiva las asignaciones de Interinatos cuya fecha fin ha pasado, su ejecución es a las 23:59.                                 |
 
+### Configurar el servicio de verificador aprobación de documento
+
+- Verifica si un documento está aprobado en Ciudadanía Digital
+
+| Variable                       | Valor por defecto | Descripción                                                                                   |
+| ------------------------------ | ----------------- | --------------------------------------------------------------------------------------------- |
+| CD_APROBACION_URL              |                   | Servicio para la aprobación de un documento con Ciudadanía Digital.                           |
+| CD_APROBACION_TOKEN            |                   | Token para el consumo del servicio para la aprobación de un documento con Ciudadanía Digital. |
+| CD_APROBACION_VERIFICACION_URL |                   | Servicio para la verificación de aprobación de un documento con Ciudadanía Digital.           |
+| TOKEN_SECRET_KEY               |                   | Asignar un valor alfanumérico de 32 caracteres de longitud                                    |
+
 ### Configurar el servicio de verificador de firma
 
-- Sirve para verificar si un doc esta firmado digitalmente
+- Verifica si un documento está firmado digitalmente
 
 | Variable               | Valor por defecto | Descripción                                                                                                   |
 | ---------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------- |

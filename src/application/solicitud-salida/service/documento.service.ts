@@ -3,6 +3,7 @@ import {
   BadRequestException,
   Inject,
   Injectable,
+  NotFoundException,
   PreconditionFailedException,
   StreamableFile,
 } from '@nestjs/common'
@@ -25,6 +26,7 @@ import { TextService } from '../../../common/lib/text.service'
 import { IAprobacionRequestDto } from '../../../core/external-services/ciudadania-digital/aprobacion/types'
 import {
   EstadoDocumentos,
+  SIGLA_ENTIDAD,
   TipoCorte,
   TipoDocumentoCD,
   TiposDocumento,
@@ -39,6 +41,7 @@ import { FechaCorteRepository } from '../../../application/control-asistencia/re
 import { FechaCorteEstado } from '../../../application/control-asistencia/entity/fecha-corte.entity'
 import { FiltroListaReportePersona } from '../../../application/reportes/dto/personal.dto'
 import { FiltrosListaReportesBoletas } from '../../../application/control-asistencia/dto/asistencia.dto'
+import { DatosDocumentoAprobacionDto } from '../dto/datos-documento-aprobacion.dto'
 
 @Injectable()
 export class DocumentoService extends BaseService {
@@ -126,7 +129,7 @@ export class DocumentoService extends BaseService {
     if (
       !this.archivoService.existeArchivoFisico(directorio, documento.nombre)
     ) {
-      throw new Error(Messages.DOCUMENT_NOT_FOUND)
+      throw new NotFoundException(Messages.DOCUMENT_NOT_FOUND)
     }
     const fileStream = this.archivoService.leerArchivo(
       directorio,
@@ -248,13 +251,14 @@ export class DocumentoService extends BaseService {
     if (!documentoBase64) {
       throw new EntityNotFoundException(Messages.DOCUMENT_NOT_FOUND)
     }
-    const _aprobacion = await this.aprobarDocumentoCiudadaniaBase64(
-      documentoBase64,
-      token,
-      onlyCreate
-    )
-    if (_aprobacion.finalizado) {
-      const _chunks = _aprobacion.link.split('/')
+    const datosDocumentoAprobado: DatosDocumentoAprobacionDto =
+      await this.aprobarDocumentoCiudadaniaBase64(
+        documentoBase64,
+        token,
+        onlyCreate
+      )
+    if (datosDocumentoAprobado.finalizado) {
+      const _chunks = datosDocumentoAprobado.link.split('/')
       const requestUuid = _chunks[_chunks.length - 1]
       documento.requestUuid = requestUuid
 
@@ -267,7 +271,7 @@ export class DocumentoService extends BaseService {
         usuarioAuditoria
       )
     }
-    return _aprobacion
+    return datosDocumentoAprobado
   }
 
   async aprobarDocumentoCiudadaniaBase64(
@@ -275,9 +279,12 @@ export class DocumentoService extends BaseService {
     token: string,
     onlyCreate: string
   ) {
-    this.logger.debug('Aprobación de documento')
-
-    let _aprobacion
+    const tituloDocumentoAprobado = `Sistema Capibara ${SIGLA_ENTIDAD}`
+    let datosDocumentoAprobado: DatosDocumentoAprobacionDto = {
+      link: '',
+      estadoProceso: '',
+      finalizado: false,
+    }
     const hashDocumento = sha256(documentoBase64)
     const codigoTramite = TextService.generateUuid()
     const tipoDocumento = TipoDocumentoCD.PDF
@@ -288,17 +295,16 @@ export class DocumentoService extends BaseService {
         documento: documentoBase64 as string,
         hashDocumento,
         idTramite: codigoTramite,
-        descripcion: `Aprobación documento ${codigoTramite}`,
+        descripcion: tituloDocumentoAprobado + ' - ' + codigoTramite,
         token,
       }
 
-      _aprobacion =
+      datosDocumentoAprobado =
         await this.ciudadaniaDigitalService.solicitarAprobacionDocumento(
           dataAprobacion
         )
-      this.logger.info('_aprobacion', _aprobacion)
     }
-    return _aprobacion
+    return datosDocumentoAprobado
   }
 
   async verificarDocumento(directorio: string | null, nombre: string) {
@@ -322,12 +328,12 @@ export class DocumentoService extends BaseService {
     notificacion: NotificacionDto,
     usuario: string
   ): Promise<void> {
-    this.logger.info(
-      `[Notificacion Ciudadania Digital] ${JSON.stringify(notificacion)}`
-    )
-
     const { codigoOperacion, transaction_id, requestUuid, aceptado } =
       notificacion
+
+    this.logger.info(
+      `Ciudadanía Digital ha notificado la aprobación del documento requestUuid: ${requestUuid}.`
+    )
 
     const documento = await this.documentoRepository.obtenerPorRequestUuid(
       requestUuid
@@ -335,7 +341,7 @@ export class DocumentoService extends BaseService {
 
     if (!documento) {
       throw new PreconditionFailedException(
-        `El documento (requestUuid: ${requestUuid}) notificado por Ciudadania Digital no esta registrado.`
+        `El documento (requestUuid: ${requestUuid}) notificado por Ciudadanía Digital no está registrado.`
       )
     }
 
@@ -343,8 +349,9 @@ export class DocumentoService extends BaseService {
       aprobadoCiudadaniaDigital: aceptado ? true : false,
       uuidBlockchain: codigoOperacion,
       transactionCode: transaction_id,
-      estado: aceptado ? DocumentoEstado.APROBADO_CD : DocumentoEstado.CERRADO,
+      estado: aceptado ? DocumentoEstado.CERRADO : DocumentoEstado.CREADO,
     }
+
     await this.documentoRepository.actualizar(documento.id, datos, usuario)
 
     if (documento.idFechaCorte && aceptado) {
@@ -353,7 +360,7 @@ export class DocumentoService extends BaseService {
       )
       if (!fechaCorte) {
         throw new PreconditionFailedException(
-          `No se encontro la fecha de corte relacionado al documento.`
+          `No se encontró la fecha de corte relacionado al documento.`
         )
       }
       if (fechaCorte.tipo !== TipoCorte.ASISTENCIA) {
@@ -603,6 +610,18 @@ export class DocumentoService extends BaseService {
       idFechaCorte,
       tipoReporte
     )
+  }
+
+  async verificarFechaCorteExistente(
+    idFechaCorte: string,
+    tipoReporte: string
+  ) {
+    const verificarDocumento =
+      await this.documentoRepository.verificarFechaCorteExistente(
+        idFechaCorte,
+        tipoReporte
+      )
+    return !!verificarDocumento
   }
 
   async obtenerDocumentosPorIdSolicitudSalida(idSolicitudSalida: string) {

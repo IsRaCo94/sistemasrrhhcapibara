@@ -74,7 +74,7 @@ export class CasRepository {
       })
       .take(limite)
       .skip(saltar)
-      .orderBy('cas.id', 'DESC')
+      .orderBy('cas.id', 'ASC')
     return await query.getManyAndCount()
   }
 
@@ -153,7 +153,7 @@ export class CasRepository {
       .andWhere('cas.estado != :estado', {
         estado: EstadosCas.ELIMINADO,
       })
-      .orderBy('cas.id', 'DESC')
+      .orderBy('cas.id', 'ASC')
     return await query.getManyAndCount()
   }
 

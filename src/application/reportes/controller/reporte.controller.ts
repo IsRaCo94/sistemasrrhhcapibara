@@ -8,7 +8,9 @@ import {
   Post,
   Query,
   Req,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common'
 import { ApiOperation, ApiTags } from '@nestjs/swagger'
 import { BaseController } from '../../../common/base/base-controller'
@@ -24,6 +26,7 @@ import {
   FiltrosListaReportesAsistencia,
   FiltrosListaReportesBoletas,
   FiltrosListaReportesRefrigerio,
+  GuardarConsolidadoReporteDto,
 } from '../../control-asistencia/dto/asistencia.dto'
 import { ReporteRefrigerioService } from '../services/reporte-refrigerio.service'
 import { TipoCorte } from '../../../common/constants'
@@ -41,6 +44,8 @@ import {
   FiltroReportePersonalDto,
 } from '../dto/personal.dto'
 import { ReportePersonalService } from '../services/reporte-personal.service'
+import { FileInterceptor } from '@nestjs/platform-express'
+import { pdfFileFilter } from 'src/common/utils/file-upload.utils'
 
 @ApiTags('Reporte')
 @Controller('reporte')
@@ -142,6 +147,25 @@ export class ReporteController extends BaseController {
         crearReporteDto
       )
     return this.successCreate(reportes)
+  }
+
+  @ApiOperation({ summary: 'Guardar consolidado de reporte ' })
+  @Post('guardar-consolidado')
+  @UseInterceptors(
+    FileInterceptor('archivo', {
+      fileFilter: pdfFileFilter,
+      limits: { fileSize: 5 * 1024 * 1024 },
+    })
+  )
+  async guardarConsolidado(
+    @UploadedFile() archivo: Express.Multer.File,
+    @Body() datos: GuardarConsolidadoReporteDto
+  ) {
+    const respuesta = await this.reporteService.guardarConsolidadoReporte(
+      archivo,
+      datos
+    )
+    return this.success(respuesta)
   }
 
   @ApiOperation({ summary: 'Guardar reportes de boletas de salida' })
@@ -334,7 +358,7 @@ export class ReporteController extends BaseController {
     return base64
   }
 
-  @ApiOperation({ summary: 'Guardar reportes consolidado refrigerio' })
+  @ApiOperation({ summary: 'Guardar reportes consolidado vacaciones' })
   @Post('consolidado-saldo-vacaciones')
   async crearReportesConsolidadoSaldoVacaciones(
     @Req() req: Request,

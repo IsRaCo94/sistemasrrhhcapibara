@@ -46,29 +46,33 @@ export class EntidadService extends BaseService {
   }
 
   async obtenerLogoBase64() {
-    const dataEntidad: EntidadLogoDto[] =
+    const entidad: EntidadLogoDto = (
       await this.entidadRepositorio.listarEntidades()
-    const entidad = dataEntidad[0] ?? null
+    )[0]
 
-    if (process.env.STORAGE_NFS_FOTOS_PATH && entidad.logo !== '') {
+    if (
+      process.env.STORAGE_NFS_FOTOS_PATH &&
+      entidad &&
+      entidad.logo !== '' &&
+      entidad.documento?.nombre
+    ) {
       const logoBase64 = await this.documentoService.obtenerPorNombreBase64(
-        entidad.documento.nombre,
+        entidad?.documento?.nombre,
         process.env.STORAGE_NFS_FOTOS_PATH
       )
 
-      let imagenMensajeSinLogo: string | undefined | null
+      let pixelBlanco: string | undefined | null
 
       if (!logoBase64) {
         const rutaImagen = path.join(__dirname, '../../../assets/img/')
-        imagenMensajeSinLogo =
-          await this.documentoService.obtenerPorNombreBase64Assets(
-            'imagenMensajeSinLogo.png',
-            rutaImagen
-          )
+        pixelBlanco = await this.documentoService.obtenerPorNombreBase64Assets(
+          'pixel-blanco.png',
+          rutaImagen
+        )
       }
 
       const imagen = await this.archivoServicio.redimensionarImagenBase64(
-        logoBase64 ? logoBase64 : imagenMensajeSinLogo,
+        logoBase64 ? logoBase64 : pixelBlanco,
         300,
         300,
         {

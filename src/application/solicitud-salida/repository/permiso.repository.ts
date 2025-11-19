@@ -336,4 +336,31 @@ export class PermisoRepository {
       .andWhere('id IN (:...justificaciones)', { justificaciones })
       .execute()
   }
+
+  async listarPermisosRefrigerio() {
+    const query = this.dataSource
+      .getRepository(Permiso)
+      .createQueryBuilder('permiso')
+      .leftJoinAndSelect('permiso.permisoJustificacion', 'permisoJustificacion')
+      .leftJoinAndSelect('permisoJustificacion.justificacion', 'justificacion')
+      .select([
+        'permiso.id',
+        'permiso.sigla',
+        'permiso.nombre',
+        'permisoJustificacion.id',
+        'justificacion.id',
+        'justificacion.nombre',
+        'justificacion.esDescontableRefrigerio',
+      ])
+      .orderBy('permiso.nombre', Order.ASC)
+      .where('permiso.estado = :estado', { estado: Status.ACTIVE })
+      .andWhere(
+        'justificacion.esDescontableRefrigerio = :esDescontableRefrigerio',
+        {
+          esDescontableRefrigerio: false,
+        }
+      )
+
+    return await query.getMany()
+  }
 }

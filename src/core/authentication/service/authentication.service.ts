@@ -29,6 +29,7 @@ import { ExternalServiceException } from '../../../common/exceptions/external-se
 import { TokensProcesadosRepository } from '../repository/tokensProcesados.repository'
 import { PaginacionQueryDto } from 'src/common/dto/paginacion-query.dto'
 import { CryptoService } from './cifrarToken.service'
+import { RolEnum } from 'src/core/authorization/rol.enum'
 
 @Injectable()
 export class AuthenticationService extends BaseService {
@@ -225,13 +226,19 @@ export class AuthenticationService extends BaseService {
       }
     }
 
-    const { estado, persona: datosPersona } = respuesta
+    const { estado, persona: datosPersona, usuarioRol } = respuesta
 
-    if (estado === Status.INACTIVE) {
+    const tieneRolCiudadanoDigital = usuarioRol.some(
+      (usuarioRol) =>
+        usuarioRol.rol.rol === RolEnum.CIUDADANO_DIGITAL &&
+        usuarioRol.estado === Status.ACTIVE
+    )
+
+    if (estado === Status.INACTIVE && !tieneRolCiudadanoDigital) {
       throw new UnauthorizedException(Messages.INACTIVE_USER)
     }
 
-    if (estado === Status.DELETE) {
+    if (estado !== Status.NEW_USER && tieneRolCiudadanoDigital) {
       throw new UnauthorizedException(Messages.DELETE_USER)
     }
 

@@ -1,7 +1,6 @@
 import {
   Body,
   Controller,
-  Delete,
   Get,
   Param,
   Patch,
@@ -23,7 +22,7 @@ import {
   TipoEstudioAcademico,
 } from '../../../common/constants'
 import { pdfFilter } from '../../../common/utils/file-upload.utils'
-import { CrearEstudioAcademicoDto } from '../dto/estudios-academicos.dto'
+import { CrearEditarEstudioAcademicoDto } from '../dto/estudios-academicos.dto'
 import { EstudiosAcademicosService } from '../services/estudios-academicos.service'
 import { ParamIdDto } from '../../../common/dto/params-id.dto'
 import { PaginacionQueryDto } from '../../../common/dto/paginacion-query.dto'
@@ -91,7 +90,7 @@ export class EstudiosAcademicosController extends BaseController {
     @UploadedFile() adjunto: Express.Multer.File,
     @Param() param: ParamIdDto,
     @Req() req,
-    @Body() estudioAcademicoDto: CrearEstudioAcademicoDto
+    @Body() estudioAcademicoDto: CrearEditarEstudioAcademicoDto
   ) {
     const { id } = param
     const usuarioAuditoria = this.getUser(req)
@@ -122,13 +121,13 @@ export class EstudiosAcademicosController extends BaseController {
     @UploadedFile() adjunto: Express.Multer.File,
     @Param() param: ParamIdDto,
     @Req() req,
-    @Body() estudioAcademicoDto: CrearEstudioAcademicoDto
+    @Body() estudioAcademicoDto: CrearEditarEstudioAcademicoDto
   ) {
     const { id } = param
     const usuarioAuditoria = this.getUser(req)
     const rolToken = this.getRol(req)
     const resultado =
-      await this.estudiosAcademicosService.EditarEstudiosAcademicos(
+      await this.estudiosAcademicosService.editarEstudiosAcademicos(
         id,
         estudioAcademicoDto,
         adjunto,
@@ -149,20 +148,6 @@ export class EstudiosAcademicosController extends BaseController {
       await this.estudiosAcademicosService.cambiarEstadoEstudioAcademico(
         id,
         usuarioAuditoria
-      )
-    return resultado
-  }
-
-  @Delete('/eliminar/:id')
-  async eliminarEstudiosAcademicos(@Req() req, @Param() param: ParamIdDto) {
-    const { id } = param
-    const usuarioAuditoria = this.getUser(req)
-    const rolToken = this.getRol(req)
-    const resultado =
-      await this.estudiosAcademicosService.eliminarEstudiosAcademicos(
-        id,
-        usuarioAuditoria,
-        rolToken
       )
     return resultado
   }

@@ -34,7 +34,6 @@ export const UsuarioEstado = {
   CREATE: Status.CREATE,
   PENDING: Status.PENDING,
   NEW_USER: Status.NEW_USER,
-  DELETE: Status.DELETE,
 }
 
 @Check(UtilService.buildStatusCheck(UsuarioEstado))

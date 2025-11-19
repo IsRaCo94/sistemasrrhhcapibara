@@ -1,15 +1,30 @@
+<div align="center">
+  <div>
+    <img src="docs/imagenes/capibara-logo.png" />
+  </div>
+  <div style="margin-top: 8px">
+    <a href="./">
+      <img
+        src="https://img.shields.io/badge/version-1.41.0_rc-blue"
+        alt="Versión"
+      />
+    </a>
+    <a href="./">
+      <img
+        src="https://img.shields.io/badge/type-TypeScript-green"
+        alt="Versión"
+      />
+    </a>
+    <a href="./LICENSE">
+      <img
+        src="https://img.shields.io/static/v1?label=license&message=LPG%20-%20Bolivia&color=green"
+        alt="Licencia: LPG - Bolivia"
+      />
+    </a>
+  </div>
+</div>
+
 # Sistema de Recursos Humanos - Capibara
-
-![capibara-logo](docs/imagenes/capibara-logo.png)
-
-<p>
-  <a href="./">
-    <img src="https://img.shields.io/badge/version-v1.6.1-blue" alt="Versión">
-  </a>
-  <a href="LICENSE">
-      <img src="https://img.shields.io/static/v1?label=license&message=LPG%20-%20Bolivia&color=green" alt="Licencia: LPG - Bolivia"/>
-  </a>
-</p>
 
 ## Funcionalidades
 
@@ -53,18 +68,17 @@
 
 ## Recursos, herramientas y servicios externos
 
-| Componente                               | Descripción                                                                                                        |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Contrastación                            | Servicio para la constrastación de datos de una persona en el Servicio General de Identificación Personal (SEGIP). |
-| Ciudadania Digital v3                    | Servicio para la autenticación de un usuario en el sistema a través de la plataforma de Ciudadanía Digital.        |
-| Reporteador Carbone                      | Servicio para la creación de reportes en formato pdf y formato csv.                                                |
-| Reporteador Wkhtmltopdf                  | Servicio para la creación de reportes en formato pdf.                                                              |
-| Verificar documento firmado digitalmente | Servicio para la verificación de firma digital en archivos con extensión pdf.                                      |
-| Sincronización de organigrama            | Servicio para la sincronización de organigramas en el Sistema Capibara a través del Sistema Wara.                  |
-| Lectores Biométricos Agetic              | Servicio para el registro de huellas y recuperación de marcaciones de asistencia desde dispositivos AGETIC.        |
-| Componente de Comunicación Zkteco        | Servicio para la captura de huellas dactilares y lectura de marcaciones desde dispositivos biométricos ZKTeco.     |
-| Mensajería                               | Servicio para el envío de correos electronicos.                                                                    |
-| Servicio externo para Feriados           | Servicio para la obtención de los feriados nacionales y mundiales.                                                 |
+| Componente                               | Descripción                                                                                                    |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Ciudadania Digital v3                    | Servicio para la autenticación de un usuario en el sistema a través de la plataforma de Ciudadanía Digital.    |
+| Reporteador Carbone                      | Servicio para la creación de reportes en formato pdf y formato csv.                                            |
+| Reporteador Wkhtmltopdf                  | Servicio para la creación de reportes en formato pdf.                                                          |
+| Verificar documento firmado digitalmente | Servicio para la verificación de firma digital en archivos con extensión pdf.                                  |
+| Sincronización de organigrama            | Servicio para la sincronización de organigramas en el Sistema Capibara a través del Sistema Wara.              |
+| Lectores Biométricos Agetic              | Servicio para el registro de huellas y recuperación de marcaciones de asistencia desde dispositivos AGETIC.    |
+| Componente de Comunicación Zkteco        | Servicio para la captura de huellas dactilares y lectura de marcaciones desde dispositivos biométricos ZKTeco. |
+| Mensajería                               | Servicio para el envío de correos electronicos.                                                                |
+| Servicio externo para Feriados           | Servicio para la obtención de los feriados nacionales y mundiales.                                             |
 
 ## Documentación
 

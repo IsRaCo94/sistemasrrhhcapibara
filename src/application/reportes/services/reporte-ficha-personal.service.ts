@@ -208,7 +208,9 @@ export class ReporteFichaPersonalService extends BaseService {
           estudio.fechaEmision
         ),
         nombreEstablecimiento: estudio.institucion,
-        horasAcademicas: estudio.horasAcademicas ? estudio.horasAcademicas : 0,
+        horasAcademicas: estudio.horasAcademicas
+          ? estudio.horasAcademicas
+          : '0',
       })
     }
 

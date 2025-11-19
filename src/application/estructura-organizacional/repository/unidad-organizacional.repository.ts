@@ -160,6 +160,7 @@ export class UnidadOrganizacionalRepository {
       .leftJoinAndSelect('unidad_organizacional.padre', 'padre')
       .leftJoinAndSelect('unidad_organizacional.regional', 'regional')
       .leftJoinAndSelect('unidad_organizacional.gestion', 'gestion')
+      .leftJoinAndSelect('unidad_organizacional.nivel', 'nivel')
       .leftJoinAndSelect(
         'unidad_organizacional.puestos',
         'puestos',
@@ -193,6 +194,9 @@ export class UnidadOrganizacionalRepository {
         'unidad_organizacional.idGestion',
         'unidad_organizacional.estado',
         'unidad_organizacional.esUnidadRecursosHumanos',
+        'nivel.id',
+        'nivel.nombre',
+        'nivel.grado',
         'regional.id',
         'regional.nombre',
         'regional.color',
@@ -212,6 +216,7 @@ export class UnidadOrganizacionalRepository {
         'unidadOrganizacionalComision.sigla',
         'usuario.id',
         'usuario.correoElectronicoInstitucional',
+        'usuario.nombreUsuario',
         'persona.id',
         'persona.nombres',
         'persona.primerApellido',

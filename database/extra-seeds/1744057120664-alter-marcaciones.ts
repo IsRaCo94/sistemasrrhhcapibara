@@ -3,20 +3,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm'
 export class AlterMarcaciones1744057120664 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`
-      ALTER TABLE ${process.env.DB_SCHEMA_ASISTENCIAS}.marcaciones ADD COLUMN id_biometrico BIGINT;
-    `)
-
-    await queryRunner.query(`
-      UPDATE
-        ${process.env.DB_SCHEMA_ASISTENCIAS}.marcaciones m
-      SET
-        id_biometrico = (
-        SELECT
-          COALESCE(b.id, NULL)
-        FROM
-          ${process.env.DB_SCHEMA_ASISTENCIAS}.biometricos b
-        WHERE
-          m.biometrico ILIKE '%' || b.nombre || '%'  LIMIT 1);
+      ALTER TABLE ${process.env.DB_SCHEMA_ASISTENCIAS}.marcaciones ADD COLUMN IF NOT EXISTS id_biometrico BIGINT;
     `)
 
     await queryRunner.query(`
@@ -24,15 +11,16 @@ export class AlterMarcaciones1744057120664 implements MigrationInterface {
         ${process.env.DB_SCHEMA_ASISTENCIAS}.marcaciones
       SET
         id_biometrico = (
-        SELECT
-          id
-        FROM
-          ${process.env.DB_SCHEMA_ASISTENCIAS}.biometricos
-        WHERE
-          nombre ILIKE '%fndr%'
-        ORDER BY
-          id
-        LIMIT 1)
+          SELECT
+            id
+          FROM
+            ${process.env.DB_SCHEMA_ASISTENCIAS}.biometricos
+          WHERE
+            nombre ILIKE '%fndr%'
+          ORDER BY
+            id
+          LIMIT 1
+        )
       WHERE
         id_biometrico IS NULL;
     `)
@@ -42,13 +30,14 @@ export class AlterMarcaciones1744057120664 implements MigrationInterface {
         ${process.env.DB_SCHEMA_ASISTENCIAS}.marcaciones
       SET
         id_biometrico = (
-        SELECT
-          id
-        FROM
-          ${process.env.DB_SCHEMA_ASISTENCIAS}.biometricos
-        ORDER BY
-          id
-        LIMIT 1)
+          SELECT
+            id
+          FROM
+            ${process.env.DB_SCHEMA_ASISTENCIAS}.biometricos
+          ORDER BY
+            id
+          LIMIT 1
+        )
       WHERE
         id_biometrico IS NULL;
     `)
@@ -58,7 +47,7 @@ export class AlterMarcaciones1744057120664 implements MigrationInterface {
     `)
 
     await queryRunner.query(`
-      ALTER TABLE ${process.env.DB_SCHEMA_ASISTENCIAS}.marcaciones DROP COLUMN biometrico;
+      ALTER TABLE ${process.env.DB_SCHEMA_ASISTENCIAS}.marcaciones DROP COLUMN IF EXISTS biometrico;
     `)
 
     await queryRunner.query(`

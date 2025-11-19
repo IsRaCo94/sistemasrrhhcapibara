@@ -8,7 +8,7 @@ export class AlterBiometricos1743010685365 implements MigrationInterface {
 
     await queryRunner.query(`
       ALTER TABLE ${process.env.DB_SCHEMA_ASISTENCIAS}.biometricos 
-      ADD COLUMN tipo tipos_biometricos_enum 
+      ADD COLUMN IF NOT EXISTS tipo tipos_biometricos_enum 
       CHECK (tipo IN ('AGETIC','ZKTECO'));
     `)
 
@@ -41,7 +41,7 @@ export class AlterBiometricos1743010685365 implements MigrationInterface {
     `)
 
     await queryRunner.query(`
-      ALTER TABLE ${process.env.DB_SCHEMA_ASISTENCIAS}.biometricos ADD COLUMN puerto INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE ${process.env.DB_SCHEMA_ASISTENCIAS}.biometricos ADD COLUMN IF NOT EXISTS puerto INTEGER NOT NULL DEFAULT 0;
     `)
 
     await queryRunner.query(`
