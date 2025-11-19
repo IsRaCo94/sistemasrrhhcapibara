@@ -43,11 +43,16 @@ import FormInputFileVerificacion, {
 import EventNoteIcon from '@mui/icons-material/EventNote'
 import AttachFileIcon from '@mui/icons-material/AttachFile'
 import ListAltIcon from '@mui/icons-material/ListAlt'
+import {
+  obtenerNombreTurnoHorario,
+  verificarCamposParaMostrar,
+} from '../utils/utilidades'
 export interface DetallePermisoType {
   permiso: PermisoCRUDType
   flujoAprobacion: FlujoAprobacionType
   accionCorrecta: () => void
   accionCancelar: () => void
+  esDirectorAi: boolean
 }
 interface TabPanelProps {
   children?: ReactNode
@@ -61,6 +66,7 @@ export const ModalAnulacionPermiso = ({
   flujoAprobacion,
   accionCorrecta,
   accionCancelar,
+  esDirectorAi,
 }: DetallePermisoType) => {
   const { estaAutenticado } = useAuth()
   const { sesionPeticion } = useSession()
@@ -185,6 +191,12 @@ export const ModalAnulacionPermiso = ({
       return JSON.stringify({
         idAsignacionPuestoPara: `${permiso.idAsignacionPuestoPara}`,
       })
+    } else {
+      if (esDirectorAi) {
+        return JSON.stringify({
+          idAsignacionPuestoPara: flujoAprobacion?.para[0].id,
+        })
+      }
     }
   }
   const guardarActualizarSolicitudSalida = async (
@@ -306,7 +318,7 @@ export const ModalAnulacionPermiso = ({
   const [configuracionArchivo, setConfiguracionArchivo] =
     useState<ParametroArchivoType>()
 
-  const obtenerCantidadTamañoArchivo = async () => {
+  const obtenerCantidadTamanioArchivo = async () => {
     try {
       const respuesta = await sesionPeticion({
         url: `${Constantes.baseUrl}/parametros/adjuntos`,
@@ -487,42 +499,65 @@ export const ModalAnulacionPermiso = ({
                   </Typography>
                 </TableCell>
               )}
-              <TableCell>
-                <Typography
-                  variant="subtitle2"
-                  color={'text.secondary'}
-                  sx={{
-                    fontSize: {
-                      xs: '0.75rem',
-                      sm: '0.75rem',
-                      md: '0.75rem',
-                      lg: '0.80rem',
-                      xl: '0.80rem',
-                    },
-                    textTransform: 'none',
-                  }}
-                >
-                  Hora inicio
-                </Typography>
-              </TableCell>
-              <TableCell>
-                <Typography
-                  variant="subtitle2"
-                  color={'text.secondary'}
-                  sx={{
-                    fontSize: {
-                      xs: '0.75rem',
-                      sm: '0.75rem',
-                      md: '0.75rem',
-                      lg: '0.80rem',
-                      xl: '0.80rem',
-                    },
-                    textTransform: 'none',
-                  }}
-                >
-                  Hora fin
-                </Typography>
-              </TableCell>
+              {!verificarCamposParaMostrar(permiso) ? (
+                <>
+                  <TableCell>
+                    <Typography
+                      variant="subtitle2"
+                      color={'text.secondary'}
+                      sx={{
+                        fontSize: {
+                          xs: '0.75rem',
+                          sm: '0.75rem',
+                          md: '0.75rem',
+                          lg: '0.80rem',
+                          xl: '0.80rem',
+                        },
+                        textTransform: 'none',
+                      }}
+                    >
+                      Hora inicio
+                    </Typography>
+                  </TableCell>
+                  <TableCell>
+                    <Typography
+                      variant="subtitle2"
+                      color={'text.secondary'}
+                      sx={{
+                        fontSize: {
+                          xs: '0.75rem',
+                          sm: '0.75rem',
+                          md: '0.75rem',
+                          lg: '0.80rem',
+                          xl: '0.80rem',
+                        },
+                        textTransform: 'none',
+                      }}
+                    >
+                      Hora fin
+                    </Typography>
+                  </TableCell>
+                </>
+              ) : (
+                <TableCell>
+                  <Typography
+                    variant="subtitle2"
+                    color={'text.secondary'}
+                    sx={{
+                      fontSize: {
+                        xs: '0.75rem',
+                        sm: '0.75rem',
+                        md: '0.75rem',
+                        lg: '0.80rem',
+                        xl: '0.80rem',
+                      },
+                      textTransform: 'none',
+                    }}
+                  >
+                    Horario
+                  </Typography>
+                </TableCell>
+              )}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -554,16 +589,26 @@ export const ModalAnulacionPermiso = ({
                           ) ?? '-'}
                         </Typography>
                       </TableCell>
-                      <TableCell>
-                        <Typography variant="subtitle2">
-                          {horaDinamica?.horaInicio?.toString() ?? '-'}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Typography variant="subtitle2">
-                          {horaDinamica?.horaFin?.toString() ?? '-'}
-                        </Typography>
-                      </TableCell>
+                      {!verificarCamposParaMostrar(permiso) ? (
+                        <>
+                          <TableCell>
+                            <Typography variant="subtitle2">
+                              {horaDinamica?.horaInicio?.toString() ?? '-'}
+                            </Typography>
+                          </TableCell>
+                          <TableCell>
+                            <Typography variant="subtitle2">
+                              {horaDinamica?.horaFin?.toString() ?? '-'}
+                            </Typography>
+                          </TableCell>
+                        </>
+                      ) : (
+                        <TableCell>
+                          <Typography variant="subtitle2">
+                            {horaDinamica?.turnoPeriodo ?? '-'}
+                          </Typography>
+                        </TableCell>
+                      )}
                     </TableRow>
                   ))}
                 </>
@@ -579,14 +624,26 @@ export const ModalAnulacionPermiso = ({
                         )}`}
                       </Typography>
                     </TableCell>
-                    <TableCell>
-                      <Typography variant="subtitle2">
-                        {f.horaInicio}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="subtitle2">{f.horaFin}</Typography>
-                    </TableCell>
+                    {!verificarCamposParaMostrar(permiso) ? (
+                      <>
+                        <TableCell>
+                          <Typography variant="subtitle2">
+                            {f.horaInicio}
+                          </Typography>
+                        </TableCell>
+                        <TableCell>
+                          <Typography variant="subtitle2">
+                            {f.horaFin}
+                          </Typography>
+                        </TableCell>
+                      </>
+                    ) : (
+                      <TableCell>
+                        <Typography variant="subtitle2">
+                          {obtenerNombreTurnoHorario(f.turnoPeriodo)}
+                        </Typography>
+                      </TableCell>
+                    )}
                   </TableRow>
                 )
               })}
@@ -841,7 +898,7 @@ export const ModalAnulacionPermiso = ({
   }, [nombreArchivo])
 
   useEffect(() => {
-    obtenerCantidadTamañoArchivo()
+    obtenerCantidadTamanioArchivo()
     obtenerDetallePermiso()
       .catch(() => {})
       .finally(() => {})
@@ -860,15 +917,29 @@ export const ModalAnulacionPermiso = ({
                 </Typography>
               </Grid>
               <Grid item xs={12} sm={12} md={12}>
-                <FormInputDropdown
-                  id={'idUsuarioPara'}
-                  name="idAsignacionPuestoPara"
-                  control={control}
-                  label="Para"
-                  disabled={loadingModal}
-                  options={armarOpcionesPara()}
-                  rules={{ required: 'Este campo es requerido' }}
-                />
+                {esDirectorAi ? (
+                  <>
+                    <Typography variant="subtitle2">Para</Typography>
+                    <Card variant="outlined" sx={{ p: 1, mt: 1 }}>
+                      <Typography variant="subtitle2">
+                        RECURSOS HUMANOS
+                      </Typography>
+                      <Typography variant="subtitle2" color={'secondary'}>
+                        PERSONAL DE RECURSOS HUMANOS
+                      </Typography>
+                    </Card>
+                  </>
+                ) : (
+                  <FormInputDropdown
+                    id={'idUsuarioPara'}
+                    name="idAsignacionPuestoPara"
+                    control={control}
+                    label="Para"
+                    disabled={loadingModal}
+                    options={armarOpcionesPara()}
+                    rules={{ required: 'Este campo es requerido' }}
+                  />
+                )}
               </Grid>
               <Grid item xs={12} sm={12} md={12}>
                 <Grid item xs={12}>
@@ -1078,7 +1149,11 @@ export const ModalAnulacionPermiso = ({
         </DialogContent>
         <CustomDialogActions>
           <Grid item justifyContent={'center'}>
-            <Button variant={'outlined'} onClick={accionCancelar}>
+            <Button
+              variant={'text'}
+              sx={{ boxShadow: 1 }}
+              onClick={accionCancelar}
+            >
               Cancelar
             </Button>
           </Grid>
@@ -1090,6 +1165,7 @@ export const ModalAnulacionPermiso = ({
           >
             <LoadingButton
               color="secondary"
+              sx={{ boxShadow: 2 }}
               variant={'contained'}
               onClick={guardarSolicitudSalida}
               loading={loadingModal}
@@ -1098,6 +1174,7 @@ export const ModalAnulacionPermiso = ({
             </LoadingButton>
             <LoadingButton
               color="primary"
+              sx={{ boxShadow: 2 }}
               variant={'contained'}
               onClick={enviarSolicitudSalida}
               loading={loadingModal}

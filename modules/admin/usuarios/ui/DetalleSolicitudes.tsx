@@ -82,7 +82,7 @@ const DetalleSolicitudes: React.FC<Props> = ({
         sx={{ my: 1 }}
       >
         <Grid item xs={3} xl={4}>
-          <Typography variant="subtitle1" component="h2">
+          <Typography variant="subtitle2" component="h2">
             Sin registros
           </Typography>
         </Grid>

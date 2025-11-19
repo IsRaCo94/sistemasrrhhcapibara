@@ -13,7 +13,9 @@ export interface RegistroReporteAsistencia {
     fechaFinal: string
     estado: string
   }
-  archivoExiste: boolean
+  existeAdjunto: boolean
+  transactionCode: string
+  urlVerificacionAprobacion: string | null
 }
 
 interface MetadatosDocumentoType {
@@ -68,6 +70,7 @@ export interface CrearEditarReporteCRUDType {
   idsFuncionarios?: string[]
   tipoFuncionario?: string
   idsUnidadOrganizacional: string[]
+  adjunto?: FileList
 }
 
 export interface FiltrosReportePersonal {
@@ -129,6 +132,41 @@ export interface RegistroReporteEstructuraOrganizacional {
   archivoExiste: boolean
 }
 
+export interface ReporteSaldovacacionesType {
+  id: string
+  estado: string
+  nombre: string
+  fechaCreacion: string
+  fechaModificacion: string
+  tipoReporte: string
+  gestion: {
+    id: string
+    periodo: string
+    tipo: string
+    version: number
+    estado: string
+  }
+  archivoExiste: boolean
+  metadatos: Metadatos
+}
+
+interface UnidadMeta {
+  id: string
+  sigla: string
+  nombre: string
+}
+interface AreaMeta {
+  id: string
+  sigla: string
+  nombre: string
+}
+
+interface Metadatos {
+  gestiones: string[]
+  unidades: UnidadMeta[]
+  areas: AreaMeta[]
+}
+
 export interface CrearReporteEstructuraOrganizacionalType {
   gestionId: string
   cargosIds: string[]
@@ -141,4 +179,10 @@ export interface gestionesVersionType {
   id: string
   version: number
   periodo: string
+}
+
+export interface CrearReporteSaldoDeVacacionesType {
+  gestionesIds: string[]
+  unidadesOrganizacionalesIds: string[]
+  tipoArchivo: string
 }

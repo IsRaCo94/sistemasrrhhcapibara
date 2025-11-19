@@ -168,7 +168,7 @@ export const ModalPuestoEventual = ({
           </Grid>
           <Grid item xs={12} sm={12} md={12}>
             <FormInputAutocomplete
-              id={'idUnidadOrganizacionañ'}
+              id={'idUnidadOrganizacional'}
               control={control}
               name={'idUnidadOrganizacional'}
               label={'Unidad Organizacional'}

@@ -65,7 +65,7 @@ export const IconoTooltipMenuCas: FC<Props> = ({
     }
   }
   const rutaActiva = (routeName: string, currentRoute: string) =>
-    currentRoute.includes(routeName, 0)
+    currentRoute === routeName
   const router = useRouter()
   const theme = useTheme()
   const sm = useMediaQuery(theme.breakpoints.only('sm'))

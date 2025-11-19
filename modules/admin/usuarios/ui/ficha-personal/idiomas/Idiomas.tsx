@@ -10,6 +10,7 @@ import {
   useTheme,
 } from '@mui/material'
 import {
+  AlertDialog,
   CustomDataTable,
   CustomDialog,
   IconoTooltip,
@@ -17,8 +18,8 @@ import {
 import { ReactNode, useEffect, useState } from 'react'
 import { EstudiosAcademicosCRUDType } from '../../../types/ficha-personal/fichaPersonalType'
 import { imprimir } from '../../../../../../common/utils/imprimir'
-import { InterpreteMensajes } from '../../../../../../common/utils'
-import { Constantes, Roles } from '../../../../../../config'
+import { delay, InterpreteMensajes } from '../../../../../../common/utils'
+import { Constantes, Estados, Roles } from '../../../../../../config'
 import { useAlerts, useSession } from '../../../../../../common/hooks'
 import { Paginacion } from '../../../../../../common/components/ui/Paginacion'
 import { IconoBoton } from '../../../../../../common/components/ui/botones/IconoBoton'
@@ -50,7 +51,35 @@ export const Idiomas = ({ idFichaPersonal }: IdiomasType) => {
   const [pdf, setPdf] = useState<ArchivoType | null | undefined>(null)
   const [loading, setLoading] = useState<boolean>(false)
   const [idiomas, setIdiomas] = useState<Array<EstudiosAcademicosCRUDType>>([])
+
+  const [
+    mostrarAlertaEstadoEstudioIdioma,
+    setMostrarAlertaEstadoEstudioIdioma,
+  ] = useState(false)
+
+  const cambiarEstadoIdiomaModal = async (
+    estudioIdioma: EstudiosAcademicosCRUDType
+  ) => {
+    setIdioma(estudioIdioma)
+    setMostrarAlertaEstadoEstudioIdioma(true)
+  }
+
+  const cancelarAlertaEstadoIdioma = async () => {
+    setMostrarAlertaEstadoEstudioIdioma(false)
+    await delay(500)
+    setIdioma(null)
+  }
+
+  const aceptarAlertaEstadoIdioma = async () => {
+    setMostrarAlertaEstadoEstudioIdioma(false)
+    if (idioma) {
+      await cambiarEstadoIdiomaPeticion(idioma)
+    }
+    setIdioma(null)
+  }
+
   const [actualizar, setActualizar] = useState(false)
+
   const acciones: Array<ReactNode> = [
     <IconoTooltip
       id={'actualizarIdiomas'}
@@ -85,79 +114,89 @@ export const Idiomas = ({ idFichaPersonal }: IdiomasType) => {
       nombre: 'Fecha cetificado',
     },
     { campo: 'Nivel Dominio', nombre: 'Nivel Dominio' },
-
+    { campo: 'estado', nombre: 'Estado' },
     { campo: 'acciones', nombre: 'Acciones' },
   ]
 
   const contenidoTabla: Array<Array<ReactNode>> = idiomas.map(
-    (idioma, indexIdioma) => [
-      <Typography
-        key={`${idioma.id}-${indexIdioma}-idioma`}
-        variant={'subtitle2'}
-      >
-        {idioma.areaEstudio}
-      </Typography>,
-      <Typography
-        key={`${idioma.id}-${indexIdioma}-idioma`}
-        variant={'subtitle2'}
-      >
-        {idioma.otro ? idioma.otro : '-'}
-      </Typography>,
-      <Typography
-        key={`${idioma.id}-${indexIdioma}-institucion`}
-        variant={'subtitle2'}
-      >
-        {idioma.institucion}
-      </Typography>,
-      <Typography
-        key={`${idioma.id}-${indexIdioma}-fechaEmision`}
-        variant={'subtitle2'}
-      >
-        {LibreriaFechas.formatearDDMMYYYY(idioma.fechaEmision)}
-      </Typography>,
-      <Typography
-        key={`${idioma.id}-${indexIdioma}-documento`}
-        variant={'subtitle2'}
-      >
-        {idioma.nivel}
-      </Typography>,
-      <Grid key={`${idioma.id}-${indexIdioma}-accion`}>
-        <IconoTooltip
-          id={'verPdf'}
-          color={'primary'}
-          titulo={'Ver PDF'}
-          accion={() => {
-            verPdfFunction(idioma)
-          }}
-          icono={'picture_as_pdf'}
-          name={'verPdf'}
-        />
-        {estaAutenticado && rolUsuario?.idRol === Roles.USUARIO && (
-          <>
-            <IconoTooltip
-              id={'editar'}
-              color={'success'}
-              titulo={'editar'}
-              accion={() => {
-                editarIdioma(idioma)
-              }}
-              icono={'edit'}
-              name={'editar'}
-            />
-            <IconoTooltip
-              id={'eliminar'}
-              color={'error'}
-              titulo={'Borrar'}
-              accion={async () => {
-                await eliminar(idioma)
-              }}
-              icono={'delete'}
-              name={'Eliminar'}
-            />
-          </>
-        )}
-      </Grid>,
-    ]
+    (idioma, indexIdioma) => {
+      const fila = [
+        <Typography
+          key={`${idioma.id}-${indexIdioma}-idioma`}
+          variant={'subtitle2'}
+        >
+          {idioma.areaEstudio}
+        </Typography>,
+        <Typography
+          key={`${idioma.id}-${indexIdioma}-idioma`}
+          variant={'subtitle2'}
+        >
+          {idioma.otro ? idioma.otro : '-'}
+        </Typography>,
+        <Typography
+          key={`${idioma.id}-${indexIdioma}-institucion`}
+          variant={'subtitle2'}
+        >
+          {idioma.institucion}
+        </Typography>,
+        <Typography
+          key={`${idioma.id}-${indexIdioma}-fechaEmision`}
+          variant={'subtitle2'}
+        >
+          {LibreriaFechas.formatearDDMMYYYY(idioma.fechaEmision)}
+        </Typography>,
+        <Typography
+          key={`${idioma.id}-${indexIdioma}-documento`}
+          variant={'subtitle2'}
+        >
+          {idioma.nivel}
+        </Typography>,
+        <Typography
+          key={`${idioma.id}-${indexIdioma}-estado`}
+          variant={'subtitle2'}
+        >
+          {idioma.estado}
+        </Typography>,
+        <Grid key={`${idioma.id}-${indexIdioma}-accion`}>
+          <IconoTooltip
+            id={'verPdf'}
+            color={'primary'}
+            titulo={'Ver PDF'}
+            accion={() => {
+              verPdfFunction(idioma)
+            }}
+            icono={'picture_as_pdf'}
+            name={'verPdf'}
+          />
+          {estaAutenticado && rolUsuario?.idRol === Roles.USUARIO && (
+            <>
+              <IconoTooltip
+                id={'editar'}
+                color={'success'}
+                titulo={'editar'}
+                accion={() => {
+                  editarIdioma(idioma)
+                }}
+                icono={'edit'}
+                name={'editar'}
+              />
+              <IconoTooltip
+                key={`estado-${indexIdioma}`}
+                titulo={
+                  idioma.estado == Estados.ACTIVO ? 'Inactivar' : 'Activar'
+                }
+                color={idioma.estado == Estados.ACTIVO ? 'success' : 'error'}
+                accion={async () => cambiarEstadoIdiomaModal(idioma)}
+                icono={idioma.estado == 'ACTIVO' ? 'toggle_on' : 'toggle_off'}
+                name={''}
+                id={''}
+              />
+            </>
+          )}
+        </Grid>,
+      ]
+      return fila
+    }
   )
 
   const cancelForm = () => {
@@ -212,15 +251,22 @@ export const Idiomas = ({ idFichaPersonal }: IdiomasType) => {
     await obtenerIdiomas()
   }
 
-  const eliminar = async (idioma: EstudiosAcademicosCRUDType) => {
+  const cambiarEstadoIdiomaPeticion = async (
+    idioma: EstudiosAcademicosCRUDType
+  ) => {
     try {
       await sesionPeticion({
-        url: `${Constantes.baseUrl}/estudios-academicos/activarDesctivar/${idioma.id}`,
-        tipo: 'DELETE',
+        url: `${Constantes.baseUrl}/estudios-academicos/activarDesactivar/${idioma.id}`,
+        tipo: 'PATCH',
       })
-      Alerta({ mensaje: `Registro eliminado correctament`, variant: 'success' })
+      Alerta({
+        mensaje: `Se ${
+          idioma.estado === 'ACTIVO' ? 'inactivó' : 'activó'
+        } el estudio en idioma seleccionado correctamente`,
+        variant: 'success',
+      })
     } catch (error) {
-      imprimir(`Error al eliminar el registro`, error)
+      imprimir(`Error al cambiar el estado del registro`, error)
       Alerta({ mensaje: `${InterpreteMensajes(error)}`, variant: 'error' })
     } finally {
       await obtenerIdiomas()
@@ -261,6 +307,22 @@ export const Idiomas = ({ idFichaPersonal }: IdiomasType) => {
 
   return (
     <>
+      <AlertDialog
+        isOpen={mostrarAlertaEstadoEstudioIdioma}
+        titulo={'Confirmar acción'}
+        texto={`¿Está seguro de ${
+          idioma?.estado == 'ACTIVO' ? 'inactivar' : 'activar'
+        } el estudio en idioma seleccionado?`}
+      >
+        <Grid container justifyContent={'space-between'}>
+          <Button variant={'outlined'} onClick={cancelarAlertaEstadoIdioma}>
+            Cancelar
+          </Button>
+          <Button variant={'contained'} onClick={aceptarAlertaEstadoIdioma}>
+            Aceptar
+          </Button>
+        </Grid>
+      </AlertDialog>
       <CustomDialog
         isOpen={verPdf}
         handleClose={cancelVerPDF}

@@ -310,7 +310,8 @@ const Permisos: NextPage = () => {
           cantidadSolicitudesReferencia
         ),
         colorFila: ObtenerColorFila(permisoData.estado, mode),
-        seleccionable: permisoData.estado === EstadoPermisos.APROBADO,
+        // seleccionable: permisoData.estado === EstadoPermisos.APROBADO,
+        seleccionable: true,
         contenidoHijo: permisoData?.solicitudReferencia?.map(
           (permisoHijo, indexHijo) => {
             return {
@@ -362,7 +363,10 @@ const Permisos: NextPage = () => {
     setLoadingAprobar(true)
     const idsFiltradas: Array<string> = []
     idsSeleccionados.forEach((permiso) => {
-      if (permiso.estado === EstadoPermisos.APROBADO) {
+      if (
+        permiso.estado === EstadoPermisos.APROBADO ||
+        permiso.estado === EstadoPermisos.ENVIADO
+      ) {
         idsFiltradas.push(permiso.id)
       }
     })
@@ -530,6 +534,7 @@ const Permisos: NextPage = () => {
             await delay(500)
             setMostrarModalNoCumple(true)
           }}
+          sx={{ boxShadow: 2 }}
         >
           No cumple
         </Button>
@@ -544,6 +549,7 @@ const Permisos: NextPage = () => {
             await delay(500)
             setMostrarModalAprobar(true)
           }}
+          sx={{ boxShadow: 2 }}
         >
           Cumple
         </Button>
@@ -559,16 +565,18 @@ const Permisos: NextPage = () => {
       >
         <Grid container justifyContent={'space-between'}>
           <Button
-            variant={'outlined'}
+            variant={'text'}
             onClick={() => setMostrarModalAprobar(false)}
             disabled={loadingAprobar}
+            sx={{ boxShadow: 2 }}
           >
-            No
+            Cancelar
           </Button>
           <LoadingButton
             variant={'contained'}
             loading={loadingAprobar}
             onClick={cumplenSolicitudesSalida}
+            sx={{ boxShadow: 2 }}
           >
             Sí, cumple
           </LoadingButton>

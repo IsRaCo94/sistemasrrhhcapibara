@@ -413,10 +413,12 @@ export const VistaModalHorario = ({
           style={{ width: '100%' }}
         >
           <TablaHorasPeriodos
+            esPrincipalOriginal={getValues('esPrincipal')}
             esRefrigerioOriginal={getValues('esRefrigerio')}
             items={getValues('periodos') ? getValues('periodos') : newObject}
             periodos={getValues('cantidadPeriodos')}
             control={control}
+            getValues={getValues}
             setValueForm={setValue}
             guardar={guardarHoras}
           />

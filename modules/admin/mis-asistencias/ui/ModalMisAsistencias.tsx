@@ -442,11 +442,7 @@ export const ModalMisAsitencias = ({
   return (
     <>
       <DialogContent>
-        <Grid
-          container
-          spacing={2}
-          justifyContent="space-between"
-        >
+        <Grid container spacing={2} justifyContent="space-between">
           <Grid item xs={12} md={6}>
             <Typography variant="subtitle2" color="text.secondary">
               Funcionario
@@ -624,7 +620,7 @@ export const ModalMisAsitencias = ({
         </TabContext>
       </DialogContent>
       <CustomDialogActions>
-        <Button variant={'outlined'} onClick={accionCancelar}>
+        <Button variant="text" sx={{ boxShadow: 2 }} onClick={accionCancelar}>
           Cerrar
         </Button>
       </CustomDialogActions>

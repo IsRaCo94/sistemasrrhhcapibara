@@ -330,7 +330,6 @@ export const TablaConEstilo = ({
                           <Grid item xs={3} xl={4}>
                             <Typography
                               variant={'subtitle2'}
-                              component="h1"
                               noWrap={true}
                               alignItems={'center'}
                             >

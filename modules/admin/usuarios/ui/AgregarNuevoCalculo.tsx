@@ -98,7 +98,7 @@ export const AgregarSaldoVacacion = ({
                 id={'fechaRespaldo'}
                 control={control}
                 name="fechaRespaldo"
-                label="Fecha de Respaldo"
+                label="Fecha de respaldo"
                 maxDate={LibreriaFechas.obtenerFechaActual()}
                 onChange={(value) => {
                   modificarFechaRespaldo(value?.toString())
@@ -135,7 +135,7 @@ export const AgregarSaldoVacacion = ({
                 label="Observación"
                 type="text"
                 inputProps={{
-                  placeholder: 'AGETIC/NI/0000/2025',
+                  placeholder: 'CITE/0000/0000',
                 }}
                 rules={{
                   required: 'Este campo es requerido',
@@ -152,15 +152,15 @@ export const AgregarSaldoVacacion = ({
         <Box
           sx={{
             display: 'flex',
-            gap: 2,
-            mt: 2,
+            gap: 1,
+            mt: 1,
             justifyContent: 'flex-end',
           }}
         >
-          <Button variant="outlined" onClick={accionCancelar}>
+          <Button variant="text" sx={{ boxShadow: 2 }} onClick={accionCancelar}>
             Cancelar
           </Button>
-          <Button variant={'contained'} type={'submit'}>
+          <Button variant={'contained'} sx={{ boxShadow: 2 }} type={'submit'}>
             Guardar
           </Button>
         </Box>

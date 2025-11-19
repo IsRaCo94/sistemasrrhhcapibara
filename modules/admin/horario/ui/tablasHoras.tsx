@@ -1,7 +1,7 @@
 import {
   Alert,
-  AlertTitle,
   Box,
+  Card,
   Checkbox,
   Grid,
   TextField,
@@ -14,41 +14,50 @@ import {
   TypeConfig,
 } from '../types/CrearEditarHorarioType'
 import { useAlerts, useSession } from '../../../../common/hooks'
-import { imprimir } from '../../../../common/utils/imprimir'
-import { InterpreteMensajes } from '../../../../common/utils'
-import { Constantes } from '../../../../config'
 import { LibreriaFechas } from '../../../../common/lib/libreria-fechas'
 import { IconoTooltip } from '../../../../common/components/ui'
 import { InfoTooltip } from '@/common/components/ui/InfoTooltip'
-import { FormInputText } from '@/common/components/ui/form'
-import { Control, UseFormSetValue } from 'react-hook-form'
+import { FormInputDate, FormInputText } from '@/common/components/ui/form'
+import { Control, UseFormGetValues, UseFormSetValue } from 'react-hook-form'
+import { Constantes } from '@/config'
+import { InterpreteMensajes } from '@/common/utils'
+import { imprimir } from '@/common/utils/imprimir'
 export interface tablaHoraPeriodosType {
-  //horasTrabajo: number
+  esPrincipalOriginal: boolean
   esRefrigerioOriginal: boolean
+  horaCorteOriginal?: string
   items: HoraCRUDType[]
   periodos: number | undefined
   control: Control<CrearHorariosCRUDType>
+  getValues: UseFormGetValues<CrearHorariosCRUDType>
   setValueForm: UseFormSetValue<CrearHorariosCRUDType>
   guardar: (
     horas: HoraCRUDType[],
     periodos: number,
-    esRefrigerio: boolean
+    esRefrigerio: boolean,
+    esPrincipal: boolean,
+    horaCorte: string
   ) => void
 }
 export const TablaHorasPeriodos = ({
+  esPrincipalOriginal,
   esRefrigerioOriginal,
+  horaCorteOriginal,
   items,
   periodos,
   control,
+  getValues,
   setValueForm,
   guardar,
 }: tablaHoraPeriodosType) => {
-  const { sesionPeticion } = useSession()
   const { Alerta } = useAlerts()
-  const [config, setConfig] = useState<TypeConfig[]>([])
+  const { sesionPeticion } = useSession()
   const [desactivado, setDesactivado] = useState(false)
+  const [config, setConfig] = useState<TypeConfig[]>([])
   const [esRefrigerio, setEsRefrigerio] =
     useState<boolean>(esRefrigerioOriginal)
+  const [esPrincipalFecha, setEsPrincipalFecha] =
+    useState<boolean>(esPrincipalOriginal)
   const [value, setValue] = useState('')
   const [error, setError] = useState('')
   const [data, setData] = useState<HoraCRUDType[]>(items)
@@ -57,13 +66,15 @@ export const TablaHorasPeriodos = ({
     id: elementos + 1,
     horaEntrada: '08:30',
     entradaMaxima: '09:30',
-    entradaMinima: '08:30',
+    entradaMinima: '06:00',
     horaSalida: '12:30',
     salidaMaxima: '13:00',
     salidaMinima: '12:30',
     minutosTolerancia: '5',
     incluirMinutosTolerancia: true,
   }
+
+  const [horaCorte, setHoraCorte] = useState(horaCorteOriginal)
 
   const obtenerConfigPeticion = async () => {
     try {
@@ -76,6 +87,24 @@ export const TablaHorasPeriodos = ({
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
     } finally {
     }
+  }
+
+  const validacionFechaInicio = (
+    fechaInicio: Date | string,
+    fechaFin: Date | string | null
+  ) => {
+    if (fechaInicio && fechaFin) {
+      if (fechaFin < fechaInicio) {
+        return 'La fecha de inicio debe ser anterior a la fecha fin'
+      }
+      return true
+    }
+    return true
+  }
+
+  const obtenerFecha = (fecha: string | null) => {
+    if (!fecha) return
+    return LibreriaFechas.convertirFechaDJS(fecha)
   }
 
   const handleInputChange = (values: string, id: any, field: string) => {
@@ -111,6 +140,7 @@ export const TablaHorasPeriodos = ({
   const configCantidadPeridos: TypeConfig[] = config.filter(
     (Obj) => Obj.definicion === Constantes.cantidadPeriodos
   )
+
   let arrayDinamico: number[] = Array(elementos).fill(null)
 
   const eliminarElemento = async (i: number) => {
@@ -128,20 +158,24 @@ export const TablaHorasPeriodos = ({
     })
     setData([...newData, emptyObject])
   }
+  
   const saveItem = (
     data: HoraCRUDType[],
     elementos: number,
-    esRefrigerio: boolean
+    esRefrigerio: boolean,
+    esPrincipal: boolean,
+    horaCorte?: string
   ) => {
-    guardar(data, elementos, esRefrigerio)
+    guardar(data, elementos, esRefrigerio, esPrincipal, horaCorte ?? '')
   }
 
   useEffect(() => {
     obtenerConfigPeticion()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
   useEffect(() => {
-    saveItem(data, elementos, esRefrigerio)
+    saveItem(data, elementos, esRefrigerio, esPrincipalFecha, horaCorte)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, elementos, esRefrigerio])
 
@@ -161,11 +195,16 @@ export const TablaHorasPeriodos = ({
     setValue(inputValue)
   }
 
-  const handleChecboxChange = (value: boolean) => {
+  const handleChecboxChangeRefrigerio = (value: boolean) => {
     setEsRefrigerio(value)
     if (!value) {
       setValueForm('horasTrabajo', 0)
     }
+  }
+
+  const handleChecboxChangePrincipal = (value: boolean) => {
+    setEsPrincipalFecha(value)
+    setValueForm('esPrincipal', !esPrincipalFecha)
   }
 
   const tablaPeriodos = arrayDinamico.map((_, index) => {
@@ -174,22 +213,25 @@ export const TablaHorasPeriodos = ({
         key={index}
         container
         direction="column"
-        sx={{ width: '100%', padding: '5px' }}
+        xs={12}
+        sm={12}
+        md={12}
+        lg={arrayDinamico.length > 1 ? 5.9 : 12}
       >
         <Grid
           container
           direction="column"
           sx={{
             width: '100%',
-            padding: '5px',
-            border: '1px solid #c6c6c6ff',
-            borderRadius: '5px',
+            padding: 2,
+            borderRadius: 2,
+            boxShadow: 2,
           }}
         >
           <Grid
             container
             direction="row"
-            sx={{ padding: '5px', xs: 12, md: 12 }}
+            sx={{ xs: 12, md: 12 }}
             justifyContent={'space-between'}
           >
             <Typography
@@ -198,21 +240,21 @@ export const TablaHorasPeriodos = ({
               flexDirection="row"
               alignItems={'center'}
               justifyContent={'space-between'}
+              sx={{ fontWeight: '600' }}
+              color={'text.secondary'}
             >
-              <strong>
-                Periodo Nro. {data !== undefined ? index + 1 : ''}
-              </strong>
+              Periodo Nro. {data !== undefined ? index + 1 : ''}
             </Typography>
             <Grid>
               {elementos > 1 ? (
                 <IconoTooltip
-                  color="primary"
-                  id={'botonQuitarHorario'}
-                  titulo={'Quitar periodo'}
+                  color="error"
+                  id={'botonBorrarHorario'}
+                  titulo={'Borrar periodo'}
                   key={'accionFiltrarUsuarioToggle'}
-                  icono={'do_not_disturb_on'}
+                  icono={'delete'}
                   desactivado={desactivado}
-                  name={'Agregar Horario'}
+                  name={'Borrar periodo'}
                   accion={() => {
                     if (elementos > 1) {
                       eliminarElemento(index)
@@ -236,133 +278,136 @@ export const TablaHorasPeriodos = ({
             </Grid>
           </Grid>
 
-          <Grid
-            container
-            direction="row"
-            sx={{ padding: '5px', xs: 12, md: 12 }}
-            justifyContent={'space-between'}
-          >
-            <Typography variant={'subtitle2'}>Datos de entrada:</Typography>
-          </Grid>
-          <Grid
-            container
-            direction="row"
-            sx={{ padding: '5px', xs: 12, md: 12 }}
-            justifyContent={'space-around'}
-          >
+          <Grid container>
             <Grid
-              item
-              xs={12}
-              md={4}
-              display={'flex'}
-              justifyContent={'center'}
+              container
+              direction="row"
+              sx={{ padding: '5px', xs: 12, md: 12 }}
+              justifyContent={'space-between'}
+              color={'text.secondary'}
             >
-              <TextField
-                value={data[index].entradaMinima}
-                placeholder="23:59"
-                type="hour"
-                onChange={(e) =>
-                  handleInputChange(
-                    e.target.value.toString(),
-                    data[index].id ?? '',
-                    'entradaMinima'
-                  )
-                }
-                error={
-                  !LibreriaFechas.errorHorasMinimo(
-                    data[index].horaEntrada,
-                    data[index].entradaMinima
-                  )
-                }
-                helperText={
-                  !LibreriaFechas.errorHorasMinimo(
-                    data[index].horaEntrada,
-                    data[index].entradaMinima
-                  )
-                    ? 'Debe ser Menor o Igual a Hora Entrada'
-                    : ''
-                }
-                sx={{
-                  width: '160px',
-                }}
-                label="Entrada minima"
-                variant="outlined"
-                defaultValue={data[index].entradaMinima}
-              />
+              <Typography variant={'subtitle2'}>Datos de entrada</Typography>
             </Grid>
             <Grid
-              item
-              xs={12}
-              md={4}
-              display={'flex'}
-              justifyContent={'center'}
+              container
+              direction="row"
+              sx={{ padding: '5px', xs: 12, md: 12 }}
+              justifyContent={'space-around'}
             >
-              <TextField
-                value={data[index].horaEntrada}
-                placeholder="23:59"
-                type="hour"
-                onChange={(e) =>
-                  handleInputChange(
-                    e.target.value.toString(),
-                    data[index].id ?? '',
-                    'horaEntrada'
-                  )
-                }
-                error={
-                  !LibreriaFechas.errorHoras(data[index].horaEntrada, '00:00')
-                }
-                helperText={
-                  !LibreriaFechas.errorHoras(data[index].horaEntrada, '00:00')
-                    ? 'Error de hora'
-                    : ''
-                }
-                sx={{
-                  width: '160px',
-                }}
-                label="Hora entrada"
-                variant="outlined"
-                defaultValue={data[index].horaEntrada}
-              />
-            </Grid>
-            <Grid
-              item
-              xs={12}
-              md={4}
-              display={'flex'}
-              justifyContent={'center'}
-            >
-              <TextField
-                value={data[index].entradaMaxima}
-                placeholder="23:59"
-                type="hour"
-                onChange={(e) =>
-                  handleInputChange(
-                    e.target.value.toString(),
-                    data[index].id ?? '',
-                    'entradaMaxima'
-                  )
-                }
-                error={
-                  !LibreriaFechas.errorHoras(
-                    data[index].entradaMaxima,
-                    data[index].horaEntrada
-                  )
-                }
-                helperText={
-                  !LibreriaFechas.errorHoras(
-                    data[index].entradaMaxima,
-                    data[index].horaEntrada
-                  )
-                    ? 'Debe ser Mayor a Hora Entrada'
-                    : ''
-                }
-                sx={{
-                  width: '160px',
-                }}
-                label="Entrada maxima"
-                variant="outlined"
-                defaultValue={data[index].entradaMaxima}
-              />
+              <Grid
+                item
+                xs={12}
+                md={4}
+                display={'flex'}
+                justifyContent={'center'}
+              >
+                <TextField
+                  value={data[index].entradaMinima}
+                  placeholder="23:59"
+                  type="hour"
+                  onChange={(e) =>
+                    handleInputChange(
+                      e.target.value.toString(),
+                      data[index].id ?? '',
+                      'entradaMinima'
+                    )
+                  }
+                  error={
+                    !LibreriaFechas.errorHorasMinimo(
+                      data[index].horaEntrada,
+                      data[index].entradaMinima
+                    )
+                  }
+                  helperText={
+                    !LibreriaFechas.errorHorasMinimo(
+                      data[index].horaEntrada,
+                      data[index].entradaMinima
+                    )
+                      ? 'Debe ser Menor o Igual a Hora Entrada'
+                      : ''
+                  }
+                  sx={{
+                    width: '160px',
+                  }}
+                  label="Entrada mínima"
+                  variant="outlined"
+                  defaultValue={data[index].entradaMinima}
+                />
+              </Grid>
+              <Grid
+                item
+                xs={12}
+                md={4}
+                display={'flex'}
+                justifyContent={'center'}
+              >
+                <TextField
+                  value={data[index].horaEntrada}
+                  placeholder="23:59"
+                  type="hour"
+                  onChange={(e) =>
+                    handleInputChange(
+                      e.target.value.toString(),
+                      data[index].id ?? '',
+                      'horaEntrada'
+                    )
+                  }
+                  error={
+                    !LibreriaFechas.errorHoras(data[index].horaEntrada, '00:00')
+                  }
+                  helperText={
+                    !LibreriaFechas.errorHoras(data[index].horaEntrada, '00:00')
+                      ? 'Error de hora'
+                      : ''
+                  }
+                  sx={{
+                    width: '160px',
+                  }}
+                  label="Hora entrada"
+                  variant="outlined"
+                  defaultValue={data[index].horaEntrada}
+                />
+              </Grid>
+              <Grid
+                item
+                xs={12}
+                md={4}
+                display={'flex'}
+                justifyContent={'center'}
+              >
+                <TextField
+                  value={data[index].entradaMaxima}
+                  placeholder="23:59"
+                  type="hour"
+                  onChange={(e) =>
+                    handleInputChange(
+                      e.target.value.toString(),
+                      data[index].id ?? '',
+                      'entradaMaxima'
+                    )
+                  }
+                  error={
+                    !LibreriaFechas.errorHoras(
+                      data[index].entradaMaxima,
+                      data[index].horaEntrada
+                    )
+                  }
+                  helperText={
+                    !LibreriaFechas.errorHoras(
+                      data[index].entradaMaxima,
+                      data[index].horaEntrada
+                    )
+                      ? 'Debe ser Mayor a Hora Entrada'
+                      : ''
+                  }
+                  sx={{
+                    width: '160px',
+                  }}
+                  label="Entrada máxima"
+                  variant="outlined"
+                  defaultValue={data[index].entradaMaxima}
+                />
+              </Grid>
             </Grid>
           </Grid>
 
@@ -371,8 +416,9 @@ export const TablaHorasPeriodos = ({
             direction="row"
             sx={{ padding: '5px', xs: 12, md: 12 }}
             justifyContent={'space-between'}
+            color={'text.secondary'}
           >
-            <Typography variant={'subtitle2'}>Datos de salida:</Typography>
+            <Typography variant={'subtitle2'}>Datos de salida</Typography>
           </Grid>
 
           <Grid
@@ -416,7 +462,7 @@ export const TablaHorasPeriodos = ({
                 sx={{
                   width: '160px',
                 }}
-                label="Salida minima"
+                label="Salida mínima"
                 variant="outlined"
                 defaultValue={data[index].salidaMinima}
               />
@@ -498,7 +544,7 @@ export const TablaHorasPeriodos = ({
                 sx={{
                   width: '160px',
                 }}
-                label="Salida maxima"
+                label="Salida máxima"
                 variant="outlined"
                 defaultValue={data[index].salidaMaxima}
               />
@@ -510,8 +556,9 @@ export const TablaHorasPeriodos = ({
             direction="row"
             sx={{ padding: '5px', xs: 12, md: 12 }}
             justifyContent={'space-between'}
+            color={'text.secondary'}
           >
-            <Typography variant={'subtitle2'}>Datos de tolerancia:</Typography>
+            <Typography variant={'subtitle2'}>Datos de tolerancia</Typography>
           </Grid>
           <Grid
             container
@@ -521,7 +568,7 @@ export const TablaHorasPeriodos = ({
             alignItems={'center'}
           >
             <Grid item display="flex" flexDirection="row" alignItems={'center'}>
-              <Typography variant={'subtitle2'}>Minutos tolerancia:</Typography>
+              <Typography variant={'subtitle2'}>Minutos tolerancia</Typography>
               <TextField
                 sx={{ maxWidth: '100px', margin: '6px' }}
                 type="number"
@@ -537,6 +584,7 @@ export const TablaHorasPeriodos = ({
                 }}
                 error={!!error}
                 helperText={error}
+                inputProps={{ min: 0 }}
               />
             </Grid>
             <Grid item display="flex" flexDirection="row" alignItems={'center'}>
@@ -556,139 +604,114 @@ export const TablaHorasPeriodos = ({
             </Grid>
           </Grid>
         </Grid>
-        <Box sx={{ height: '10px', backgroundColor: 'transparent' }}></Box>
       </Grid>
     )
   })
 
   return (
     <>
-      <Grid
-        container
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          margin: '15px 0px 15px 0px',
-        }}
-      >
-        <Alert
-          severity="info"
-          sx={{ width: '100%' }}
-          action={
-            <Grid item>
-              <Box
-                sx={{
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  margin: '0px 3.6px 0px 0px',
-                }}
-              >
-                <IconoTooltip
-                  id={'botonAdicionarPeriodo'}
-                  icono={'add_circle'}
-                  titulo={'Agregar Periodo'}
-                  name={'Agregar Periodo'}
-                  accion={() => {
-                    if (
-                      elementos <
-                      parseInt(configCantidadPeridos[0].configuracionDefault)
-                    ) {
-                      aumentarCantidadElementos()
-                      setDesactivado(false)
-                    } else {
-                      Alerta({
-                        mensaje: `No puedes crear más de ${configCantidadPeridos[0].configuracionDefault} periodos`,
-                        variant: 'warning',
-                      })
-                    }
-                  }}
-                />
-              </Box>
-            </Grid>
-          }
-        >
-          <AlertTitle>
-            <strong>Detalles de horario:</strong>
-          </AlertTitle>
-          <Grid
-            container
-            sx={{ width: '100%', position: 'relatve' }}
-            display="flex"
-            flexDirection="row"
-            justifyContent={'space-between'}
-            alignItems={'center'}
-          >
-            <Grid item>
-              <Typography variant={'subtitle2'}>
-                <strong>Cantidad de periodos:</strong> {elementos}
-              </Typography>
-              <Typography variant={'subtitle2'}>
-                <strong>Total minutos tolerancia:</strong>{' '}
-                {data
-                  .map((total) => parseInt(total.minutosTolerancia))
-                  .reduce((a, b) => a + b, 0)}
-              </Typography>
-            </Grid>
-          </Grid>
-        </Alert>
-      </Grid>
-      <Grid
-        style={{
-          overflowY: 'scroll',
-          maxHeight: 450,
-          minWidth: '101%',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-        }}
-      >
-        <Grid
-          container
-          direction="column"
-          sx={{ width: '100%', padding: '5px' }}
-        >
-          <Grid
-            container
-            direction="column"
+      <Grid container gap={1} justifyContent={'space-between'} mb={2}>
+        <Grid sm={12} md={5.9} mt={2}>
+          <Card
             sx={{
-              width: '100%',
-              padding: '5px',
-              border: '1px solid #c6c6c6ff',
-              borderRadius: '5px',
+              p: 1,
+              py: 2,
+              borderRadius: 2,
+              boxShadow: 2,
+              height: '100%',
             }}
           >
-            <Grid
-              container
-              direction="row"
-              sx={{ padding: '5px', xs: 12, md: 12 }}
-              justifyContent={'space-between'}
-            >
-              <Typography
-                variant={'subtitle2'}
-                display="flex"
-                flexDirection="row"
-                alignItems={'center'}
-                justifyContent={'space-between'}
-              >
-                <strong>Pago de Refrigerio</strong>
+            <Grid item px={{ xs: 1, md: 2 }} mb={1}>
+              <Typography variant={'subtitle2'} color={'text.secondary'}>
+                Duración
               </Typography>
             </Grid>
-            <Grid
-              container
-              direction="row"
-              sx={{ padding: '5px', xs: 12, md: 12 }}
-              justifyContent={'space-between'}
-            >
-              <Grid
-                container
-                direction="row"
-                sx={{ padding: '5px', xs: 12, md: 12 }}
-                justifyContent={'space-around'}
-                alignItems={'center'}
-              >
+
+            <Grid item container>
+              <Grid item xs={12} md={12} px={{ xs: 1, md: 2 }} mb={2}>
+                <Grid
+                  item
+                  display="flex"
+                  flexDirection="row"
+                  alignItems={'center'}
+                >
+                  <Checkbox
+                    defaultChecked={esPrincipalFecha}
+                    onChange={(e) =>
+                      handleChecboxChangePrincipal(e.target.checked)
+                    }
+                  />
+                  <Typography variant={'subtitle2'}>
+                    Es horario principal (por defecto)
+                  </Typography>
+                </Grid>
+              </Grid>
+              {esPrincipalFecha && (
+                <Grid item xs={12} md={12} px={{ xs: 1, md: 2 }} mb={2}>
+                  <Alert severity="info">
+                    <Typography variant="subtitle2">
+                      Si el horario es por defecto la fecha fin no es requerida
+                    </Typography>
+                  </Alert>
+                </Grid>
+              )}
+              <Grid item container>
+                <Grid item xs={12} md={6} px={{ xs: 1, md: 2 }}>
+                  <FormInputDate
+                    id={'fechaInicio'}
+                    name="fechaInicio"
+                    control={control}
+                    label="Inicio"
+                    maxDate={obtenerFecha(getValues('fechaFin'))}
+                    rules={{
+                      required: 'Este campo es requerido',
+                      validate: () =>
+                        validacionFechaInicio(
+                          ...getValues(['fechaInicio', 'fechaFin'])
+                        ),
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} md={6} px={{ xs: 1, md: 2 }}>
+                  <FormInputDate
+                    id="fechaFin"
+                    name="fechaFin"
+                    control={control}
+                    label="Fin"
+                    disabled={esPrincipalFecha}
+                    minDate={obtenerFecha(getValues('fechaInicio'))}
+                    rules={{
+                      validate: (value) => {
+                        if (esPrincipalFecha && value) {
+                          return 'Este campo es requerido'
+                        }
+                        return true
+                      },
+                    }}
+                  />
+                </Grid>
+              </Grid>
+            </Grid>
+          </Card>
+        </Grid>
+        <Grid sm={12} md={5.9} mt={2}>
+          <Card
+            sx={{
+              p: 1,
+              py: 2,
+              borderRadius: 2,
+              boxShadow: 2,
+              height: '100%',
+            }}
+          >
+            <Grid item px={{ xs: 1, md: 2 }} mb={1}>
+              <Typography variant={'subtitle2'} color={'text.secondary'}>
+                Pago de refrigerio
+              </Typography>
+            </Grid>
+
+            <Grid item container>
+              <Grid item xs={12} md={12} px={{ xs: 1, md: 2 }} mb={2}>
                 <Grid
                   item
                   display="flex"
@@ -697,73 +720,177 @@ export const TablaHorasPeriodos = ({
                 >
                   <Checkbox
                     defaultChecked={esRefrigerio}
-                    onChange={(e) => handleChecboxChange(e.target.checked)}
+                    onChange={(e) =>
+                      handleChecboxChangeRefrigerio(e.target.checked)
+                    }
                   />
                   <Typography variant={'subtitle2'}>
-                    Pago de Refrigerio
+                    Pago de refrigerio
                   </Typography>
                 </Grid>
-                {esRefrigerio && (
+
+                <Grid
+                  item
+                  display="flex"
+                  flexDirection="row"
+                  sx={{ padding: '5px', xs: 12, md: 12 }}
+                  justifyContent={'space-around'}
+                  alignItems={'center'}
+                >
+                  <Typography variant={'subtitle2'}>
+                    Horas de trabajo
+                  </Typography>
+                  <Grid item xs={4} md={4}>
+                    <FormInputText
+                      id={'horasTrabajo'}
+                      control={control}
+                      name="horasTrabajo"
+                      label=""
+                      disabled={!esRefrigerio}
+                      type="number"
+                      inputProps={{ min: 0 }}
+                      rules={{
+                        required: esRefrigerio
+                          ? 'Este campo es requerido'
+                          : false,
+                        maxLength: {
+                          value: 2,
+                          message: 'Máximo de 2 caracteres',
+                        },
+                        validate: (value) => {
+                          if (Number(value) > 8) {
+                            return 'Las horas de trabajo máximo es 8.'
+                          }
+                          if (Number(value) < 0) {
+                            return 'No se aceptan horas negativas.'
+                          }
+                          if (esRefrigerio && Number(value) <= 0) {
+                            return 'Debe especificar las horas de trabajo mínimo para refrigerio.'
+                          }
+                        },
+                      }}
+                    />
+                  </Grid>
                   <Grid
                     item
                     display="flex"
                     flexDirection="row"
-                    sx={{ padding: '5px', xs: 12, md: 12 }}
-                    justifyContent={'space-around'}
                     alignItems={'center'}
                   >
-                    <Typography variant={'subtitle2'}>
-                      Horas de trabajo:
-                    </Typography>
-                    <Grid item xs={4} md={4}>
-                      <FormInputText
-                        id={'horasTrabajo'}
-                        control={control}
-                        name="horasTrabajo"
-                        label=""
-                        disabled={!esRefrigerio}
-                        type="number"
-                        rules={{
-                          required: 'Este campo es requerido',
-                          maxLength: {
-                            value: 2,
-                            message: 'Máximo de 2 caracteres',
-                          },
-                          validate: (value) => {
-                            if (Number(value) > 8) {
-                              return 'Las horas de trabajo máximo es 8.'
-                            }
-                            if (Number(value) < 0) {
-                              return 'No se aceptan horas negativas.'
-                            }
-                            if (esRefrigerio && Number(value) <= 0) {
-                              return 'Debe especificar las horas de trabajo mínimo para refrigerio.'
-                            }
-                          },
-                        }}
-                      />
-                    </Grid>
-                    <Grid
-                      item
-                      display="flex"
-                      flexDirection="row"
-                      alignItems={'center'}
-                    >
-                      <InfoTooltip
-                        texto={
-                          'Es necesario especificar la cantidad mínima de horas de trabajo para recibir el pago del refrigerio.'
-                        }
-                      />
-                    </Grid>
+                    <InfoTooltip
+                      texto={
+                        'Es necesario especificar la cantidad mínima de horas de trabajo para recibir el pago del refrigerio.'
+                      }
+                    />
                   </Grid>
-                )}
+                </Grid>
               </Grid>
             </Grid>
-          </Grid>
-          <Box sx={{ height: '10px', backgroundColor: 'transparent' }}></Box>
+          </Card>
         </Grid>
-        {tablaPeriodos}
       </Grid>
+      <Card
+        sx={{
+          p: 2,
+          borderRadius: 2,
+          boxShadow: 2,
+          mb: 2,
+        }}
+      >
+        <Grid item container justifyContent={'space-between'}>
+          <Grid item px={{ xs: 1, md: 2 }} mb={1} alignContent={'center'}>
+            <Typography variant={'subtitle2'} color={'text.secondary'}>
+              Detalle de periodos
+            </Typography>
+          </Grid>
+          <Grid item>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                margin: '0px 3.6px 0px 0px',
+              }}
+            >
+              <IconoTooltip
+                id={'botonAdicionarPeriodo'}
+                icono={'add_circle'}
+                titulo={'Agregar periodo'}
+                name={'Agregar periodo'}
+                accion={() => {
+                  if (
+                    elementos <
+                    parseInt(configCantidadPeridos[0].configuracionDefault)
+                  ) {
+                    aumentarCantidadElementos()
+                    setDesactivado(false)
+                  } else {
+                    Alerta({
+                      mensaje: `No puedes crear más de ${configCantidadPeridos[0].configuracionDefault} periodos`,
+                      variant: 'warning',
+                    })
+                  }
+                }}
+              />
+            </Box>
+          </Grid>
+        </Grid>
+        <Grid
+          container
+          display={'flex'}
+          p={1}
+          gap={2}
+          justifyContent={'space-between'}
+        >
+          {tablaPeriodos}
+        </Grid>
+        {tablaPeriodos.length === 1 && (
+          <Grid
+            container
+            display={'flex'}
+            p={1}
+            gap={2}
+            justifyContent={'space-between'}
+          >
+            <Card
+              sx={{
+                p: 2,
+                borderRadius: 2,
+                boxShadow: 2,
+                width: '100%',
+              }}
+            >
+              <Grid container alignItems="center" spacing={1}>
+                <Grid item>
+                  <Typography variant="subtitle2">
+                    Hora de corte 1/2 de periodo
+                  </Typography>
+                </Grid>
+                <Grid item>
+                  <Box display="flex" alignItems="center" width="100px">
+                    <FormInputText
+                      id="horaCorte"
+                      name="horaCorte"
+                      control={control}
+                      label=""
+                      type="hour"
+                      placeholder="00:00"
+                      onChange={(e) => setHoraCorte(e.target.value)}
+                      rules={{
+                        required: 'Este campo es requerido',
+                        pattern: {
+                          value: /^([01]\d|2[0-3]):([0-5]\d)$/,
+                          message: 'Formato de hora inválido (HH:mm)',
+                        },
+                      }}
+                    />
+                  </Box>
+                </Grid>
+              </Grid>
+            </Card>
+          </Grid>
+        )}
+      </Card>
     </>
   )
 }

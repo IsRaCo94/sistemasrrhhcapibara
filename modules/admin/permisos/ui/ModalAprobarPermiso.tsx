@@ -53,6 +53,10 @@ import { IconoBoton } from '@/common/components/ui/botones/IconoBoton'
 import EventNoteIcon from '@mui/icons-material/EventNote'
 import AttachFileIcon from '@mui/icons-material/AttachFile'
 import ListAltIcon from '@mui/icons-material/ListAlt'
+import {
+  obtenerNombreTurnoHorario,
+  verificarCamposParaMostrar,
+} from '../utils/utilidades'
 
 export interface DetallePermisoType {
   isOpen: boolean
@@ -271,16 +275,26 @@ export const ModalAprobarSolicitud = ({
                 Fecha
               </Typography>
             </TableCell>
-            <TableCell>
-              <Typography variant="subtitle2" color={'text.secondary'}>
-                Hora inicio
-              </Typography>
-            </TableCell>
-            <TableCell>
-              <Typography variant="subtitle2" color={'text.secondary'}>
-                Hora fin
-              </Typography>
-            </TableCell>
+            {!verificarCamposParaMostrar(permiso) ? (
+              <>
+                <TableCell>
+                  <Typography variant="subtitle2" color={'text.secondary'}>
+                    Hora inicio
+                  </Typography>
+                </TableCell>
+                <TableCell>
+                  <Typography variant="subtitle2" color={'text.secondary'}>
+                    Hora fin
+                  </Typography>
+                </TableCell>
+              </>
+            ) : (
+              <TableCell>
+                <Typography variant="subtitle2" color={'text.secondary'}>
+                  Horario
+                </Typography>
+              </TableCell>
+            )}
           </TableRow>
         </TableHead>
         <TableBody>
@@ -297,16 +311,26 @@ export const ModalAprobarSolicitud = ({
                     />
                   </Grid>
                 </TableCell>
-                <TableCell>
-                  <Typography variant="subtitle2">
-                    {permiso?.horaInicio?.toString() ?? '-'}
-                  </Typography>
-                </TableCell>
-                <TableCell>
-                  <Typography variant="subtitle2">
-                    {permiso?.horaFin?.toString() ?? '-'}
-                  </Typography>
-                </TableCell>
+                {!verificarCamposParaMostrar(permiso) ? (
+                  <>
+                    <TableCell>
+                      <Typography variant="subtitle2">
+                        {permiso?.horaInicio?.toString() ?? '-'}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Typography variant="subtitle2">
+                        {permiso?.horaFin?.toString() ?? '-'}
+                      </Typography>
+                    </TableCell>
+                  </>
+                ) : (
+                  <TableCell>
+                    <Typography variant="subtitle2">
+                      {obtenerNombreTurnoHorario(permiso.turnoPeriodo)}
+                    </Typography>
+                  </TableCell>
+                )}
               </TableRow>
             )}
           {(!estadoAprobado ||
@@ -325,16 +349,28 @@ export const ModalAprobarSolicitud = ({
                         ) ?? '-'}
                       </Typography>
                     </TableCell>
-                    <TableCell>
-                      <Typography variant="subtitle2">
-                        {horaDinamica?.horaInicio?.toString() ?? '-'}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="subtitle2">
-                        {horaDinamica?.horaFin?.toString() ?? '-'}
-                      </Typography>
-                    </TableCell>
+                    {!verificarCamposParaMostrar(permiso) ? (
+                      <>
+                        <TableCell>
+                          <Typography variant="subtitle2">
+                            {horaDinamica?.horaInicio?.toString() ?? '-'}
+                          </Typography>
+                        </TableCell>
+                        <TableCell>
+                          <Typography variant="subtitle2">
+                            {horaDinamica?.horaFin?.toString() ?? '-'}
+                          </Typography>
+                        </TableCell>
+                      </>
+                    ) : (
+                      <TableCell>
+                        <Typography variant="subtitle2">
+                          {obtenerNombreTurnoHorario(
+                            horaDinamica?.turnoPeriodo
+                          )}
+                        </Typography>
+                      </TableCell>
+                    )}
                   </TableRow>
                 ))}
               </>
@@ -352,16 +388,28 @@ export const ModalAprobarSolicitud = ({
                         )}`}
                       </Typography>
                     </TableCell>
-                    <TableCell>
-                      <Typography variant="subtitle2">
-                        {detallePermiso.horaInicio}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="subtitle2">
-                        {detallePermiso.horaFin}
-                      </Typography>
-                    </TableCell>
+                    {!verificarCamposParaMostrar(permiso) ? (
+                      <>
+                        <TableCell>
+                          <Typography variant="subtitle2">
+                            {detallePermiso.horaInicio}
+                          </Typography>
+                        </TableCell>
+                        <TableCell>
+                          <Typography variant="subtitle2">
+                            {detallePermiso.horaFin}
+                          </Typography>
+                        </TableCell>
+                      </>
+                    ) : (
+                      <TableCell>
+                        <Typography variant="subtitle2">
+                          {obtenerNombreTurnoHorario(
+                            detallePermiso.turnoPeriodo
+                          )}
+                        </Typography>
+                      </TableCell>
+                    )}
                   </TableRow>
                 )
               }

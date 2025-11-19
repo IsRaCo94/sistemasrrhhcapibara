@@ -76,7 +76,7 @@ export const ModalConfiguracionFlujo = ({
         ? {
             key: flujoEdicion?.idRolPara,
             value: flujoEdicion?.idRolPara,
-            label: `${flujoEdicion?.rol.replace('_', ' ')}` ?? '',
+            label: flujoEdicion?.rol.replace('_', ' '),
           }
         : { key: '', value: '', label: '' },
     },
@@ -94,7 +94,8 @@ export const ModalConfiguracionFlujo = ({
   ) => {
     if (!data.para.key) {
       Alerta({
-        mensaje: `Seleccionar una opción, para quién será dirigida la solicitud.`,
+        mensaje:
+          'Seleccionar una opción para quién será dirigida la solicitud.',
         variant: 'error',
       })
       return
@@ -241,13 +242,15 @@ export const ModalConfiguracionFlujo = ({
       >
         <Grid container justifyContent={'space-between'}>
           <Button
-            variant="outlined"
+            variant="text"
+            sx={{ boxShadow: 2 }}
             onClick={cancelarAlertaGuardarConfiguracionFlujo}
           >
             No
           </Button>
           <Button
             variant="contained"
+            sx={{ boxShadow: 2 }}
             onClick={() => {
               guardarConfiguracionFlujo(configuracionFlujo)
             }}
@@ -265,20 +268,25 @@ export const ModalConfiguracionFlujo = ({
       >
         <Grid container justifyContent={'space-between'}>
           <Button
-            variant="outlined"
+            variant="text"
+            sx={{ boxShadow: 2 }}
             onClick={() => {
               setAlertaCancelarConfiguracionFlujo(false)
             }}
           >
             No
           </Button>
-          <Button variant="contained" onClick={accionCancelar}>
+          <Button
+            variant="contained"
+            sx={{ boxShadow: 2 }}
+            onClick={accionCancelar}
+          >
             Sí, cancelar
           </Button>
         </Grid>
       </AlertDialog>
       <form onSubmit={handleSubmit(guardarConfiguracion)}>
-        <DialogContent dividers>
+        <DialogContent>
           <Grid container>
             <Grid container display="flex" justifyContent="space-between">
               <Grid item xs={12} sm={12} md={12}>
@@ -426,7 +434,8 @@ export const ModalConfiguracionFlujo = ({
             justifyContent={'space-between'}
           >
             <Button
-              variant={'outlined'}
+              variant="text"
+              sx={{ boxShadow: 2 }}
               disabled={loading}
               onClick={() => {
                 setAlertaCancelarConfiguracionFlujo(true)
@@ -434,7 +443,12 @@ export const ModalConfiguracionFlujo = ({
             >
               Cancelar
             </Button>
-            <Button variant={'contained'} disabled={loading} type={'submit'}>
+            <Button
+              variant="contained"
+              sx={{ boxShadow: 2 }}
+              disabled={loading}
+              type={'submit'}
+            >
               Guardar
             </Button>
           </Grid>

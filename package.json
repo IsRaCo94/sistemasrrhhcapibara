@@ -1,8 +1,8 @@
 {
-  "name": "nextjs-typescript",
-  "version": "1.13.4",
-  "description": "Frontend base con Next.js, MUI v5 y TypeScript",
-  "author": "Imanol",
+  "name": "capibara",
+  "version": "1.42.0",
+  "description": "Sistema de Recursos Humanos",
+  "author": "agetic@agetic.gob.bo",
   "private": true,
   "scripts": {
     "dev": "next dev -p 8080",

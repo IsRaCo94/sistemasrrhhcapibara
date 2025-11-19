@@ -16,10 +16,7 @@ export const VistaModalEntidad = ({ entidad }: ModalEntidadType) => {
     <DialogContent>
       <Grid container>
         <Grid container>
-          <Grid
-            item
-            xs={12}
-          >
+          <Grid item xs={12}>
             <Card>
               <CardContent>
                 <>

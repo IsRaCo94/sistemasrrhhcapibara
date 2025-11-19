@@ -206,3 +206,9 @@ export interface EntidadType {
   fuente: string
   organismo: string
 }
+
+export interface GestionesType {
+  id: string
+  gestion: string
+  sigla: string
+}

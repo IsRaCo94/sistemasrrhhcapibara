@@ -78,8 +78,6 @@ export const FormDatosLaborales = ({
     datoLaboral?.esPuestoAnterior
   )
 
-  const tipoMovimientoInicial = datoLaboral?.tipoMovimiento
-
   const [cargandoDatos, setCargandoDatos] = useState(true)
   const buscarPuestoActivo = (puestos?: AsignacionPuestoType[]) => {
     if (puestos && puestos.length > 0) {
@@ -690,7 +688,7 @@ export const FormDatosLaborales = ({
                 name="tipoMovimiento"
                 options={listaOpcionesPorTipoFuncionario(tipoFuncinario)}
                 rules={{ required: 'Este campo es obligatorio' }}
-                disabled={tipoMovimientoInicial !== null ? formEditar : false}
+                // disabled={tipoMovimientoInicial !== null ? formEditar : false}
               />
             </Grid>
             <Grid item xs={12} sm={6} md={6}>
@@ -815,11 +813,12 @@ export const FormDatosLaborales = ({
               alignItems="center"
               sx={{ mt: 1 }}
             >
-              <Button variant="outlined" onClick={cancelar}>
+              <Button variant="text" sx={{ boxShadow: 2 }} onClick={cancelar}>
                 Cancelar
               </Button>
               <Button
                 variant="contained"
+                sx={{ boxShadow: 2 }}
                 type="submit"
                 disabled={
                   FichaPersonal.asignacionPuesto.length === 0 &&

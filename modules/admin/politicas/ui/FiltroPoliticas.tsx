@@ -33,12 +33,9 @@ export const FiltroPolitica = ({
   const filtroBuscarWatch: string = watch('buscar')
   const filtroAppWatch: string = watch('app')
 
-  const debounced = useDebouncedCallback(
-    (filtros: FiltroType) => {
-      accionCorrecta(filtros)
-    },
-    1000
-  )
+  const debounced = useDebouncedCallback((filtros: FiltroType) => {
+    accionCorrecta(filtros)
+  }, 1000)
   const actualizacionFiltros = (filtros: FiltroType) => {
     debounced(filtros)
   }

@@ -64,12 +64,9 @@ export const FiltroUnidadOrganizacional = ({
   const router = useRouter()
   const { id } = router.query
 
-  const debounced = useDebouncedCallback(
-    (filtros: FiltroType) => {
-      accionCorrecta(filtros)
-    },
-    1000
-  )
+  const debounced = useDebouncedCallback((filtros: FiltroType) => {
+    accionCorrecta(filtros)
+  }, 1000)
 
   const obtenerRegionalesPeticion = async (filtroNombre?: string) => {
     try {

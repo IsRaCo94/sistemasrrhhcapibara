@@ -255,12 +255,13 @@ export default function SincronizarHuellas({
       </DialogContent>
       <ProgresoLineal mostrar={loading} />
       <CustomDialogActions>
-        <Button variant={'outlined'} onClick={accionCancelar}>
+        <Button variant={'text'} sx={{ boxShadow: 2 }} onClick={accionCancelar}>
           Cerrar
         </Button>
 
         <Button
           variant={'contained'}
+          sx={{ boxShadow: 2 }}
           disabled={loadingModal || idsSeleccionados.length === 0}
           type={'submit'}
           onClick={() => {

@@ -86,7 +86,7 @@ export const FormEstudiosAcademicos = ({
       (data.adjuntoEliminado && !data.adjunto)
     ) {
       Alerta({
-        mensaje: 'El documento adjunto no está firmado digitalmente por usted.',
+        mensaje: 'Debe adicionar un documento adjunto.',
         variant: 'error',
       })
       return
@@ -256,6 +256,14 @@ export const FormEstudiosAcademicos = ({
                       return 'Este campo contiene caracteres no permitidos.'
                     }
                   },
+                  minLength: {
+                    value: 3,
+                    message: 'Mínimo 3 caracteres.',
+                  },
+                  maxLength: {
+                    value: 150,
+                    message: 'Máximo 150 caracteres.',
+                  },
                 }}
               />
             </Grid>
@@ -273,6 +281,14 @@ export const FormEstudiosAcademicos = ({
                   if (!regex.test(value)) {
                     return 'Este campo contiene caracteres no permitidos.'
                   }
+                },
+                minLength: {
+                  value: 3,
+                  message: 'Mínimo 3 caracteres.',
+                },
+                maxLength: {
+                  value: 150,
+                  message: 'Máximo 150 caracteres.',
                 },
               }}
             />
@@ -293,7 +309,7 @@ export const FormEstudiosAcademicos = ({
                     if (
                       LibreriaFechas.fechaAntesDe(
                         val,
-                        String(LibreriaFechas.reducirAñosAlaFechaActual(60))
+                        String(LibreriaFechas.reducirAniosAlaFechaActual(60))
                       )
                     ) {
                       return 'No se permite fechas anterior a 60 años de la fecha actual.'
@@ -325,6 +341,14 @@ export const FormEstudiosAcademicos = ({
                     return 'Este campo contiene caracteres no permitidos.'
                   }
                 },
+                minLength: {
+                  value: 3,
+                  message: 'Mínimo 3 caracteres.',
+                },
+                maxLength: {
+                  value: 150,
+                  message: 'Máximo 150 caracteres.',
+                },
               }}
             />
           </Grid>
@@ -334,14 +358,18 @@ export const FormEstudiosAcademicos = ({
               control={control}
               label="Horas académicas"
               name="horasAcademicas"
-              textoToolTip="Este campo es opcional"
+              textoToolTip="Este campo es opcional, en caso de no tener carga horaria definir con el valor 0."
               placeholder="0"
               rules={{
                 validate: (value) => {
-                  const regex = /^[0-9]+$/
+                  const regex = /^(0|[1-9]\d*)(\.\d)?$/
                   if (!regex.test(value)) {
-                    return 'Este campo debe contener solo números.'
+                    return 'Este campo debe contener solo números o números con un decimal.'
                   }
+                },
+                maxLength: {
+                  value: 10,
+                  message: 'Maximo 10 caracteres.',
                 },
               }}
             />

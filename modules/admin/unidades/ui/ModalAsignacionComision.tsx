@@ -168,9 +168,19 @@ export const ModalAsignacionComision = ({
         <Grid container item xs={12} justifyContent={'space-between'}>
           {verAletConfimacion.accion === Acciones.CANCEL_FORMULARIO && (
             <>
-              <Button onClick={cerrarAlert}>No</Button>
-              <Button variant="contained" onClick={accionCancelarWrap}>
-                Si, cancelar
+              <Button
+                variant="text"
+                sx={{ boxShadow: 2 }}
+                onClick={cerrarAlert}
+              >
+                No
+              </Button>
+              <Button
+                variant="contained"
+                sx={{ boxShadow: 2 }}
+                onClick={accionCancelarWrap}
+              >
+                Sí, cancelar
               </Button>
             </>
           )}
@@ -179,12 +189,19 @@ export const ModalAsignacionComision = ({
               <Grid item xs={12} sx={{ mb: 2 }}>
                 <ProgresoLineal mostrar={loadingModal} />
               </Grid>
-              <Button onClick={accionCancelarWrap}>No</Button>
+              <Button
+                variant="text"
+                sx={{ boxShadow: 2 }}
+                onClick={accionCancelarWrap}
+              >
+                No
+              </Button>
               <Button
                 variant="contained"
+                sx={{ boxShadow: 2 }}
                 onClick={handleSubmit(validarAsignacionDeComision)}
               >
-                Si, guardar
+                Sí, guardar
               </Button>
             </>
           )}
@@ -219,7 +236,7 @@ export const ModalAsignacionComision = ({
               </Grid>
               <Grid item xs={12} md={6}>
                 <Typography variant="subtitle2" color={'text.secondary'}>
-                  Haber Mensual
+                  Haber mensual
                 </Typography>
                 <Typography variant="subtitle2">
                   Bs. {puesto?.escalaSalarial.haberMensual}
@@ -239,7 +256,7 @@ export const ModalAsignacionComision = ({
               </Grid>
               <Grid item xs={12} md={6}>
                 <Typography variant="subtitle2" color={'text.secondary'}>
-                  Nª de Item
+                  Nro. de ítem
                 </Typography>
                 <Typography variant="subtitle2">
                   {puesto?.asignacion && typeof puesto?.asignacion != 'string'
@@ -269,15 +286,6 @@ export const ModalAsignacionComision = ({
                 !puesto?.asignacion.idAsignacionOriginal && (
                   <>
                     <Grid item xs={12}>
-                      <Typography
-                        variant="subtitle2"
-                        fontWeight={600}
-                        sx={{ mt: 1 }}
-                      >
-                        Asignar Comisión
-                      </Typography>
-                    </Grid>
-                    <Grid item xs={12}>
                       <FormInputDropdownFilter
                         id={'idUnidadOrganizacional'}
                         name="idUnidadOrganizacional"
@@ -290,24 +298,19 @@ export const ModalAsignacionComision = ({
                           <li {...props}>
                             <Box>
                               <Typography
+                                variant="subtitle2"
                                 fontWeight={
                                   selected
-                                    ? 'fontWeightMedium'
-                                    : 'fontWeightRegular'
+                                    ? 'fontWeightRegular'
+                                    : 'fontWeightMedium'
                                 }
                               >
-                                {option.label}
-                              </Typography>
-                              <Typography
-                                fontSize={13}
-                                color={'text.secondary'}
-                              >
-                                {option.subLabel}
+                                {option.subLabel} - {option.label}
                               </Typography>
                             </Box>
                           </li>
                         )}
-                        rules={{ required: 'este campo es requerido' }}
+                        rules={{ required: 'Este campo es requerido.' }}
                       />
                     </Grid>
                   </>
@@ -320,7 +323,7 @@ export const ModalAsignacionComision = ({
                   label="Fecha inicio"
                   minDate={LibreriaFechas.obtenerFechaActual()}
                   rules={{
-                    required: 'este campo es requerido',
+                    required: 'Este campo es requerido.',
                     validate: (value) => {
                       const fechaFin = getValues('fechaFin')
                       if (fechaFin)
@@ -344,7 +347,7 @@ export const ModalAsignacionComision = ({
                   label="Fecha fin"
                   minDate={LibreriaFechas.obtenerFechaActual()}
                   rules={{
-                    required: 'Este campo es requerido',
+                    required: 'Este campo es requerido.',
                   }}
                 />
               </Grid>
@@ -352,7 +355,8 @@ export const ModalAsignacionComision = ({
           </DialogContent>
           <CustomDialogActions>
             <Button
-              variant={'outlined'}
+              variant="text"
+              sx={{ boxShadow: 2 }}
               disabled={loadingModal}
               onClick={() => {
                 setVerAletConfimacion({
@@ -367,7 +371,8 @@ export const ModalAsignacionComision = ({
             </Button>
 
             <Button
-              variant={'contained'}
+              variant="contained"
+              sx={{ boxShadow: 2 }}
               disabled={loadingModal}
               onClick={handleSubmit(() => {
                 setVerAletConfimacion({

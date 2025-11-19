@@ -80,7 +80,6 @@ const HeadMisAsistencias = ({
   setFiltroObservaciones,
   unidadArea,
 }: HeadMisAsistenciasProps) => {
-  
   const { Alerta } = useAlerts()
   const [minimizarContadores, setMinimizarContadores] = useState(true)
 
@@ -181,7 +180,9 @@ const HeadMisAsistencias = ({
           {titulo}
         </Typography>
         {subTitulo && <Typography variant="subtitle2">{subTitulo}</Typography>}
-        {unidadArea && <Typography variant="subtitle2">{unidadArea}</Typography>}
+        {unidadArea && (
+          <Typography variant="subtitle2">{unidadArea}</Typography>
+        )}
       </Grid>
       <Grid item xs={12} md={12} lg={8} xl={8}>
         <Grid
@@ -218,7 +219,7 @@ const HeadMisAsistencias = ({
           {resumenMiAsistencia?.ausencias && (
             <Grid
               item
-              sx={{ cursor: 'pointer'}}
+              sx={{ cursor: 'pointer' }}
               onClick={() => {
                 actualizarFiltro(TiposObservacion.AUSENCIA)
               }}

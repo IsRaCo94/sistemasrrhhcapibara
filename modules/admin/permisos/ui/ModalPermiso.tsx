@@ -731,7 +731,7 @@ export const ModalPermiso = ({
   const [configuracionArchivo, setConfiguracionArchivo] =
     useState<ParametroArchivoType>()
 
-  const obtenerCantidadTamañoArchivo = async () => {
+  const obtenerCantidadTamanioArchivo = async () => {
     try {
       const respuesta = await sesionPeticion({
         url: `${Constantes.baseUrl}/parametros/adjuntos`,
@@ -2382,7 +2382,7 @@ export const ModalPermiso = ({
         )
       case 1:
         return (
-          <BotonesActions funcionSiguiente={obtenerCantidadTamañoArchivo} />
+          <BotonesActions funcionSiguiente={obtenerCantidadTamanioArchivo} />
         )
       default:
         return <BotonesActions funcionSiguiente={() => {}} />
@@ -2467,10 +2467,18 @@ export const ModalPermiso = ({
         texto={`¿Está seguro de cancelar la creación de la solicitud de salida?`}
       >
         <Grid container justifyContent={'space-between'}>
-          <Button variant="outlined" onClick={CancelarMensaje}>
+          <Button
+            sx={{ boxShadow: 2 }}
+            variant="text"
+            onClick={CancelarMensaje}
+          >
             No
           </Button>
-          <Button variant="contained" onClick={confirmaCancelacion}>
+          <Button
+            sx={{ boxShadow: 2 }}
+            variant="contained"
+            onClick={confirmaCancelacion}
+          >
             Sí, cancelar
           </Button>
         </Grid>

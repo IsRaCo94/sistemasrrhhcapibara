@@ -244,7 +244,7 @@ export const FormCas = ({
               id="numeroCas"
               control={control}
               label="Código o número de CAS"
-              placeholder='00000/0000'
+              placeholder="00000/0000"
               name="numero_cas"
               rules={{
                 required: 'Este campo es requerido',
@@ -253,6 +253,14 @@ export const FormCas = ({
                   if (!regex.test(value)) {
                     return 'Este campo contiene caracteres no permitidos.'
                   }
+                },
+                minLength: {
+                  value: 8,
+                  message: 'Mínimo 8 caracteres.',
+                },
+                maxLength: {
+                  value: 12,
+                  message: 'Máximo 12 caracteres.',
                 },
               }}
             />
@@ -273,7 +281,7 @@ export const FormCas = ({
                     if (
                       LibreriaFechas.fechaAntesDe(
                         val,
-                        String(LibreriaFechas.reducirAñosAlaFechaActual(99))
+                        String(LibreriaFechas.reducirAniosAlaFechaActual(99))
                       )
                     ) {
                       return 'No se permite fechas anterior a 99 años de la fecha actual.'

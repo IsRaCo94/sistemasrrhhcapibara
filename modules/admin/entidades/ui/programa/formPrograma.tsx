@@ -1,4 +1,4 @@
-import { Button, Grid, Typography } from '@mui/material'
+import { Button, Grid } from '@mui/material'
 import { useForm } from 'react-hook-form'
 import {
   CrearEditarParametroCRUDType,
@@ -14,14 +14,12 @@ import {
 } from '../../../../../config'
 
 interface FormProgramaType {
-  titulo: string
   programa?: ParametroCRUDType
   accionCancelar: () => void
   accionGuardar: () => void
 }
 
 export const FormPrograma = ({
-  titulo,
   programa,
   accionCancelar,
   accionGuardar,
@@ -67,14 +65,12 @@ export const FormPrograma = ({
   }
   return (
     <>
-      <form onSubmit={handleSubmit(guardarActualizarPrograma)}>
-        <Grid item xs={12} sx={{ pb: 2 }}>
-          <Typography sx={{ fontSize: 16, fontWeight: 600 }}>
-            {titulo}
-          </Typography>
-        </Grid>
-        <Grid container spacing={2} justifyContent="center" alignItems="center">
-          <Grid item>
+      <form
+        onSubmit={handleSubmit(guardarActualizarPrograma)}
+        style={{ width: '100%' }}
+      >
+        <Grid item xs={12} md={12} container>
+          <Grid item xs={12} md={4} p={1}>
             <FormInputText
               id="Programa"
               control={control}
@@ -91,7 +87,7 @@ export const FormPrograma = ({
               }}
             />
           </Grid>
-          <Grid item>
+          <Grid item xs={12} md={8} p={1}>
             <FormInputText
               id="descripcion "
               control={control}
@@ -103,16 +99,20 @@ export const FormPrograma = ({
           <Grid
             item
             xs={12}
-            md={8}
+            md={12}
             container
             justifyContent="space-between"
             alignItems="center"
-            sx={{}}
+            p={1}
           >
-            <Button variant="outlined" onClick={accionCancelar}>
+            <Button
+              variant="text"
+              sx={{ boxShadow: 2 }}
+              onClick={accionCancelar}
+            >
               Cancelar
             </Button>
-            <Button variant="contained" type="submit">
+            <Button variant="contained" sx={{ boxShadow: 2 }} type="submit">
               Guardar
             </Button>
           </Grid>

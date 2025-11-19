@@ -22,6 +22,7 @@ import {
   DetallesAsistenciaType,
   ObservacionesPeriodosType,
 } from '../types/mis-asistenciasCRUDTypes'
+import { LibreriaCadena } from '@/common/lib/libreria-cadena'
 
 interface StyleAsistenciaPeriodo {
   color: any
@@ -799,7 +800,11 @@ export const CeldaCite = ({
       }}
     >
       {texto.map((cite, index) => (
-        <Typography key={index} align={direccionTexto ?? 'center'}>
+        <Typography
+          key={index}
+          align={direccionTexto ?? 'center'}
+          variant="subtitle2"
+        >
           {estado === EstadoPermisos.CUMPLE ? (
             <Link
               component="button"
@@ -835,22 +840,18 @@ export const CeldaFuncionario = ({
   unidadOrganizacional: string
   puesto?: string
 }) => {
-  const capitalizarNombreCompleto = () => {
-    return (
-      `${nombres} ${primerApellido} ${segundoApellido}`
-    )
-    // return LibreriaCadena.capitalizarTexto(
-    //   `${nombres} ${primerApellido} ${segundoApellido}`
-    // )
-  }
   return (
     <Box padding={'2px'}>
-      <Typography variant="subtitle2">{capitalizarNombreCompleto()}</Typography>
+      <Typography variant="subtitle2">
+        {LibreriaCadena.capitalizarTexto(
+          `${nombres} ${primerApellido} ${segundoApellido}`
+        )}
+      </Typography>
       <Typography variant="subtitle2" color={'text.secondary'}>
-        {puesto}
+        {LibreriaCadena.capitalizarTexto(`${puesto}`)}
       </Typography>
       <Typography variant="subtitle2" color={'teal'}>
-        {unidadOrganizacional}
+        {LibreriaCadena.capitalizarTexto(unidadOrganizacional)}
       </Typography>
     </Box>
   )

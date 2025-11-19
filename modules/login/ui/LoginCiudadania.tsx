@@ -22,8 +22,8 @@ const LoginCiudadania = () => {
         <Image
           src={`${Constantes.sitePath}/cd3-logo.svg`}
           alt={`${Constantes.siteName}`}
-          width={204}
-          height={84}
+          width={187}
+          height={77}
           priority
         />
       </Grid>
@@ -36,7 +36,6 @@ const LoginCiudadania = () => {
             accion={() => {
               window.location.href = `${Constantes.baseUrl}/ciudadania-auth`
             }}
-            // forzarColor="#2B3486"
           >
             <Typography variant="subtitle2" color={'#fff'}>
               Ingresar

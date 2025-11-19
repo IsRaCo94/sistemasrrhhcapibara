@@ -34,7 +34,6 @@ import { CasbinTypes, ColumnaType } from '@/common/types'
 import { useAuth } from '@/context/auth'
 import { useRouter } from 'next/router'
 import { IconoBoton } from '@/common/components/ui/botones/IconoBoton'
-import { getValidIcon } from '../util/utilsforPersonal'
 import BiometricoSelector from './SelectorBiometrico'
 interface HuellaModalType {
   biometricosData: BiometricoRegistradoCRUDType[] | []
@@ -273,11 +272,6 @@ export default function HuellaModal({
               }
               accion={() => {}}
               icono={'fingerprint'}
-              overlayIcon={
-                item.estaRegistradaHuella
-                  ? getValidIcon('total')
-                  : getValidIcon('nuevo')
-              }
             />
           )}
         </Grid>
@@ -783,7 +777,7 @@ export default function HuellaModal({
         )}
       </DialogContent>
       <CustomDialogActions>
-        <Button variant={'outlined'} onClick={accionCancelar}>
+        <Button variant={'text'} sx={{ boxShadow: 2 }} onClick={accionCancelar}>
           Cerrar
         </Button>
       </CustomDialogActions>

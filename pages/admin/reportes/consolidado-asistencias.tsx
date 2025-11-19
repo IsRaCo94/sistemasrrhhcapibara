@@ -3,6 +3,7 @@ import {
   Button,
   DialogContent,
   Grid,
+  Link,
   Typography,
   useMediaQuery,
   useTheme,
@@ -49,6 +50,7 @@ const Reportes: NextPage = () => {
   const { Alerta } = useAlerts()
   const [errorReportesDatos, setErrorReportesDatos] = useState<any>()
 
+  const [registrarReporte, setRegistrarReporte] = useState(false)
   const [modaReporte, setModalReporte] = useState(false)
   const [verModalDetalleReporte, setVerModalDetalleReporte] = useState(false)
   const [reporteEdicion, setReporteEdicion] = useState<
@@ -88,30 +90,47 @@ const Reportes: NextPage = () => {
 
   const columnas: Array<ColumnaType> = [
     { campo: 'no', nombre: 'Nro.' },
-    { campo: 'periodo', nombre: 'Periodo de Reporte' },
-    { campo: 'tipo_reporte', nombre: 'Tipo de Reporte' },
+    { campo: 'periodo', nombre: 'Periodo de reporte' },
+    { campo: 'tipo_reporte', nombre: 'Tipo de reporte' },
     { campo: 'estado', nombre: 'Estado' },
-    { campo: 'fechaCreacion', nombre: 'Fecha de Creación' },
+    { campo: 'fechaCreacion', nombre: 'Fecha de creación' },
     { campo: 'acciones', nombre: 'Acciones' },
   ]
+
+  const obtenerDocumentoPorNombre = async (nombreArchivo: string) => {
+    try {
+      const respuesta = await sesionPeticion({
+        url: `${Constantes.baseUrl}/documentos/reporte/${nombreArchivo}`,
+        responseType: 'blob',
+      })
+      const url = URL.createObjectURL(
+        new Blob([respuesta], { type: 'application/pdf' })
+      )
+      setArchivo(url)
+    } catch (error) {
+      imprimir(`Error al detalles del permiso`, error)
+    }
+  }
+  const verPrevisualizacionPDF = () => {
+    setMostrarPrevisualizacionPDF(true)
+  }
 
   const armarBandejaReporteAsistencia = () => {
     const resultado: Array<Array<ReactNode>> = []
     let index = 1
+
     for (const documento of listaPeriodos) {
       const estadoDocumento =
         documento?.estado === EstadosReportes.APROBADO_CD ||
         documento?.estado === EstadosReportes.CERRADO ||
         documento?.estado === EstadosReportes.SOLICITADO
-      resultado.push([
-        <Typography
-          key={`${documento.id}-${documento.id}-no`}
-          variant={'subtitle2'}
-        >{`${index}`}</Typography>,
-        <Typography
-          key={`${documento.id}-${documento.id}-periodo`}
-          variant={'subtitle2'}
-        >
+
+      const fila: Array<ReactNode> = [
+        <Typography key={`${documento.id}-no`} variant="subtitle2">
+          {index}
+        </Typography>,
+
+        <Typography key={`${documento.id}-periodo`} variant="subtitle2">
           {`${
             documento.fechaCorte.gestion
           }/${LibreriaCadena.formatearTextoMayusculas(
@@ -120,127 +139,106 @@ const Reportes: NextPage = () => {
             )
           )}`}
         </Typography>,
-        <Typography
-          key={`${documento.id}-${documento.id}-periodo`}
-          variant={'subtitle2'}
-        >
-          {`${documento.tipoReporte}`}
+
+        <Typography key={`${documento.id}-tipo`} variant="subtitle2">
+          {documento.tipoReporte}
         </Typography>,
-        <Grid key={`${documento.fechaCorte.id}-${documento.id}-estado`}>
-          <Typography
-            variant={'subtitle2'}
-          >{`${LibreriaCadena.reemplazarGuionBajoPorEspacio(
-            documento.estado
-          )}`}</Typography>
-        </Grid>,
-        <Grid key={`${documento.fechaCorte.id}-${documento.id}-estado`}>
-          <Typography
-            variant={'subtitle2'}
-          >{`${LibreriaFechas.formatearDDMMYYYY(
-            documento.fechaCreacion
-          )}`}</Typography>
-        </Grid>,
-        <Grid key={`${documento.fechaCorte.id}-${documento.id}-acciones`}>
-          {permisos.update &&
-            documento.estado !== EstadosReportes.APROBADO_CD && (
-              <IconoTooltip
-                id={'flujoReportes'}
-                name={'Flujo'}
-                titulo={
-                  !documento.archivoExiste
-                    ? 'Reporte Inexistente'
-                    : documento.estado === EstadosReportes.CREADO
-                    ? 'Cerrar Reporte'
-                    : documento.estado === EstadosReportes.CERRADO &&
-                      Constantes.configuracionAplicacion ===
-                        ConfiguracionAplicacion.CIUDADANIA
-                    ? 'Solicitar Aprobación'
-                    : 'Ver Detalle Reporte'
-                }
-                color={'primary'}
-                accion={() => {
-                  setReporteEdicion(documento)
-                  setFechaCorteEdicion(documento.fechaCorte)
-                  imprimir(
-                    `Ver reporte ${documento.fechaCorte.mes}-${documento.fechaCorte.gestion}`
-                  )
-                  setModalReporte(true)
-                }}
-                icono={
-                  documento.estado === EstadosReportes.CREADO
-                    ? 'lock'
-                    : documento.estado === EstadosReportes.CERRADO &&
-                      Constantes.configuracionAplicacion ===
-                        ConfiguracionAplicacion.CIUDADANIA
-                    ? 'send'
-                    : 'visibility'
-                }
-                desactivado={!documento.archivoExiste ? true : false}
-              />
+
+        <Typography key={`${documento.id}-estado`} variant="subtitle2">
+          {LibreriaCadena.reemplazarGuionBajoPorEspacio(documento.estado)}
+        </Typography>,
+
+        <Typography key={`${documento.id}-fechaCreacion`} variant="subtitle2">
+          {LibreriaFechas.formatearDDMMYYYY(documento.fechaCreacion)}
+        </Typography>,
+        <Grid key={`${documento.id}-acciones`}>
+          {permisos.read &&
+            documento.estado === EstadosReportes.CERRADO &&
+            ConfiguracionAplicacion.CIUDADANIA ===
+              Constantes.configuracionAplicacion &&
+            documento.transactionCode !== null && (
+              <Link
+                href={`${documento.urlVerificacionAprobacion}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <IconoTooltip
+                  id="flujoReportes"
+                  name="Flujo"
+                  titulo={
+                    !documento.existeAdjunto
+                      ? 'No se puede verificar'
+                      : 'Verificar aprobación'
+                  }
+                  color="primary"
+                  accion={() => {}}
+                  icono={'policy'}
+                  desactivado={!documento.existeAdjunto}
+                />
+              </Link>
             )}
-          {permisos.read && (
+
+          {permisos.update && (
             <IconoTooltip
-              id={'VerDetalle'}
-              name={'verDetalle'}
+              id="flujoReportes"
+              name="Flujo"
               titulo={
-                documento.archivoExiste ? 'Ver Reporte' : 'Reporte Inexistente'
+                !documento.existeAdjunto
+                  ? 'Reporte Inexistente'
+                  : documento.estado === EstadosReportes.CREADO
+                  ? 'Cerrar reporte'
+                  : 'Ver reporte'
               }
-              color={'primary'}
+              color="primary"
               accion={() => {
                 setReporteEdicion(documento)
                 setFechaCorteEdicion(documento.fechaCorte)
-                imprimir(
-                  `Ver reporte ${documento.fechaCorte.mes}-${documento.fechaCorte.gestion}`
-                )
-                setVerModalDetalleReporte(true)
+                setModalReporte(true)
               }}
-              icono={'visibility'}
-              desactivado={!documento.archivoExiste ? true : false}
+              icono={
+                documento.estado === EstadosReportes.CREADO
+                  ? 'lock'
+                  : 'picture_as_pdf'
+              }
+              desactivado={!documento.existeAdjunto}
             />
           )}
 
-          {permisos.read && (
+          {permisos.read && documento.estado !== EstadosReportes.CERRADO && (
             <IconoTooltip
-              id={'previsualizarPDF'}
-              name={'Ver reporte'}
+              id="previsualizarPDF"
+              name="Ver reporte"
               titulo={
-                documento.archivoExiste ? 'Ver Reporte' : 'Reporte Inexistente'
+                documento.existeAdjunto ? 'Ver Reporte' : 'Reporte Inexistente'
               }
-              color={'primary'}
+              color="primary"
               accion={() => {
                 obtenerDocumentoPorNombre(documento.nombre)
                 verPrevisualizacionPDF()
-                imprimir(`Descargamos`)
               }}
-              icono={'picture_as_pdf'}
-              desactivado={!documento.archivoExiste ? true : false}
+              icono="picture_as_pdf"
+              desactivado={!documento.existeAdjunto}
             />
           )}
+
           {permisos.delete && !estadoDocumento && (
             <IconoTooltip
-              id={'eliminarReporte'}
-              titulo={'Eliminar Reporte'}
-              color={'error'}
-              accion={() => {
+              id="eliminarReporte"
+              titulo="Eliminar reporte"
+              color="error"
+              accion={() =>
                 eliminarReporteModal(documento.fechaCorte, documento)
-                imprimir(
-                  `Eliminaremos el reporte ${
-                    documento.fechaCorte.gestion
-                  }/${LibreriaCadena.formatearTextoMayusculas(
-                    LibreriaFechas.obtenerNombreMesPorNumero(
-                      Number(documento.fechaCorte.mes)
-                    )
-                  )}`
-                )
-              }}
-              icono={'delete'}
-              name={'Eliminar reporte'}
+              }
+              icono="delete"
+              name="Eliminar reporte"
             />
           )}
         </Grid>,
-      ])
+      ]
+      resultado.push(fila)
       index++
     }
+
     return resultado
   }
 
@@ -262,9 +260,9 @@ const Reportes: NextPage = () => {
       <IconoBoton
         id={'accionGenerarReporteBoton'}
         key={`accionGenerarReporteBoton`}
-        variant={'contained'}
+        variant={'text'}
         accion={() => {
-          agregarReporteModal()
+          agregarReporteModal(false)
         }}
         texto={'Generar Reporte'}
         descripcion={'Generar Reporte'}
@@ -272,22 +270,21 @@ const Reportes: NextPage = () => {
         icono={'add_circle_outline'}
       />
     ),
+    permisos.create && (
+      <IconoBoton
+        id={'accionRegistrarReporteBoton'}
+        key={`accionRegistrarReporteBoton`}
+        variant={'contained'}
+        accion={() => {
+          agregarReporteModal(true)
+        }}
+        texto={'Registrar Reporte'}
+        descripcion={'Registrar Reporte'}
+        variante={xs ? 'icono' : 'boton'}
+        icono={'add_circle_outline'}
+      />
+    ),
   ]
-
-  const obtenerDocumentoPorNombre = async (nombreArchivo: string) => {
-    try {
-      const respuesta = await sesionPeticion({
-        url: `${Constantes.baseUrl}/documentos/reporte/${nombreArchivo}`,
-        responseType: 'blob',
-      })
-      const url = URL.createObjectURL(
-        new Blob([respuesta], { type: 'application/pdf' })
-      ) // creamos una URL con el archivo
-      setArchivo(url)
-    } catch (error) {
-      imprimir(`Error al detalles del permiso`, error)
-    }
-  }
 
   const obtenerReportePeticion = async () => {
     try {
@@ -348,7 +345,8 @@ const Reportes: NextPage = () => {
     }
   }
 
-  const agregarReporteModal = () => {
+  const agregarReporteModal = (registrar: boolean) => {
+    setRegistrarReporte(registrar)
     setReporteEdicion(undefined)
     setModalReporte(true)
   }
@@ -364,6 +362,7 @@ const Reportes: NextPage = () => {
     await delay(500)
     setReporteEdicion(undefined)
     setFechaCorteEdicion(undefined)
+    setRegistrarReporte(false)
   }
 
   async function definirPermisos() {
@@ -410,10 +409,6 @@ const Reportes: NextPage = () => {
     setReporteEdicion(undefined)
   }
 
-  const verPrevisualizacionPDF = () => {
-    setMostrarPrevisualizacionPDF(true)
-  }
-
   const cerrarPrevisualizacionPDF = () => {
     setMostrarPrevisualizacionPDF(false)
     setArchivo('')
@@ -433,7 +428,7 @@ const Reportes: NextPage = () => {
     <>
       <AlertDialog
         isOpen={mostrarAlertaEliminarReporte}
-        titulo={'Confirmar Acción'}
+        titulo={'Confirmar acción'}
         texto={`¿Está seguro de eliminar el reporte ${
           fechaCorteEdicion?.gestion
         }/${LibreriaCadena.formatearTextoMayusculas(
@@ -443,15 +438,20 @@ const Reportes: NextPage = () => {
         )}?`}
       >
         <Grid container justifyContent={'space-between'}>
-          <Button variant={'outlined'} onClick={cancelarAlertaEliminarReporte}>
-            Cancelar
+          <Button
+            variant={'text'}
+            sx={{ boxShadow: 2 }}
+            onClick={cancelarAlertaEliminarReporte}
+          >
+            No
           </Button>
           <Button
             variant={'contained'}
+            sx={{ boxShadow: 2 }}
             onClick={aceptarAlertaEliminarReporte}
             color="error"
           >
-            Si, eliminar
+            Sí, eliminar
           </Button>
         </Grid>
       </AlertDialog>
@@ -473,7 +473,11 @@ const Reportes: NextPage = () => {
           </Grid>
         </DialogContent>
         <CustomDialogActions>
-          <Button variant={'outlined'} onClick={cerrarPrevisualizacionPDF}>
+          <Button
+            variant={'text'}
+            sx={{ boxShadow: 2 }}
+            onClick={cerrarPrevisualizacionPDF}
+          >
             Cerrar
           </Button>
         </CustomDialogActions>
@@ -490,6 +494,8 @@ const Reportes: NextPage = () => {
               : reporteEdicion?.estado === EstadosReportes.CERRADO
               ? 'Reporte Cerrado'
               : ''
+            : registrarReporte
+            ? 'Registrar reporte consolidado de asistencia'
             : 'Generar Reporte'
         }
       >
@@ -501,9 +507,11 @@ const Reportes: NextPage = () => {
             obtenerReportePeticion().finally()
           }}
           accionCancelar={cerrarModalReporte}
+          registrarReporte={registrarReporte}
         />
       </CustomDialog>
       <CustomDialog
+        title="Reporte"
         maxWidth="lg"
         isOpen={verModalDetalleReporte}
         handleClose={cerrarModalVerDetalleReporte}

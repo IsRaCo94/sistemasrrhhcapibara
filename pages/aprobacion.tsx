@@ -2,7 +2,7 @@ import {
   Alert,
   AlertTitle,
   Box,
-  Button,
+  Card,
   Grid,
   Link,
   Typography,
@@ -12,6 +12,9 @@ import { useRouter } from 'next/router'
 import { LayoutUser } from '../common/components/layouts'
 import { siteName } from '../common/utils'
 import { useEffect, useState } from 'react'
+import Image from 'next/image'
+import { Constantes } from '@/config'
+import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 
 export interface RespuestaAprobacionCDType {
   estado: boolean
@@ -48,53 +51,78 @@ const AprobacionCiudadania: NextPage = () => {
   }, [router.isReady])
   return (
     <LayoutUser title={`Aprobación con Ciudadanía Digital - ${siteName()}`}>
-      <Box
-        display={'flex'}
-        justifyContent={'center'}
-        alignItems={'center'}
-        flexDirection={'column'}
-        sx={{ minHeight: 1 }}
+      <Grid justifyContent="space-between" alignItems="center">
+        <Typography variant={'h5'} sx={{ fontWeight: 'medium' }}>
+          Aprobación de documentos
+        </Typography>
+      </Grid>
+      <Box height={'20px'} />
+      <Card
+        sx={{
+          borderRadius: '14px',
+          padding: { xs: '16px', sm: '20px', md: '24px' },
+        }}
       >
         <Grid
           container
           justifyContent="center"
           alignItems="center"
           flexDirection="column"
-          display="flex"
+          sx={{ minHeight: '50vh' }}
         >
-          <Grid style={{ marginTop: 10, marginBottom: 10 }} item>
-            <Alert severity={respuestaAprobacion.severity}>
+          <Grid
+            item
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+            }}
+          >
+            <Image
+              src={`${Constantes.sitePath}/cd3-logo.svg`}
+              alt={'imag'}
+              width={187}
+              height={77}
+              priority
+            />
+
+            <Alert
+              severity={respuestaAprobacion.severity}
+              sx={{ mt: 4, width: '100%', maxWidth: 600 }}
+            >
               <AlertTitle>
                 <Typography variant="subtitle2">
                   {respuestaAprobacion.mensaje}
-                </Typography>
-                <Typography variant="subtitle2" gutterBottom>
-                  {respuestaAprobacion.estado && (
-                    <Link
-                      sx={{ my: 5 }}
-                      href={`${respuestaAprobacion.linkVerificacionUnico}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Verificar aprobación.
-                    </Link>
-                  )}
                 </Typography>
               </AlertTitle>
             </Alert>
           </Grid>
           <Grid
-            style={{ marginTop: 5 }}
-            item
+            container
+            direction="row"
             justifyContent="center"
+            spacing={2}
             alignItems="center"
+            sx={{ mt: 2 }}
           >
-            <Link href="/admin/reportes/refrigerio" rel="noreferrer">
-              <Button variant="contained">Ir a la bandeja de reportes</Button>
+            {respuestaAprobacion.estado && (
+              <Link
+                href={respuestaAprobacion.linkVerificacionUnico}
+                target="_blank"
+                rel="noreferrer"
+                sx={{ mr: 2, display: 'inline-flex', alignItems: 'center' }}
+              >
+                <Typography variant="subtitle2">
+                  Verificar aprobación <OpenInNewIcon fontSize="inherit" />
+                </Typography>
+              </Link>
+            )}
+            <Link href="/admin/home" rel="noreferrer">
+              <Typography variant="subtitle2">Ir al inicio</Typography>
             </Link>
           </Grid>
         </Grid>
-      </Box>
+      </Card>
     </LayoutUser>
   )
 }

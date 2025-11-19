@@ -136,7 +136,7 @@ export const VerCas = ({ Cas, accionCerrar, accionCorrecta }: VerCasProps) => {
         },
       })
 
-      Alerta({ mensaje: `${estado} con Exito!!!`, variant: 'success' })
+      Alerta({ mensaje: 'El CAS ha sido aprobado.', variant: 'success' })
       await accionCorrecta()
       cerrarVerCas()
       actualizarCas()
@@ -207,7 +207,7 @@ export const VerCas = ({ Cas, accionCerrar, accionCorrecta }: VerCasProps) => {
     <Grid>
       <AlertDialog
         isOpen={verConfimacionAprobacion}
-        titulo="Confirmar Acción"
+        titulo="Confirmar acción"
         texto={`¿Está seguro de aprobar el CAS?`}
       >
         <Grid container justifyContent={'space-between'}>
@@ -215,7 +215,7 @@ export const VerCas = ({ Cas, accionCerrar, accionCorrecta }: VerCasProps) => {
             No
           </Button>
           <Button variant="contained" onClick={confirmarAprobacionPeticion}>
-            Sí, Aprobar
+            Sí, aprobar
           </Button>
         </Grid>
       </AlertDialog>

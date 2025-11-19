@@ -71,9 +71,10 @@ export const TabUnidadesOrganizacionales = () => {
     Array<CriterioOrdenType>
   >([
     { campo: '', nombre: '', ordenar: false, hide: true },
-    { campo: 'nombre', nombre: 'Nombre', ordenar: false },
     { campo: 'sigla', nombre: 'Sigla', ordenar: false },
-    { campo: 'puestos', nombre: 'Puestos', ordenar: false },
+    { campo: 'nombre', nombre: 'Nombre', ordenar: false },
+    { campo: 'puestosAsignados', nombre: 'Puestos asignados', ordenar: false },
+    { campo: 'puestosAcefalos', nombre: 'Puestos acéfalos', ordenar: false },
     { campo: 'ubicacion', nombre: 'Ubicación' },
   ])
 
@@ -222,50 +223,40 @@ export const TabUnidadesOrganizacionales = () => {
       <Icono key={`${unidad.id}-${indexUnidad}-idButton`} fontSize="large">
         {openIndex === indexUnidad ? 'arrow_drop_down' : 'arrow_right'}
       </Icono>,
-      <Typography
-        key={`${unidad.id}-${indexUnidad}-nombre`}
-        variant={'subtitle2'}
-      >
-        {`${unidad.nombre}`}
-      </Typography>,
-      <Typography key={`${unidad.id}-sigla`} variant={'subtitle2'}>
+      <Typography key={`${unidad.id}-sigla`} variant="subtitle2">
         {unidad.sigla}
       </Typography>,
       <Typography
+        key={`${unidad.id}-${indexUnidad}-nombre`}
+        variant="subtitle2"
+      >
+        {`${unidad.nombre}`}
+      </Typography>,
+      <Typography
         key={`${unidad.id}-${indexUnidad}-puestos`}
-        variant={'subtitle2'}
+        variant="subtitle2"
         component="div"
       >
-        <Box display="flex" flexDirection="column">
-          <Box display="flex" justifyContent="space-between">
-            <Typography variant="caption" fontWeight={500}>
-              ACEFALOS:
-            </Typography>
-            <Typography variant={'subtitle2'}>
-              {unidad.puestos
-                ? unidad.puestos.filter(
-                    (acefalos) => typeof acefalos.asignacion === 'string'
-                  ).length
-                : 0}
-            </Typography>
-          </Box>
-          <Box display="flex" justifyContent="space-between">
-            <Typography variant="caption" fontWeight={500}>
-              ASIGNADOS:
-            </Typography>
-            <Typography variant={'subtitle2'}>
-              {unidad.puestos
-                ? unidad.puestos.filter(
-                    (acefalos) => typeof acefalos.asignacion !== 'string'
-                  ).length
-                : 0}
-            </Typography>
-          </Box>
-        </Box>
+        {unidad.puestos
+          ? unidad.puestos.filter(
+              (acefalos) => typeof acefalos.asignacion !== 'string'
+            ).length
+          : 0}
+      </Typography>,
+      <Typography
+        key={`${unidad.id}-${indexUnidad}-puestos`}
+        variant="subtitle2"
+        component="div"
+      >
+        {unidad.puestos
+          ? unidad.puestos.filter(
+              (acefalos) => typeof acefalos.asignacion === 'string'
+            ).length
+          : 0}
       </Typography>,
       <Typography
         key={`${unidad.id}-${indexUnidad}-ubicacion`}
-        variant={'subtitle2'}
+        variant="subtitle2"
       >
         {unidad.ubicacion}
       </Typography>,
@@ -275,53 +266,30 @@ export const TabUnidadesOrganizacionales = () => {
       unidad?.puestos?.map((itemPuesto) => [
         <Typography
           key={`${unidad.id}-${indexUnidad}-celda-cargo`}
-          variant={'caption'}
-          textAlign="start"
+          variant="subtitle2"
         >
           {itemPuesto?.nombre}
         </Typography>,
         <Typography
           key={`${unidad.id}-${indexUnidad}-celda-haber-mensual`}
-          variant={'caption'}
-          textAlign={'center'}
+          variant="subtitle2"
         >
-          {itemPuesto?.escalaSalarial?.haberMensual}
+          Bs. {itemPuesto?.escalaSalarial?.haberMensual ?? 0}
         </Typography>,
         <Grid key={`${itemPuesto.escalaSalarial.cargo}-asignacion`}>
           {typeof itemPuesto.asignacion === 'string' ? (
             <Grid>
               <Grid
-                key={`asignacionItem${itemPuesto.id}- acefalo}`}
+                key={`asignacionItem${itemPuesto.id}-acefalo}`}
                 item
                 xs={12}
                 container
                 direction={'row'}
-                sx={{
-                  m: 1,
-                  borderLeft: 'solid 4px green',
-                  borderRadius: '5px',
-                  p: 1,
-                }}
               >
                 <Grid item xs={12} md={8} container>
-                  <Box display={'flex'} alignItems={'center'}>
-                    <Typography
-                      variant="subtitle2"
-                      color={'secondary'}
-                      sx={{ mr: 1 }}
-                    >
-                      Asignación:
-                    </Typography>
-                    <Box display={'flex'} alignItems={'center'}>
-                      <Typography variant={'subtitle2'}>
-                        {titleUperCase(`${itemPuesto.asignacion}`)}
-                      </Typography>
-                      <Avatar
-                        sx={{ width: '30px', height: '30px', m: 0, ml: 1 }}
-                        src={undefined}
-                      />
-                    </Box>
-                  </Box>
+                  <Typography variant="subtitle2">
+                    {titleUperCase(`${itemPuesto.asignacion}`)}
+                  </Typography>
                 </Grid>
                 <Grid
                   item
@@ -357,13 +325,25 @@ export const TabUnidadesOrganizacionales = () => {
                   xs={12}
                   container
                   direction={'row'}
-                  // sx={{
-                  //   m: 1,
-                  //   borderLeft: 'solid 4px green',
-                  //   borderRadius: '5px',
-                  //   p: 1,
-                  // }}
                 >
+                  <Grid
+                    item
+                    xs={12}
+                    md={2}
+                    container
+                    justifyContent="center"
+                    direction={'column'}
+                  >
+                    <Box display={'flex'} alignItems={'center'}>
+                      <Avatar
+                        sx={{ width: '60px', height: '60px' }}
+                        alt={`${asignacionItem.funcionario?.nombres}`}
+                        src={URL.createObjectURL(
+                          convertBase64ToBlob(asignacionItem.funcionario?.foto)
+                        )}
+                      />
+                    </Box>
+                  </Grid>
                   <Grid item xs={12} md={8} container direction={'column'}>
                     <Box display={'flex'} alignItems={'center'}>
                       <Typography
@@ -374,7 +354,7 @@ export const TabUnidadesOrganizacionales = () => {
                         Funcionario:
                       </Typography>
                       <Box display={'flex'} alignItems={'center'}>
-                        <Typography variant={'subtitle2'}>
+                        <Typography variant="subtitle2">
                           {titleUperCase(
                             `${
                               asignacionItem.funcionario?.nombres
@@ -385,31 +365,32 @@ export const TabUnidadesOrganizacionales = () => {
                             }`
                           )}
                         </Typography>
-                        <Avatar
-                          sx={{ width: '30px', height: '30px', m: 0, ml: 1 }}
-                          alt={`${asignacionItem.funcionario?.nombres}`}
-                          src={URL.createObjectURL(
-                            convertBase64ToBlob(
-                              asignacionItem.funcionario?.foto
-                            )
-                          )}
-                        />
                       </Box>
                     </Box>
-
                     <Box display={'flex'}>
                       <Typography
                         variant="subtitle2"
                         color={'secondary'}
                         sx={{ mr: 1 }}
                       >
-                        Nro Item:
+                        Nro de ítem:
                       </Typography>
                       <Typography variant="subtitle2">
                         {asignacionItem.nroItem}
                       </Typography>
                     </Box>
-
+                    <Box display={'flex'}>
+                      <Typography
+                        variant="subtitle2"
+                        color={'secondary'}
+                        sx={{ mr: 1 }}
+                      >
+                        Tipo de asignación:
+                      </Typography>
+                      <Typography variant="subtitle2">
+                        {asignacionItem.tipoAsignacion}
+                      </Typography>
+                    </Box>
                     <Box display={'flex'}>
                       <Typography
                         variant="subtitle2"
@@ -420,18 +401,6 @@ export const TabUnidadesOrganizacionales = () => {
                       </Typography>
                       <Typography variant="subtitle2">
                         {asignacionItem.estado}
-                      </Typography>
-                    </Box>
-                    <Box display={'flex'}>
-                      <Typography
-                        variant="subtitle2"
-                        color={'secondary'}
-                        sx={{ mr: 1 }}
-                      >
-                        Tipo Asignación:
-                      </Typography>
-                      <Typography variant="subtitle2">
-                        {asignacionItem.tipoAsignacion}
                       </Typography>
                     </Box>
                     {asignacionItem.unidadOrganizacionalComision && (
@@ -453,7 +422,7 @@ export const TabUnidadesOrganizacionales = () => {
                   <Grid
                     item
                     xs={12}
-                    md={4}
+                    md={2}
                     container
                     justifyContent="flex-end"
                     alignItems="center"
@@ -461,7 +430,7 @@ export const TabUnidadesOrganizacionales = () => {
                     <IconoTooltipButton
                       id={`${unidad.id}-${indexUnidad}-btn-show`}
                       icono="visibility"
-                      titulo="Ver detalles"
+                      titulo="Ver detalle"
                       desactivado={false}
                       accion={() => {
                         abrirModalDetalles({
@@ -475,7 +444,7 @@ export const TabUnidadesOrganizacionales = () => {
                       <IconoTooltip
                         name={`${unidad.id}-${indexUnidad}-btn-delete`}
                         id={`${unidad.id}-${indexUnidad}-btn-delete`}
-                        icono="person_remove_alt_1"
+                        icono="delete"
                         titulo="Remover asignación"
                         desactivado={false}
                         accion={() => {
@@ -652,18 +621,23 @@ export const TabUnidadesOrganizacionales = () => {
         texto={'¿Está seguro de remover la asignación de este puesto?'}
       >
         <Grid container justifyContent={'space-between'}>
-          <Button variant="outlined" onClick={cerrarModalRemoverAsignacion}>
-            Cancelar
+          <Button
+            variant="text"
+            sx={{ boxShadow: 2 }}
+            onClick={cerrarModalRemoverAsignacion}
+          >
+            No
           </Button>
           <Button
             variant="contained"
+            sx={{ boxShadow: 2 }}
             onClick={() => {
               removerAsignacion()
               cerrarModalRemoverAsignacion()
             }}
             color="error"
           >
-            Si, remover
+            Sí, remover
           </Button>
         </Grid>
       </AlertDialog>

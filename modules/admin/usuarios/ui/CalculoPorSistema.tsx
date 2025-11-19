@@ -100,9 +100,7 @@ const CalculoPorDias: React.FC<Props> = ({
           sx={{ my: 1 }}
         >
           <Grid item xs={3} xl={4}>
-            <Typography variant="subtitle1" component="h2">
-              Sin registros
-            </Typography>
+            <Typography variant="subtitle2">Sin registros</Typography>
           </Grid>
         </Grid>
       </>
@@ -192,9 +190,6 @@ const CalculoPorDias: React.FC<Props> = ({
         sx={{
           display: 'flex',
           justifyContent: 'flex-end',
-          mr: 3,
-          mb: -1,
-          mt: -1,
         }}
       >
         <Button
@@ -202,6 +197,7 @@ const CalculoPorDias: React.FC<Props> = ({
           variant="contained"
           sx={{
             borderRadius: '50%',
+            boxShadow: 2,
             minWidth: 40,
             width: 40,
             height: 40,

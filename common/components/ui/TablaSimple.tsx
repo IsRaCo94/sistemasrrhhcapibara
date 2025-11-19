@@ -52,7 +52,6 @@ export const TablaSimple = ({ cabeceras, datos }: TablaSimpleType) => {
                       <Grid item xs={3} xl={4}>
                         <Typography
                           variant={'subtitle2'}
-                          component="h1"
                           noWrap={true}
                           alignItems={'center'}
                         >

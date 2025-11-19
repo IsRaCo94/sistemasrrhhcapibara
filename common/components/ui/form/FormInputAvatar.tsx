@@ -22,7 +22,7 @@ type FormInputAvatarProps<T extends FieldValues> = {
   label: string
   labelVariant?: Variant
   sxStyles?: SxProps
-  tamañoMaximo: number
+  tamanioMaximo: number
   TiposPemitidos: string[]
 }
 
@@ -33,7 +33,7 @@ export const FormInputAvatar = <T extends FieldValues>({
   label,
   labelVariant = 'subtitle2',
   sxStyles = {},
-  tamañoMaximo = 1,
+  tamanioMaximo = 1,
   TiposPemitidos,
 }: FormInputAvatarProps<T>) => {
   const { Alerta } = useAlerts()
@@ -42,9 +42,9 @@ export const FormInputAvatar = <T extends FieldValues>({
   const handleAvatarChange = (event: ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files
     if (files && files[0]) {
-      if (files[0].size / (1024 * 1024) > tamañoMaximo) {
+      if (files[0].size / (1024 * 1024) > tamanioMaximo) {
         Alerta({
-          mensaje: `Solo se permite archivos de ${tamañoMaximo}Mb como maximo`,
+          mensaje: `Solo se permite archivos de ${tamanioMaximo}MB como máximo`,
           variant: 'error',
         })
         return

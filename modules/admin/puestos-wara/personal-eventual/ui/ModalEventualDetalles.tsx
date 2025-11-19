@@ -59,9 +59,7 @@ export const ModalEventalDetalles = ({ puesto }: CardAsignacionProps) => {
                       p: 2,
                     }}
                   >
-                    <Avatar
-                      sx={{ width: '200px', height: '200px' }}
-                    />
+                    <Avatar sx={{ width: '200px', height: '200px' }} />
                   </Box>
                 </Grid>
                 <Grid

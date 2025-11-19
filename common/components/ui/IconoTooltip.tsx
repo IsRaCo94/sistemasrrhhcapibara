@@ -1,10 +1,13 @@
 import { FC, MouseEventHandler, ReactNode, useState } from 'react'
-import { IconButton, IconPropsSizeOverrides, Tooltip } from '@mui/material'
-import { Icono } from './Icono'
-import CheckCircleIcon from '@mui/icons-material/CheckCircle'
-import CancelIcon from '@mui/icons-material/Cancel'
-import InfoIcon from '@mui/icons-material/Info'
+import {
+  IconButton,
+  IconPropsSizeOverrides,
+  Tooltip,
+  CircularProgress,
+} from '@mui/material'
+
 import { OverridableStringUnion } from '@mui/types'
+import { Icono } from './Icono'
 
 interface Props {
   color?:
@@ -21,13 +24,27 @@ interface Props {
   icono: ReactNode
   accion: MouseEventHandler<any> | undefined
   desactivado?: boolean
+  desactivadoGestion?: boolean
+  position?:
+    | 'top'
+    | 'bottom'
+    | 'left'
+    | 'right'
+    | 'bottom-end'
+    | 'bottom-start'
+    | 'left-end'
+    | 'left-start'
+    | 'right-end'
+    | 'right-start'
+    | 'top-end'
+    | 'top-start'
   name: string
   id: string
-  overlayIcon?: 'nuevo' | 'total' | 'parcial'
   fontSize?: OverridableStringUnion<
     'inherit' | 'large' | 'medium' | 'small',
     IconPropsSizeOverrides
   >
+  loading?: boolean // ✅ NUEVO
 }
 
 export const IconoTooltip: FC<Props> = ({
@@ -36,10 +53,12 @@ export const IconoTooltip: FC<Props> = ({
   titulo,
   accion,
   desactivado = false,
+  desactivadoGestion = false,
   name,
   id,
-  overlayIcon,
+  position = 'bottom',
   fontSize = 'medium',
+  loading = false, // ✅ NUEVO
 }) => {
   const [openTooltip, setOpenTooltip] = useState(false)
 
@@ -51,29 +70,19 @@ export const IconoTooltip: FC<Props> = ({
     setOpenTooltip(true)
   }
 
-  const getIconOverlay = () => {
-    switch (overlayIcon) {
-      case 'total':
-        return <CheckCircleIcon color="primary" style={{ width: '15px' }} />
-      case 'nuevo':
-        return <CancelIcon color="error" style={{ width: '15px' }} />
-      default:
-        return <InfoIcon color="warning" style={{ width: '15px' }} />
-    }
-  }
-
   return (
     <Tooltip
       title={titulo}
       onClose={handleTooltipClose}
       open={openTooltip}
       onMouseOver={handleTooltipOpen}
+      placement={position}
     >
       <span>
         <IconButton
           id={id}
           name={name}
-          disabled={desactivado}
+          disabled={desactivado || desactivadoGestion}
           classes={{
             root: 'icon-button-root',
             disabled: 'icon-button-disabled',
@@ -86,16 +95,21 @@ export const IconoTooltip: FC<Props> = ({
             }
           }}
         >
-          <Icono fontSize={fontSize} color={desactivado ? 'disabled' : color}>
-            {' '}
-            {icono}
-          </Icono>
-          {overlayIcon && (
-            <div style={{ position: 'relative' }}>
-              <div style={{ position: 'absolute', top: -5, right: -3 }}>
-                {getIconOverlay()}
-              </div>
-            </div>
+          {loading ? (
+            <CircularProgress size={20} />
+          ) : (
+            <Icono
+              fontSize={fontSize}
+              color={
+                desactivadoGestion
+                  ? 'success'
+                  : desactivado
+                  ? 'disabled'
+                  : color
+              }
+            >
+              {icono}
+            </Icono>
           )}
         </IconButton>
       </span>

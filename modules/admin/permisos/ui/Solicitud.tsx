@@ -23,6 +23,7 @@ import { imprimir } from '../../../../common/utils/imprimir'
 import {
   Constantes,
   EstadoPermisos,
+  Estados,
   TipoAccionSolicitudSalida,
 } from '../../../../config'
 import { useAuth } from '../../../../context/auth'
@@ -51,6 +52,7 @@ import ModalDocumentoCite from '../../mis-asistencias/ui/ModalDocumentoCite'
 import { ObtenerColorFila } from './ColorFila'
 import { DataContext } from '@/context/ui/NotificacionProvider'
 import { DetalleFechaPermiso } from './DetalleFechaPermiso'
+import { RolEnum } from '../../puestos-wara/puestos/types/PermisosType'
 
 export const Solicitud = () => {
   const EstadosInicialesArray = [
@@ -211,7 +213,21 @@ export const Solicitud = () => {
       !esHijo
     )
   }
+  const [esDirectorAi, setEsDirectorAi] = useState(false)
+  useEffect(() => {
+    if (flujoAprobacion?.de?.usuario?.usuarioRol) {
+      const roles = flujoAprobacion.de.usuario.usuarioRol
+      const nombresRoles = roles
+        .filter((r: any) => r.estado === Estados.ACTIVO)
+        .map((r: any) => r.rol.rol)
 
+      const resultado =
+        nombresRoles.includes(RolEnum.RecursosHumanos) &&
+        nombresRoles.includes(RolEnum.Director)
+
+      setEsDirectorAi(resultado)
+    }
+  }, [flujoAprobacion])
   const [cite, setCite] = useState<string>('')
   const [modalDocumentoCite, setModalDocumentoCite] = useState<boolean>(false)
   const cerrarModalDocumentoCite = async () => {
@@ -784,6 +800,7 @@ export const Solicitud = () => {
               cerrarModalAnulacion()
             }}
             accionCancelar={cerrarModalAnulacion}
+            esDirectorAi={esDirectorAi}
           />
         )}
       </CustomDialog>
@@ -800,6 +817,7 @@ export const Solicitud = () => {
               cerrarFlujoSeguimiento()
             }}
             accionCancelar={cerrarFlujoSeguimiento}
+            esDirectorAi={esDirectorAi}
           />
         )}
       </CustomDialog>

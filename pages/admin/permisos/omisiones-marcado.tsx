@@ -491,7 +491,7 @@ const Feriados: NextPage = () => {
       </CustomDialog>
       <AlertDialog
         isOpen={mostrarAlertaEliminarOmision}
-        titulo={'Confirmar Acción'}
+        titulo={'Confirmar acción'}
         texto={`¿Está seguro de borrar la solicitud de regularización de marcado con fecha de omisión ${
           omisionEdicion?.fechaInicio
             ? LibreriaFechas.formatearDDMMYYYY(omisionEdicion.fechaInicio)
@@ -507,7 +507,7 @@ const Feriados: NextPage = () => {
             color={'error'}
             onClick={aceptarAlertaEliminarOmision}
           >
-            Sí, Borrar
+            Sí, borrar
           </Button>
         </Grid>
       </AlertDialog>

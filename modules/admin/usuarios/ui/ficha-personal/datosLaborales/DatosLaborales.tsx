@@ -1,5 +1,6 @@
 import {
   Box,
+  Button,
   Card,
   CardContent,
   Grid,
@@ -8,7 +9,7 @@ import {
   useTheme,
 } from '@mui/material'
 import { ReactNode, useCallback, useEffect, useState } from 'react'
-import { IconoTooltip } from '@/common/components/ui'
+import { AlertDialog, IconoTooltip } from '@/common/components/ui'
 import { Paginacion } from '@/common/components/ui/Paginacion'
 import { IconoBoton } from '@/common/components/ui/botones/IconoBoton'
 import { ColumnaType } from '@/common/types'
@@ -16,7 +17,9 @@ import { useAlerts, useSession } from '@/common/hooks'
 import {
   Constantes,
   EstadoPermisos,
+  Estados,
   GrupoParametricasFichaPersonal,
+  NombreRoles,
   Roles,
   RolesRol,
   TipoPersonal,
@@ -63,6 +66,50 @@ export const DatosLaborales = ({ FichaPersonal }: DatosLaboralesType) => {
   const [datosLaboralesData, setDatosLaboralesData] = useState<
     DatoLaboralType[]
   >([])
+
+  const [mostrarAlertaEstadoDatoLaboral, setMostrarAlertaEstadoDatoLaboral] =
+    useState(false)
+
+  const cambiarEstadoDatoLaboralModal = async (
+    datoLaboral: DatoLaboralType
+  ) => {
+    setDatoLaboral(datoLaboral)
+    setMostrarAlertaEstadoDatoLaboral(true)
+  }
+
+  const cancelarAlertaEstadoDatoLaboral = async () => {
+    setMostrarAlertaEstadoDatoLaboral(false)
+    await delay(500)
+    setDatoLaboral(null)
+  }
+
+  const aceptarAlertaEstadoDatoLaboral = async () => {
+    setMostrarAlertaEstadoDatoLaboral(false)
+    if (datoLaboral) {
+      await cambiarEstadoDatoLaboralPeticion(datoLaboral)
+    }
+    setDatoLaboral(null)
+  }
+
+  const cambiarEstadoDatoLaboralPeticion = async (
+    datoLaboral: DatoLaboralType
+  ) => {
+    try {
+      await sesionPeticion({
+        url: `${Constantes.baseUrl}/dato-laboral/activarDesactivar/${datoLaboral.id}`,
+        tipo: 'PATCH',
+      })
+      Alerta({
+        mensaje: `Se cambio el estado del registro correctamente`,
+        variant: 'success',
+      })
+    } catch (error) {
+      imprimir(`Error al cambiar el estado del registro`, error)
+      Alerta({ mensaje: `${InterpreteMensajes(error)}`, variant: 'error' })
+    } finally {
+      await obtenerDatosLaboralesUser()
+    }
+  }
 
   const idFichaPersonal = FichaPersonal?.persona.fichaPersonal.id
   const obtenerDatosLaboralesUser = useCallback(async () => {
@@ -154,8 +201,12 @@ export const DatosLaborales = ({ FichaPersonal }: DatosLaboralesType) => {
     { campo: 'fecha_inicio', nombre: 'Fecha inicio' },
     { campo: 'fecha_fin', nombre: 'Fecha fin' },
     { campo: 'tipo_movimiento', nombre: 'Tipo movimiento' },
-    { campo: 'acciones', nombre: 'Acciones' },
   ]
+
+  rolUsuario?.rol === NombreRoles.RECURSOS_HUMANOS &&
+    columnas.push({ campo: 'estado', nombre: 'Estado' })
+
+  columnas.push({ campo: 'acciones', nombre: 'Acciones' })
 
   const contenidoTablaConColor: Array<ContenidoTablaConColorFila> =
     datosLaboralesData.map((datoLaboralData, indexDatoLaboral) => {
@@ -172,110 +223,158 @@ export const DatosLaborales = ({ FichaPersonal }: DatosLaboralesType) => {
           estado = EstadoPermisos.ANULADO
         }
       }
-      return {
-        contenido: [
+      const fila = [
+        <Typography
+          key={`${datoLaboralData.id}-${indexDatoLaboral}-index`}
+          variant={'subtitle2'}
+        >
+          {indexDatoLaboral + 1}
+        </Typography>,
+        <Typography
+          key={`${datoLaboralData.id}-${indexDatoLaboral}-tipo-Funcionario`}
+          variant={'subtitle2'}
+        >
+          {`${datoLaboralData.tipoFuncionario}`}
+        </Typography>,
+        <Typography
+          key={`${datoLaboralData.id}-${indexDatoLaboral}-cargo`}
+          variant={'subtitle2'}
+        >
+          {datoLaboralData.cargo ? datoLaboralData.cargo : '-'}
+        </Typography>,
+        <Typography
+          key={`${datoLaboralData.id}-${indexDatoLaboral}-unidad-organizacional`}
+          variant={'subtitle2'}
+        >
+          {datoLaboralData.unidadOrganizacional}
+        </Typography>,
+        <Typography
+          key={`${datoLaboralData.id}-${indexDatoLaboral}-nro-contrato`}
+          variant={'subtitle2'}
+        >
+          {datoLaboralData.nroDocumento ? datoLaboralData.nroDocumento : '-'}
+        </Typography>,
+        <Typography
+          key={`${datoLaboralData.id}-${indexDatoLaboral}-Nro-item`}
+          variant={'subtitle2'}
+        >
+          {datoLaboralData.nroItem ? datoLaboralData.nroItem : '-'}
+        </Typography>,
+        <Typography
+          key={`${datoLaboralData.id}-${indexDatoLaboral}-Nro-programa`}
+          variant={'subtitle2'}
+        >
+          {datoLaboralData.nroPrograma ?? '-'}
+        </Typography>,
+        <Typography
+          key={`${datoLaboralData.id}-${indexDatoLaboral}-fecha-Ingreso`}
+          variant={'subtitle2'}
+        >
+          {datoLaboralData.fechaIngreso
+            ? LibreriaFechas.formatearDDMMYYYY(datoLaboralData.fechaIngreso)
+            : '-'}
+        </Typography>,
+        <Typography
+          key={`${datoLaboralData.id}-${indexDatoLaboral}-fecha-desvinculacion`}
+          variant={'subtitle2'}
+        >
+          {datoLaboralData.fechaDesvinculacion
+            ? LibreriaFechas.formatearDDMMYYYY(
+                datoLaboralData.fechaDesvinculacion
+              )
+            : '-'}
+        </Typography>,
+        <Typography
+          key={`${datoLaboralData.id}-${indexDatoLaboral}-tipo-movimiento`}
+          variant={'subtitle2'}
+        >
+          {datoLaboralData.tipoFuncionario === TipoPersonal.ITEM
+            ? TiposMovimientosITEM[
+                datoLaboralData.tipoMovimiento as keyof typeof TiposMovimientosITEM
+              ]
+            : TiposMovimientosCONSULTOR[
+                datoLaboralData.tipoMovimiento as keyof typeof TiposMovimientosCONSULTOR
+              ]}
+        </Typography>,
+      ]
+
+      if (rolUsuario?.rol === NombreRoles.RECURSOS_HUMANOS) {
+        fila.push(
           <Typography
-            key={`${datoLaboralData.id}-${indexDatoLaboral}-index`}
+            key={`${datoLaboralData.id}-${indexDatoLaboral}-estado`}
             variant={'subtitle2'}
           >
-            {indexDatoLaboral + 1}
-          </Typography>,
-          <Typography
-            key={`${datoLaboralData.id}-${indexDatoLaboral}-tipo-Funcionario`}
-            variant={'subtitle2'}
-          >
-            {`${datoLaboralData.tipoFuncionario}`}
-          </Typography>,
-          <Typography
-            key={`${datoLaboralData.id}-${indexDatoLaboral}-cargo`}
-            variant={'subtitle2'}
-          >
-            {datoLaboralData.cargo ? datoLaboralData.cargo : '-'}
-          </Typography>,
-          <Typography
-            key={`${datoLaboralData.id}-${indexDatoLaboral}-unidad-organizacional`}
-            variant={'subtitle2'}
-          >
-            {datoLaboralData.unidadOrganizacional}
-          </Typography>,
-          <Typography
-            key={`${datoLaboralData.id}-${indexDatoLaboral}-nro-contrato`}
-            variant={'subtitle2'}
-          >
-            {datoLaboralData.nroDocumento ? datoLaboralData.nroDocumento : '-'}
-          </Typography>,
-          <Typography
-            key={`${datoLaboralData.id}-${indexDatoLaboral}-Nro-item`}
-            variant={'subtitle2'}
-          >
-            {datoLaboralData.nroItem ? datoLaboralData.nroItem : '-'}
-          </Typography>,
-          <Typography
-            key={`${datoLaboralData.id}-${indexDatoLaboral}-Nro-programa`}
-            variant={'subtitle2'}
-          >
-            {datoLaboralData.nroPrograma ?? '-'}
-          </Typography>,
-          <Typography
-            key={`${datoLaboralData.id}-${indexDatoLaboral}-fecha-Ingreso`}
-            variant={'subtitle2'}
-          >
-            {datoLaboralData.fechaIngreso
-              ? LibreriaFechas.formatearDDMMYYYY(datoLaboralData.fechaIngreso)
-              : '-'}
-          </Typography>,
-          <Typography
-            key={`${datoLaboralData.id}-${indexDatoLaboral}-fecha-desvinculacion`}
-            variant={'subtitle2'}
-          >
-            {datoLaboralData.fechaDesvinculacion
-              ? LibreriaFechas.formatearDDMMYYYY(
-                  datoLaboralData.fechaDesvinculacion
-                )
-              : '-'}
-          </Typography>,
-          <Typography
-            key={`${datoLaboralData.id}-${indexDatoLaboral}-tipo-movimiento`}
-            variant={'subtitle2'}
-          >
-            {datoLaboralData.tipoFuncionario === TipoPersonal.ITEM
-              ? TiposMovimientosITEM[
-                  datoLaboralData.tipoMovimiento as keyof typeof TiposMovimientosITEM
-                ]
-              : TiposMovimientosCONSULTOR[
-                  datoLaboralData.tipoMovimiento as keyof typeof TiposMovimientosCONSULTOR
-                ]}
-          </Typography>,
-          <Grid
-            key={`${datoLaboralData.id}-${indexDatoLaboral}-acciones`}
-            display={'flex'}
-          >
+            {datoLaboralData.estado}
+          </Typography>
+        )
+      }
+
+      fila.push(
+        <Grid
+          key={`${datoLaboralData.id}-${indexDatoLaboral}-acciones`}
+          display={'flex'}
+        >
+          <IconoTooltip
+            id={'VerDatoLaboral'}
+            titulo={'Ver'}
+            color={'primary'}
+            accion={() => {
+              verDatosFunction(datoLaboralData)
+            }}
+            icono={'visibility'}
+            name={'Ver dato laboral'}
+          />
+          {rolUsuario?.rol === RolesRol.RECURSOS_HUMANOS ? (
             <IconoTooltip
-              id={'VerDatoLaboral'}
-              titulo={'Ver'}
-              color={'primary'}
+              id={'editarDatoLaboral'}
+              titulo={'editar'}
+              color={'success'}
               accion={() => {
-                verDatosFunction(datoLaboralData)
+                editarDatoLaboral(datoLaboralData)
               }}
-              icono={'visibility'}
-              name={'Ver dato laboral'}
+              icono={'edit'}
+              name={'editar dato laboral'}
             />
-            {rolUsuario?.rol === RolesRol.RECURSOS_HUMANOS ? (
+          ) : (
+            <></>
+          )}
+          {rolUsuario?.rol === NombreRoles.RECURSOS_HUMANOS && (
+            <>
               <IconoTooltip
-                id={'editarDatoLaboral'}
-                titulo={'editar'}
-                color={'success'}
-                accion={() => {
-                  editarDatoLaboral(datoLaboralData)
+                id={'estado'}
+                titulo={
+                  datoLaboralData.estado == Estados.ACTIVO
+                    ? 'Inactivar'
+                    : 'Activar'
+                }
+                color={
+                  datoLaboralData.estado == Estados.ACTIVO ? 'success' : 'error'
+                }
+                accion={async () => {
+                  await cambiarEstadoDatoLaboralModal(datoLaboralData)
                 }}
-                icono={'edit'}
-                name={'editar dato laboral'}
+                icono={
+                  datoLaboralData.estado == 'ACTIVO'
+                    ? 'toggle_on'
+                    : 'toggle_off'
+                }
+                name={
+                  datoLaboralData.estado == 'ACTIVO'
+                    ? 'Inactivar Usuario'
+                    : 'Activar Usuario'
+                }
+                desactivado={
+                  datoLaboralData.tipoMovimiento ===
+                  TiposMovimientosITEM.INCORPORACION
+                }
               />
-            ) : (
-              <></>
-            )}
-          </Grid>,
-        ],
+            </>
+          )}
+        </Grid>
+      )
+
+      return {
+        contenido: fila,
         color: ObtenerColorFila(estado, mode),
       }
     })
@@ -308,83 +407,109 @@ export const DatosLaborales = ({ FichaPersonal }: DatosLaboralesType) => {
   }
 
   return (
-    <Grid container item xs={12} direction="row">
-      {verForm || verDatos ? (
-        <Grid
-          container
-          item
-          xs={12}
-          justifyContent="center"
-          alignItems="center"
-        >
-          {FichaPersonal && (
-            <Grid
-              container
-              item
-              xs={12}
-              justifyContent="center"
-              alignItems="center"
-            >
-              <Card sx={{ borderRadius: '5px' }}>
-                <CardContent sx={{ m: xs ? undefined : 3 }}>
-                  {verDatos ? (
-                    <VerDatosLaborales
-                      datoLaboral={datoLaboral ? datoLaboral : undefined}
-                      accionCancelar={cancelarForm}
-                      titulo={`Dato Laboral`}
-                    />
-                  ) : (
-                    <>
-                      {nrosPrograma.length > 0 ? (
-                        <FormDatosLaborales
-                          datoLaboral={datoLaboral ? datoLaboral : undefined}
-                          FichaPersonal={FichaPersonal}
-                          accionCancelar={cancelarForm}
-                          accionGuardar={accionCorrecta}
-                          titulo={`${
-                            datoLaboral ? 'Edición' : 'Registro'
-                          } de datos laborales`}
-                          nrosPrograma={nrosPrograma}
-                          formEditar={formEditar}
-                        />
-                      ) : (
-                        <MensajeSinAcceso mensaje="Actualmente no hay números de programa disponibles. Por favor, regístrelos en el módulo de entidades." />
-                      )}
-                    </>
-                  )}
-                </CardContent>
-              </Card>
-            </Grid>
-          )}
-        </Grid>
-      ) : (
-        <Grid item container direction="row">
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              width: '100%',
-            }}
+    <>
+      <AlertDialog
+        isOpen={mostrarAlertaEstadoDatoLaboral}
+        titulo={'Confirmar acción'}
+        texto={`¿Está seguro de ${
+          datoLaboral?.estado == 'ACTIVO' ? 'inactivar' : 'activar'
+        } el registro de dato laboral seleccionado?`}
+      >
+        <Grid container justifyContent={'space-between'}>
+          <Button
+            variant={'text'}
+            sx={{ boxShadow: 2 }}
+            onClick={cancelarAlertaEstadoDatoLaboral}
           >
-            <CustomDataTableConColorPorFila
-              error={!!errorData}
-              cargando={loading}
-              acciones={acciones}
-              columnas={columnas}
-              paginacion={
-                <Paginacion
-                  pagina={pagina}
-                  limite={limite}
-                  total={total}
-                  cambioPagina={setPagina}
-                  cambioLimite={setLimite}
-                />
-              }
-              contenidoTabla={contenidoTablaConColor}
-            />
-          </Box>
+            Cancelar
+          </Button>
+          <Button
+            variant={'contained'}
+            sx={{ boxShadow: 2 }}
+            onClick={aceptarAlertaEstadoDatoLaboral}
+          >
+            Aceptar
+          </Button>
         </Grid>
-      )}
-    </Grid>
+      </AlertDialog>
+      <Grid container item xs={12} direction="row">
+        {verForm || verDatos ? (
+          <Grid
+            container
+            item
+            xs={12}
+            justifyContent="center"
+            alignItems="center"
+          >
+            {FichaPersonal && (
+              <Grid
+                container
+                item
+                xs={12}
+                justifyContent="center"
+                alignItems="center"
+              >
+                <Card sx={{ borderRadius: '5px' }}>
+                  <CardContent sx={{ m: xs ? undefined : 3 }}>
+                    {verDatos ? (
+                      <VerDatosLaborales
+                        datoLaboral={datoLaboral ? datoLaboral : undefined}
+                        accionCancelar={cancelarForm}
+                        titulo={`Dato Laboral`}
+                      />
+                    ) : (
+                      <>
+                        {nrosPrograma.length > 0 ? (
+                          <FormDatosLaborales
+                            datoLaboral={datoLaboral ? datoLaboral : undefined}
+                            FichaPersonal={FichaPersonal}
+                            accionCancelar={cancelarForm}
+                            accionGuardar={accionCorrecta}
+                            titulo={`${
+                              datoLaboral ? 'Edición' : 'Registro'
+                            } de datos laborales`}
+                            nrosPrograma={nrosPrograma}
+                            formEditar={formEditar}
+                          />
+                        ) : (
+                          <MensajeSinAcceso mensaje="Actualmente no hay números de programa disponibles. Por favor, regístrelos en el módulo de entidades." />
+                        )}
+                      </>
+                    )}
+                  </CardContent>
+                </Card>
+              </Grid>
+            )}
+          </Grid>
+        ) : (
+          <Grid item container direction="row">
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                width: '100%',
+              }}
+            >
+              <CustomDataTableConColorPorFila
+                error={!!errorData}
+                cargando={loading}
+                acciones={acciones}
+                columnas={columnas}
+                paginacion={
+                  <Paginacion
+                    pagina={pagina}
+                    limite={limite}
+                    total={total}
+                    cambioPagina={setPagina}
+                    cambioLimite={setLimite}
+                  />
+                }
+                contenidoTabla={contenidoTablaConColor}
+              />
+            </Box>
+          </Grid>
+        )}
+      </Grid>
+    </>
   )
 }

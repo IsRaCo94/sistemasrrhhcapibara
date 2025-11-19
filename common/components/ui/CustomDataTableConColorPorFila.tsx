@@ -372,11 +372,10 @@ export const CustomDataTableConColorPorFila = ({
                           <Grid item xs={3} xl={4}>
                             <Typography
                               variant={'subtitle2'}
-                              component="h1"
                               noWrap={true}
                               alignItems={'center'}
                             >
-                              {`Sin registros`}
+                              {'Sin registros'}
                             </Typography>
                           </Grid>
                         </Grid>

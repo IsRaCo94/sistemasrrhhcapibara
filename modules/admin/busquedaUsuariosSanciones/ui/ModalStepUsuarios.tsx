@@ -652,8 +652,7 @@ export const VistaModalStepUsuario = ({
                       }}
                     />
                   </Grid>
-                  <Grid item xs={12} sm={12} md={6}>
-                  </Grid>
+                  <Grid item xs={12} sm={12} md={6}></Grid>
                   <Grid item xs={12} sm={12} md={6}>
                     <FormInputDate
                       id={'fechaAsignacionItem'}

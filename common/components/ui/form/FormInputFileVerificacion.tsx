@@ -56,6 +56,7 @@ export interface FormInputFileProps<T extends FieldValues> {
   tamanoArchivo?: number //megas
   verificarFirma?: boolean
   archivosFirmados?: ArchivoFirmadoType[]
+  rules?: Parameters<typeof useController<T>>[0]['rules']
 }
 
 interface CardFileProps {
@@ -88,14 +89,13 @@ const FormInputFileVerificacion = <T extends FieldValues>({
   tamanoArchivo,
   verificarFirma = false,
   archivosFirmados,
+  rules,
 }: FormInputFileProps<T>) => {
   const [archivosCargados, setArchivosCargados] = useState<ArchivoType[]>([])
-  //const [personasQFirmaron, setPersonasQFirmaron] = useState<string[] | null>(null)
   const [documentoFirmados, setDocumentoFirmados] = useState<
     ArchivoFirmadoType[] | null
   >(archivosFirmados ?? [])
-  //const listaFirmaDigitales: ArchivoFirmadoType[] = []
-  const { field } = useController({ name, control })
+  const { field } = useController({ name, control, rules })
   const [loading, setLoading] = useState<boolean>(false)
   const [mostrarPDF, setMostrarPDF] = useState<boolean>(false)
   const { Alerta } = useAlerts()
@@ -117,12 +117,6 @@ const FormInputFileVerificacion = <T extends FieldValues>({
       zIndex: 9,
     },
   }
-  /*useEffect(() => {
-    if (archivosFirmados && archivosFirmados.length > 0) {
-      setDocumentoFirmados(archivosFirmados)
-    }
-    // eslint-disable-nedatosxt-line react-hooks/exhaustive-deps
-  }, [])*/
   const cerrarModalPdf = () => {
     setMostrarPDF(false)
     setArchivoEdicion(null)
@@ -157,7 +151,7 @@ const FormInputFileVerificacion = <T extends FieldValues>({
     }
     return true
   }
-  // para adicionar nuevo archivo a cargar
+
   const agregarArchivos = async (
     files: FileList,
     firmadores?: PersonaFirmante[]
@@ -186,8 +180,6 @@ const FormInputFileVerificacion = <T extends FieldValues>({
     }
     setDocumentoFirmados(archivoFirmado)
   }
-
-  // convertir el objeto Files(e.target.files) a un array
 
   const cantidadLimite = (files: FileList) => {
     const cantidadLimite = multiple ? limite : 1
@@ -386,9 +378,6 @@ const FormInputFileVerificacion = <T extends FieldValues>({
           icono: 'picture_as_pdf',
           quitarArchivo: quitarArchivo,
           personasQFirmaron: obtenerFirmasDocumento(archivo),
-          /*documentoFirmados
-            ? obtenerFirmasArchivoSubidos(documentoFirmados, archivo)
-            : obtenerFirmasArchivoCargado(archivo), */
         })}
       </CardActionArea>
     ) : (

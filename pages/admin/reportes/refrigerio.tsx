@@ -3,6 +3,7 @@ import {
   Button,
   DialogContent,
   Grid,
+  Link,
   Typography,
   useMediaQuery,
   useTheme,
@@ -48,6 +49,8 @@ const Reportes: NextPage = () => {
 
   const { Alerta } = useAlerts()
   const [errorReportesDatos, setErrorReportesDatos] = useState<any>()
+
+  const [registrarReporte, setRegistrarReporte] = useState(false)
 
   const [modaReporte, setModalReporte] = useState(false)
 
@@ -96,19 +99,21 @@ const Reportes: NextPage = () => {
   ]
 
   const armarBandejaRefrigerio = () => {
-    const content: Array<Array<ReactNode>> = []
+    const resultado: Array<Array<ReactNode>> = []
     let index = 1
+
     for (const documento of listaPeriodos) {
       const estadoDocumento =
-        documento.estado === EstadosReportes.APROBADO_CD ||
-        documento.estado === EstadosReportes.CERRADO ||
-        documento.estado === EstadosReportes.SOLICITADO
-      content.push([
-        <Typography
-          key={`${documento.id}-no`}
-          variant={'subtitle2'}
-        >{`${index}`}</Typography>,
-        <Typography key={`${documento.id}-periodo`} variant={'subtitle2'}>
+        documento?.estado === EstadosReportes.APROBADO_CD ||
+        documento?.estado === EstadosReportes.CERRADO ||
+        documento?.estado === EstadosReportes.SOLICITADO
+
+      const fila: Array<ReactNode> = [
+        <Typography key={`${documento.id}-no`} variant="subtitle2">
+          {index}
+        </Typography>,
+
+        <Typography key={`${documento.id}-periodo`} variant="subtitle2">
           {`${
             documento.fechaCorte.gestion
           }/${LibreriaCadena.formatearTextoMayusculas(
@@ -117,106 +122,109 @@ const Reportes: NextPage = () => {
             )
           )}`}
         </Typography>,
-        <Typography
-          key={`${documento.fechaCorte.id}-${documento.id}-tipoReporte`}
-          variant={'subtitle2'}
-        >
+
+        <Typography key={`${documento.id}-tipo`} variant="subtitle2">
           {documento.tipoReporte}
         </Typography>,
-        <Typography
-          key={`${documento.fechaCorte.id}-${documento.id}-estado`}
-          variant={'subtitle2'}
-        >
+
+        <Typography key={`${documento.id}-estado`} variant="subtitle2">
           {LibreriaCadena.reemplazarGuionBajoPorEspacio(documento.estado)}
         </Typography>,
-        <Typography
-          key={`${documento.fechaCorte.id}-${documento.id}-estado`}
-          variant={'subtitle2'}
-        >
+
+        <Typography key={`${documento.id}-fechaCreacion`} variant="subtitle2">
           {LibreriaFechas.formatearDDMMYYYY(documento.fechaCreacion)}
         </Typography>,
-        <Grid key={`${documento.fechaCorte.id}-${documento.id}-acciones`}>
+        <Grid key={`${documento.id}-acciones`}>
+          {permisos.read &&
+            documento.estado === EstadosReportes.CERRADO &&
+            ConfiguracionAplicacion.CIUDADANIA ===
+              Constantes.configuracionAplicacion &&
+            documento.transactionCode !== null && (
+              <Link
+                href={`${documento.urlVerificacionAprobacion}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <IconoTooltip
+                  id="flujoReportes"
+                  name="Flujo"
+                  titulo={
+                    !documento.existeAdjunto
+                      ? 'No se puede verificar'
+                      : 'Verificar aprobación'
+                  }
+                  color="primary"
+                  accion={() => {}}
+                  icono={'policy'}
+                  desactivado={!documento.existeAdjunto}
+                />
+              </Link>
+            )}
+
           {permisos.update && (
             <IconoTooltip
-              id={'flujoReportes'}
-              name={'Flujo'}
+              id="flujoReportes"
+              name="Flujo"
               titulo={
-                !documento.archivoExiste
+                !documento.existeAdjunto
                   ? 'Reporte Inexistente'
                   : documento.estado === EstadosReportes.CREADO
                   ? 'Cerrar Reporte'
-                  : documento.estado === EstadosReportes.CERRADO &&
-                    Constantes.configuracionAplicacion ===
-                      ConfiguracionAplicacion.CIUDADANIA
-                  ? 'Solicitar Aprobación'
                   : 'Ver Detalle Reporte'
               }
-              color={'primary'}
+              color="primary"
               accion={() => {
                 setReporteEdicion(documento)
                 setFechaCorteEdicion(documento.fechaCorte)
-                imprimir(
-                  `Ver reporte ${documento.fechaCorte.mes}-${documento.fechaCorte.gestion}`
-                )
                 setModalReporte(true)
               }}
               icono={
                 documento.estado === EstadosReportes.CREADO
                   ? 'lock'
-                  : documento.estado === EstadosReportes.CERRADO &&
-                    Constantes.configuracionAplicacion ===
-                      ConfiguracionAplicacion.CIUDADANIA
-                  ? 'send'
-                  : 'visibility'
+                  : 'picture_as_pdf'
               }
-              desactivado={!documento.archivoExiste ? true : false}
+              desactivado={!documento.existeAdjunto}
             />
           )}
 
-          {permisos.read && (
+          {permisos.read && documento.estado !== EstadosReportes.CERRADO && (
             <IconoTooltip
-              id={'previsualizarPDF'}
-              name={'Ver reporte'}
+              id="previsualizarPDF"
+              name="Ver reporte"
               titulo={
-                documento.archivoExiste ? 'Ver Reporte' : 'Reporte Inexistente'
+                documento.existeAdjunto ? 'Ver Reporte' : 'Reporte Inexistente'
               }
-              color={'primary'}
+              color="primary"
               accion={() => {
                 obtenerDocumentoPorNombre(documento.nombre)
                 verPrevisualizacionPDF()
-                imprimir(`Descargamos`)
               }}
-              icono={'picture_as_pdf'}
-              desactivado={!documento.archivoExiste ? true : false}
+              icono="picture_as_pdf"
+              desactivado={!documento.existeAdjunto}
             />
           )}
+
           {permisos.delete && !estadoDocumento && (
             <IconoTooltip
-              id={'eliminarReporte'}
-              titulo={'Eliminar Reporte'}
-              color={'error'}
-              accion={() => {
+              id="eliminarReporte"
+              titulo="Eliminar Reporte"
+              color="error"
+              accion={() =>
                 eliminarReporteModal(documento.fechaCorte, documento)
-                imprimir(
-                  `Eliminaremos el reporte ${
-                    documento.fechaCorte.gestion
-                  }/${LibreriaCadena.formatearTextoMayusculas(
-                    LibreriaFechas.obtenerNombreMesPorNumero(
-                      Number(documento.fechaCorte.mes)
-                    )
-                  )}`
-                )
-              }}
-              icono={'delete'}
-              name={'Eliminar reporte'}
+              }
+              icono="delete"
+              name="Eliminar reporte"
             />
           )}
         </Grid>,
-      ])
+      ]
+      resultado.push(fila)
       index++
     }
-    return content
+
+    return resultado
   }
+
   const contenidoTabla: Array<Array<ReactNode>> = armarBandejaRefrigerio()
 
   const acciones: Array<ReactNode> = [
@@ -234,12 +242,26 @@ const Reportes: NextPage = () => {
       <IconoBoton
         id={'accionGenerarReporteBoton'}
         key={`accionGenerarReporteBoton`}
-        variant={'contained'}
+        variant={'text'}
         accion={() => {
-          agregarReporteModal()
+          agregarReporteModal(false)
         }}
         texto={'Generar Reporte'}
         descripcion={'Generar Reporte'}
+        variante={xs ? 'icono' : 'boton'}
+        icono={'add_circle_outline'}
+      />
+    ),
+    permisos.create && (
+      <IconoBoton
+        id={'accionRegistrarReporteBoton'}
+        key={`accionRegistrarReporteBoton`}
+        variant={'contained'}
+        accion={() => {
+          agregarReporteModal(true)
+        }}
+        texto={'Registrar Reporte'}
+        descripcion={'Registrar Reporte'}
         variante={xs ? 'icono' : 'boton'}
         icono={'add_circle_outline'}
       />
@@ -320,7 +342,8 @@ const Reportes: NextPage = () => {
     }
   }
 
-  const agregarReporteModal = () => {
+  const agregarReporteModal = (registrar: boolean) => {
+    setRegistrarReporte(registrar)
     setReporteEdicion(undefined)
     setModalReporte(true)
   }
@@ -330,6 +353,7 @@ const Reportes: NextPage = () => {
     await delay(500)
     setReporteEdicion(undefined)
     setFechaCorteEdicion(undefined)
+    setRegistrarReporte(false)
   }
 
   async function definirPermisos() {
@@ -399,7 +423,7 @@ const Reportes: NextPage = () => {
     <>
       <AlertDialog
         isOpen={mostrarAlertaEliminarReporte}
-        titulo={'Confirmar Acción'}
+        titulo={'Confirmar acción'}
         texto={`¿Está seguro de eliminar el reporte de ${
           reporteEdicion?.tipoReporte
         } de ${
@@ -411,15 +435,20 @@ const Reportes: NextPage = () => {
         )}?`}
       >
         <Grid container justifyContent={'space-between'}>
-          <Button variant={'outlined'} onClick={cancelarAlertaEliminarReporte}>
-            Cancelar
+          <Button
+            sx={{ boxShadow: 2 }}
+            variant={'text'}
+            onClick={cancelarAlertaEliminarReporte}
+          >
+            No
           </Button>
           <Button
+            sx={{ boxShadow: 2 }}
             variant={'contained'}
             onClick={aceptarAlertaEliminarReporte}
             color="error"
           >
-            Si, eliminar
+            Sí, eliminar
           </Button>
         </Grid>
       </AlertDialog>
@@ -456,11 +485,11 @@ const Reportes: NextPage = () => {
             ? reporteEdicion?.estado === EstadosReportes.CREADO
               ? 'Cerrar Reporte'
               : reporteEdicion?.estado === EstadosReportes.CERRADO
-              ? 'Aprobar Reporte'
-              : reporteEdicion?.estado === EstadosReportes.SOLICITADO
-              ? 'Reporte Solicitado Para Aprobar'
-              : 'Generar Reporte'
-            : 'Generar Reporte'
+              ? 'Reporte Cerrado'
+              : ''
+            : registrarReporte
+            ? 'Registrar reporte de refrigerios'
+            : 'Generar reporte de refrigerios'
         }
       >
         <VistaModalRefrigerioReporte
@@ -471,6 +500,7 @@ const Reportes: NextPage = () => {
             obtenerReportePeticion().finally()
           }}
           accionCancelar={cerrarModalReporte}
+          registrarReporte={registrarReporte}
         />
       </CustomDialog>
       <LayoutUser title={`Consolidado de Asistencia - ${siteName()}`}>

@@ -25,7 +25,11 @@ import {
 import ModalDocumentoCite from './ModalDocumentoCite'
 import { FiltroAsistencias } from './FiltroMisAsistencias'
 import { descargarPdfBase } from '@/common/lib/tranform-archivos'
-import { Constantes } from '@/config'
+import {
+  Constantes,
+  TipoPeriodoCierreAsistencia,
+  TiposAsignacionPuesto,
+} from '@/config'
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf'
 import SearchIcon from '@mui/icons-material/Search'
 import RefreshIcon from '@mui/icons-material/Refresh'
@@ -372,7 +376,7 @@ const VistaMisAsistencias = ({ idUsuario }: VistaMisAsistenciasProps) => {
         onClick={async () => {
           await VerModalOmison()
         }}
-        sx={{ mr: '3px' }}
+        sx={{ boxShadow: 2, mr: '3px' }}
         size="small"
         disabled={disableBtnSolicitarOmision}
         loading={disableBtnSolicitarOmision}
@@ -385,7 +389,7 @@ const VistaMisAsistencias = ({ idUsuario }: VistaMisAsistenciasProps) => {
         onClick={async () => {
           await IrANuevaSolicitud()
         }}
-        sx={{ mr: 1 }}
+        sx={{ boxShadow: 2, mr: 0.5 }}
         size="small"
       >
         Solicitar salida
@@ -395,16 +399,16 @@ const VistaMisAsistencias = ({ idUsuario }: VistaMisAsistenciasProps) => {
         onClick={async () => {
           await accionDescargarPdf()
         }}
-        variant="outlined"
+        variant="text"
         loading={loadingExportar}
-        sx={{ mr: '3px' }}
+        sx={{ boxShadow: 2, mr: 0.5 }}
         size="small"
       >
         Exportar
       </LoadingButton>
       <Button
-        sx={{ textTransform: 'none', mr: '3px' }}
-        variant="outlined"
+        sx={{ boxShadow: 2, textTransform: 'none', mr: 0.5 }}
+        variant="text"
         startIcon={<SearchIcon />}
         onClick={async () => {
           await abritCerrarFiltros()
@@ -414,12 +418,12 @@ const VistaMisAsistencias = ({ idUsuario }: VistaMisAsistenciasProps) => {
         Filtrar
       </Button>
       <LoadingButton
-        sx={{ textTransform: 'none' }}
+        sx={{ boxShadow: 2, textTransform: 'none' }}
         startIcon={<RefreshIcon />}
         onClick={() => {
           refrescarMisAsistencias()
         }}
-        variant="outlined"
+        variant="text"
         loading={isValidating}
         size="small"
       >
@@ -435,6 +439,11 @@ const VistaMisAsistencias = ({ idUsuario }: VistaMisAsistenciasProps) => {
           obtenerFechaInicio={setFechaDesde}
           obtenerFechaFin={setFechaHasta}
           cambiarPagina={setPagina}
+          tipoPeriodoCierreAsistencia={
+            usuario?.tipoAsignacion === TiposAsignacionPuesto.CONSULTORIA
+              ? TipoPeriodoCierreAsistencia.CONSULTORIA
+              : TipoPeriodoCierreAsistencia.ITEM
+          }
         />
       ) : (
         <PaginacionPorSemana
@@ -451,6 +460,7 @@ const VistaMisAsistencias = ({ idUsuario }: VistaMisAsistenciasProps) => {
       onChange={cambiarModoPaginacion}
       exclusive
       size="small"
+      sx={{ boxShadow: 2 }}
     >
       <ToggleButton value="periodo" sx={{ pb: 0 }}>
         <Tooltip title="Asistencias por periodo" arrow>

@@ -1,8 +1,8 @@
-import { Icono, IconoTooltip } from '@/common/components/ui'
+import { IconoTooltip } from '@/common/components/ui'
 import { BotonBuscar } from '@/common/components/ui/botones/BotonBuscar'
 import { CriterioOrdenType } from '@/common/types/ordenTypes'
 import { imprimir } from '@/common/utils/imprimir'
-import { Box, Button, Card, Divider, Grid, Typography } from '@mui/material'
+import { Box, Card, Grid, Typography } from '@mui/material'
 import React, { ReactNode, useEffect, useState } from 'react'
 import { usePuestos } from '../hooks'
 import { FiltroPuestos } from './FiltroPuestos'
@@ -88,12 +88,11 @@ export const TablaPuestos = ({
   const [ordenCriterios, setOrdenCriterios] = useState<
     Array<CriterioOrdenType>
   >([
-    { campo: '', nombre: '', noMostrar: true },
     { campo: 'puesto', nombre: 'Puesto', ordenar: false },
     { campo: 'cargo', nombre: 'Cargo', ordenar: false },
     { campo: 'haber_Mensual', nombre: 'Haber mensual', ordenar: false },
     { campo: 'estado', nombre: 'Estado', ordenar: false },
-    { campo: 'Asignaciones', nombre: 'ASIGNACIONES' },
+    { campo: 'historial', nombre: 'Historial', ordenar: false },
     { campo: '', nombre: '', noMostrar: true },
   ])
   const datosConsulta = usePuestos(
@@ -118,27 +117,6 @@ export const TablaPuestos = ({
   }
   const contenidoTabla: Array<Array<ReactNode>> = puestosData
     ? puestosData.filas.map((puesto) => [
-        <Grid
-          item
-          container
-          xs={12}
-          key={`${puesto.id}-historico-de-puesto`}
-          direction="row"
-          justifyContent="flex-end"
-          alignItems="center"
-          sx={{ mb: 1 }}
-        >
-          <Button
-            size="small"
-            variant="outlined"
-            endIcon={<Icono>{'history'}</Icono>}
-            onClick={() => {
-              VerHistorial(puesto)
-            }}
-          >
-            Ver historial del puesto
-          </Button>
-        </Grid>,
         <Typography key={`${puesto.id}-puesto`} variant={'subtitle2'}>
           {`${titleUperCase(puesto?.nombre)}`}
         </Typography>,
@@ -146,26 +124,27 @@ export const TablaPuestos = ({
           {`${titleUperCase(puesto?.escalaSalarial?.cargo)}`}
         </Typography>,
         <Typography key={`${puesto.id}-haber_mensual`} variant={'subtitle2'}>
-          {`Bs ${puesto?.escalaSalarial?.haberMensual}`}
+          {`Bs. ${puesto?.escalaSalarial?.haberMensual}`}
         </Typography>,
         <Typography key={`${puesto.id}-estado`} variant={'subtitle2'}>
           {`${titleUperCase(puesto?.estado)}`}
         </Typography>,
-        <Grid item container xs={12} key={`asignaciones-puesto-${puesto.id}`}>
-          <Divider />
+        <Grid key={`${puesto.id}-historial`}>
+          <IconoTooltip
+            id={`ver-historial-${puesto.id}`}
+            titulo={'Ver historial'}
+            color={'primary'}
+            accion={() => {
+              VerHistorial(puesto)
+            }}
+            icono={'history'}
+            name={'Ver historial'}
+          />
         </Grid>,
         <Grid item xs={12} key={`asignaciones-puestos-${puesto.id}`}>
           {typeof puesto?.asignacion === 'string' ? (
-            <Card
-              elevation={1}
-              sx={{
-                p: 1,
-                mb: 1,
-                borderTop: 'solid 4px green',
-                borderRadius: '2px',
-              }}
-            >
-              <Typography>{puesto?.asignacion}</Typography>
+            <Card>
+              <Typography variant="subtitle2">{puesto?.asignacion}</Typography>
               <Grid
                 container
                 direction="row"
@@ -203,7 +182,7 @@ export const TablaPuestos = ({
                       })
                     }}
                     icono={'group_add'}
-                    name={'Ver Interinato'}
+                    name={'Ver interinato'}
                   />
                 </Box>
               </Grid>
@@ -216,22 +195,13 @@ export const TablaPuestos = ({
                     <>
                       {asignacion.estado !==
                       EstadosAsignacionPuesto.INACTIVO ? (
-                        <Card
-                          elevation={1}
-                          key={`${index}-asigancion-${puesto.id}`}
-                          sx={{
-                            p: 1,
-                            mb: 1,
-                            borderRadius: '5px',
-                            borderTop: 'solid 4px green',
-                          }}
-                        >
+                        <Card key={`${index}-asigancion-${puesto.id}`}>
                           <Typography
                             sx={{ my: 1 }}
                             variant="subtitle2"
                             fontWeight={600}
                           >
-                            Datos del funcionario
+                            Asignación
                           </Typography>
                           <Grid
                             container
@@ -271,7 +241,7 @@ export const TablaPuestos = ({
                               variant={'subtitle2'}
                               color={'text.secondary'}
                             >
-                              Nro. ítem
+                              Nro. de ítem
                             </Typography>
                             <Typography variant={'subtitle2'}>
                               {titleUperCase(`${asignacion.nroItem}`)}
@@ -385,13 +355,13 @@ export const TablaPuestos = ({
                                         })
                                       }}
                                       icono={'move_up'}
-                                      name={'Ver comision'}
+                                      name={'Ver comisión'}
                                     />
                                   </>
                                 )}
                               <IconoTooltip
                                 id={`verPuesto-${puesto.id}`}
-                                titulo={'Ver detalle de asignación'}
+                                titulo={'Ver asignación'}
                                 color={'primary'}
                                 accion={() => {
                                   abrirDetalles({
@@ -431,7 +401,7 @@ export const TablaPuestos = ({
                                       asignacion: asignacion,
                                     })
                                   }}
-                                  icono={'person_remove'}
+                                  icono={'delete'}
                                 />
                               )}
                             </Box>
@@ -443,16 +413,8 @@ export const TablaPuestos = ({
                     </>
                   ))
                 ) : (
-                  <Card
-                    elevation={1}
-                    sx={{
-                      p: 1,
-                      mb: 1,
-                      borderTop: 'solid 4px green',
-                      borderRadius: '2px',
-                    }}
-                  >
-                    <Typography>ACÉFALO</Typography>
+                  <Card>
+                    <Typography variant="subtitle2">ACÉFALO</Typography>
                     <Grid
                       container
                       direction="row"

@@ -4,6 +4,7 @@ import { InterpreteMensajes, nombreCompleto } from '../../../../common/utils'
 import {
   Constantes,
   GruposParametricas,
+  TipoPeriodoCierreAsistencia,
   TODOS_OPTION_TYPE,
 } from '../../../../config'
 import {
@@ -56,6 +57,15 @@ export const VistaModalBoletaDeSalida = ({
   const { Alerta } = useAlerts()
 
   const { sesionPeticion } = useSession()
+
+  const {
+    data: opcionesTipoFuncionario = [],
+    error: errorOpcionesTipoFuncionario,
+    isLoading: loadingOpcionesTipoFuncionario,
+  } = useFetch<OpcionesType[]>({
+    url: `/parametros/${GruposParametricas.TIPO_EMPLEADO}/listado/tipo-empleado`,
+  })
+
   const { handleSubmit, control, setValue, watch, getValues } =
     useForm<CrearEditarReporteCRUDType>({
       defaultValues: {
@@ -65,6 +75,7 @@ export const VistaModalBoletaDeSalida = ({
         fechaFinal: reporte?.fechaFinal,
         idsFuncionarios: undefined,
         idsUnidadOrganizacional: [TODOS_OPTION_TYPE.value],
+        tipoFuncionario: opcionesTipoFuncionario?.[0]?.id ?? undefined,
       },
     })
 
@@ -85,20 +96,19 @@ export const VistaModalBoletaDeSalida = ({
 
   const [tipoDescarga, setTipoDescarga] = useState<string>()
 
+  const tipoFuncionarioSeleccionado = watch('tipoFuncionario')
+
+  const [
+    nombreTipoFuncionarioSeleccionado,
+    setNombreTipoFuncionarioSeleccionado,
+  ] = useState<string | null>(TipoPeriodoCierreAsistencia.ITEM)
+
   const archivo: ArchivoType = {
     nombre: 'reporte-generado',
     tipo: 'BASE64',
     espacio: 10,
     imgUrlLocal: `${pdfBase}`,
   }
-
-  const {
-    data: opcionesTipoFuncionario = [],
-    error: errorOpcionesTipoFuncionario,
-    isLoading: loadingOpcionesTipoFuncionario,
-  } = useFetch<OpcionesType[]>({
-    url: `/parametros/${GruposParametricas.TIPO_EMPLEADO}/listado/tipo-empleado`,
-  })
 
   const {
     data: dataGestiones = [],
@@ -110,7 +120,7 @@ export const VistaModalBoletaDeSalida = ({
       cantidad_de_meses: string
     }[]
   >({
-    url: `/fechas-cortes/gestiones`,
+    url: `/fechas-cortes/gestiones?tipoAsignacion=${nombreTipoFuncionarioSeleccionado}`,
     options: {
       revalidateOnFocus: false,
       revalidateOnReconnect: false,
@@ -127,6 +137,7 @@ export const VistaModalBoletaDeSalida = ({
     params: {
       filtro: watch('gestion'),
       limite: 12,
+      tipoAsignacion: nombreTipoFuncionarioSeleccionado,
     },
     shouldFetch: !!watch('gestion'),
     options: {
@@ -349,23 +360,56 @@ export const VistaModalBoletaDeSalida = ({
       setLoadingUsuarios(false)
     }
   }
+
+  useEffect(() => {
+    if (tipoFuncionarioSeleccionado && opcionesTipoFuncionario?.length) {
+      const seleccionado = opcionesTipoFuncionario.find(
+        (op) => op.id === tipoFuncionarioSeleccionado
+      )
+      setNombreTipoFuncionarioSeleccionado(seleccionado?.codigo || null)
+      setValue('mes', '')
+      setValue('gestion', '')
+      setFiltroRangoInicio('')
+      setFiltroRangoFin('')
+      setValue('fechaInicial', '')
+      setValue('fechaFinal', '')
+      setBotonPrevisualizar(false)
+      setBotonGuardar(false)
+    }
+  }, [tipoFuncionarioSeleccionado, opcionesTipoFuncionario])
+
+  useEffect(() => {
+    if (watch('gestion')) {
+      setValue('mes', '')
+      setFiltroRangoInicio('')
+      setFiltroRangoFin('')
+      setIdPeriodo('')
+      setBotonPrevisualizar(false)
+      setBotonGuardar(false)
+    }
+  }, [watch('gestion')])
+
   // Lista los usuarios de acuerdo a los filtros
   useEffect(() => {
     const tipoFuncionario = watch('tipoFuncionario')
     const periodoId = watch('mes')
+    const gestion = watch('gestion')
     const fechaInicial = watch('fechaInicial')
     const fechaFinal = watch('fechaFinal')
     const idUnidadOrganizacional = watch('idsUnidadOrganizacional')
     if (!tipoFuncionario) {
       return
     }
-    ObtenerUsuarioOpciones(
-      tipoFuncionario,
-      periodoId,
-      fechaInicial,
-      fechaFinal,
-      idUnidadOrganizacional
-    ).finally(() => {})
+
+    if (periodoId !== '' && gestion !== '') {
+      ObtenerUsuarioOpciones(
+        tipoFuncionario,
+        periodoId,
+        fechaInicial,
+        fechaFinal,
+        idUnidadOrganizacional
+      ).finally(() => {})
+    }
     setBotonPrevisualizar(true)
     setBotonGuardar(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -496,6 +540,23 @@ export const VistaModalBoletaDeSalida = ({
             </FormControl>
             <Box height={'10px'} />
             <Grid container direction="row" spacing={{ xs: 2, sm: 1, md: 2 }}>
+              <Grid item xs={12} sm={12} md={6}>
+                <FormInputDropdown
+                  control={control}
+                  name="tipoFuncionario"
+                  label="Tipo funcionario"
+                  id="tipoFuncionario"
+                  disabled={loadingOpcionesTipoFuncionario}
+                  options={opcionesTipoFuncionario?.map((opcion) => ({
+                    key: opcion.id,
+                    value: opcion.id,
+                    label: opcion.nombre,
+                  }))}
+                  rules={{
+                    required: 'Este campo es requerido',
+                  }}
+                />
+              </Grid>
               {!rangoPeriodo && (
                 <>
                   <Grid item xs={6} sm={3} md={3}>
@@ -567,7 +628,7 @@ export const VistaModalBoletaDeSalida = ({
                         value: gestion.gestion.toString(),
                         label: gestion.gestion.toString(),
                       }))}
-                      disabled={loadingGestiones}
+                      disabled={loadingGestiones || !watch('tipoFuncionario')}
                     />
                   </Grid>
                   <Grid item xs={12} sm={12} md={3}>
@@ -576,7 +637,7 @@ export const VistaModalBoletaDeSalida = ({
                       control={control}
                       name="mes"
                       label="Mes de cierre"
-                      disabled={loadingPeriodos}
+                      disabled={loadingPeriodos || !watch('gestion')}
                       onChange={modificarFechas}
                       options={periodos
                         .filter((m) => {
@@ -603,23 +664,6 @@ export const VistaModalBoletaDeSalida = ({
                   </Grid>
                 </>
               )}
-              <Grid item xs={12} sm={12} md={6}>
-                <FormInputDropdown
-                  control={control}
-                  name="tipoFuncionario"
-                  label="Tipo funcionario"
-                  id="tipoFuncionario"
-                  disabled={loadingOpcionesTipoFuncionario}
-                  options={opcionesTipoFuncionario?.map((opcion) => ({
-                    key: opcion.id,
-                    value: opcion.id,
-                    label: opcion.nombre,
-                  }))}
-                  rules={{
-                    required: 'Este campo es requerido',
-                  }}
-                />
-              </Grid>
             </Grid>
             <Box height={'10px'} />
             <Grid container direction="row" spacing={{ xs: 2, sm: 1, md: 2 }}>
@@ -650,7 +694,7 @@ export const VistaModalBoletaDeSalida = ({
                   placeholder={
                     listaFuncionarios.length > 0
                       ? undefined
-                      : 'No Exisiten Funcionarios'
+                      : 'No existen funcionarios'
                   }
                 />
               </Grid>
@@ -686,7 +730,8 @@ export const VistaModalBoletaDeSalida = ({
         <ProgresoLineal mostrar={loadingModal} />
         <CustomDialogActions>
           <Button
-            variant={'outlined'}
+            variant={'text'}
+            sx={{ boxShadow: 2 }}
             disabled={loadingModal}
             onClick={accionCancelar}
           >
@@ -697,6 +742,7 @@ export const VistaModalBoletaDeSalida = ({
               {!botonGuardar && (
                 <Button
                   variant="contained"
+                  sx={{ boxShadow: 2 }}
                   type={'submit'}
                   disabled={
                     loadingModal ||
@@ -715,6 +761,7 @@ export const VistaModalBoletaDeSalida = ({
                   />
                   <Button
                     variant={'contained'}
+                    sx={{ boxShadow: 2 }}
                     disabled={loadingModal}
                     onClick={guardarReporte}
                   >

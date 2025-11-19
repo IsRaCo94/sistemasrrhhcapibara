@@ -269,7 +269,7 @@ export const CardAsignacion = ({
         </Card>
       </DialogContent>
       <CustomDialogActions>
-        <Button variant={'outlined'} onClick={accionCancelar}>
+        <Button variant="text" sx={{ boxShadow: 2 }} onClick={accionCancelar}>
           Cerrar
         </Button>
       </CustomDialogActions>

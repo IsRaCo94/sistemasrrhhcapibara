@@ -29,7 +29,10 @@ const ModalNoCumpleSS = ({
   const noCumpleSolicitudes = handleSubmit(async (data) => {
     const idsFiltradas: string[] = []
     solicitudes.forEach((solicitud) => {
-      if (solicitud.estado === EstadoPermisos.APROBADO) {
+      if (
+        solicitud.estado === EstadoPermisos.APROBADO ||
+        solicitud.estado === EstadoPermisos.ENVIADO
+      ) {
         idsFiltradas.push(solicitud.id)
       }
     })
@@ -96,15 +99,17 @@ const ModalNoCumpleSS = ({
         </Grid>
       </DialogContent>
       <CustomDialogActions>
-        <Button variant="outlined" onClick={accionCancelar}>
-          No
+        <Button variant="text" onClick={accionCancelar} sx={{ boxShadow: 2 }}>
+          Cancelar
         </Button>
         <LoadingButton
           variant="contained"
+          color="error"
+          sx={{ boxShadow: 2 }}
           onClick={noCumpleSolicitudes}
           loading={loading}
         >
-          Sí, no cumple
+          No cumple
         </LoadingButton>
       </CustomDialogActions>
     </>

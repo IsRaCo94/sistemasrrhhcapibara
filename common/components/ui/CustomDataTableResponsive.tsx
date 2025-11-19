@@ -241,8 +241,6 @@ export const CustomDataTableResponsive = ({
                           <Grid item xs={3} xl={4}>
                             <Typography
                               variant={'subtitle2'}
-                              color={'text.secondary'}
-                              component="h1"
                               noWrap={true}
                               alignItems={'center'}
                             >

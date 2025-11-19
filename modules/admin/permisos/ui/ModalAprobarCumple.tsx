@@ -172,7 +172,7 @@ function AprobarCumple({
     return (
       <AlertDialog
         isOpen={isOpen}
-        titulo={'Confirmar Acción'}
+        titulo={'Confirmar acción'}
         texto={
           iscumple
             ? `¿Está seguro de consolidar la solicitud de salida como Cumple?`
@@ -180,7 +180,11 @@ function AprobarCumple({
         }
       >
         <Grid container justifyContent={'space-between'}>
-          <Button variant={'outlined'} onClick={cerrarConfirmacion}>
+          <Button
+            variant={'text'}
+            onClick={cerrarConfirmacion}
+            sx={{ boxShadow: 2 }}
+          >
             No
           </Button>
           {iscumple ? (
@@ -189,6 +193,7 @@ function AprobarCumple({
                 variant={'contained'}
                 disabled={loading}
                 onClick={CumpleAprobacion}
+                sx={{ boxShadow: 2 }}
               >
                 Sí, cumple
               </Button>

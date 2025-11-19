@@ -1,4 +1,30 @@
-# Frontend Sistema de recursos humanos
+<div align="center">
+  <div>
+    <img src="public/capibara-logo.png" />
+  </div>
+  <div style="margin-top: 8px">
+    <a href="./">
+      <img
+        src="https://img.shields.io/badge/version-1.41.0_rc-blue"
+        alt="Versión"
+      />
+    </a>
+    <a href="./">
+      <img
+        src="https://img.shields.io/badge/type-TypeScript-green"
+        alt="Versión"
+      />
+    </a>
+    <a href="./LICENSE">
+      <img
+        src="https://img.shields.io/static/v1?label=license&message=LPG%20-%20Bolivia&color=green"
+        alt="Licencia: LPG - Bolivia"
+      />
+    </a>
+  </div>
+</div>
+
+# Sistema de Recursos Humanos - Capibara
 
 ## Tecnologías empleadas
 
@@ -107,29 +133,22 @@ npm run storybook
 
 1. Generar tag de la versión
 
-   > Cambiar el número de versión en archivo `package.json`
+> Cambiar el número de versión en archivo `package.json`
 
 2. Generar tag y archivo CHANGELOG
 
-   ```bash
-   # Versión mínima, cambia de 1.1.1 a 1.1.2
-   npm run release -- --release-as patch
-   ```
+```bash
+# Versión mínima, cambia de 1.1.1 a 1.1.2
+npm run release -- --release-as patch
+```
 
-   ```bash
-   # cambio de versión, cambia de 1.1.1 a 1.2.0
-   npm run release
-   ```
+```bash
+# cambio de versión, cambia de 1.1.1 a 1.2.0
+npm run release
+```
 
 3. Guardar los tags generados
 
-   ```bash
-   git push --follow-tags origin master
-   ```
-## Licencia
-
-[LGP-Bolivia](LICENSE).
-
-## Información de contacto
-
-- contacto@agetic.gob.bo
+```bash
+git push --follow-tags origin master
+```

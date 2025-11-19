@@ -4,6 +4,11 @@ import { LibreriaFechas } from '@/common/lib/libreria-fechas'
 import { ReactNode, useState } from 'react'
 import { Icono } from '@/common/components/ui'
 import { Variant } from '@mui/material/styles/createTypography'
+import {
+  obtenerNombreTurnoHorario,
+  verificarCamposParaMostrar,
+} from '../utils/utilidades'
+import { LibreriaCadena } from '@/common/lib/libreria-cadena'
 
 interface ColapseContenidoProps {
   contenido: ReactNode[]
@@ -109,8 +114,13 @@ export const DetalleFechaPermiso = ({
                   fontWeight={500}
                   color={colorText}
                 >
-                  {' HORA: '}
-                  {`${fecha.horaInicio} - ${fecha.horaFin}`}
+                  {!verificarCamposParaMostrar(permisoData)
+                    ? `HORA: ${fecha.horaInicio} - ${fecha.horaFin}`
+                    : `${
+                        LibreriaCadena.convertitAMayusculas(
+                          obtenerNombreTurnoHorario(fecha.turnoPeriodo)
+                        ) || ''
+                      }`}
                 </Typography>
               </Box>
             ))}
@@ -141,10 +151,15 @@ export const DetalleFechaPermiso = ({
             }`}
           </Typography>
           <Typography variant={labelVariant} fontWeight={500} color={colorText}>
-            {' HORA: '}
-            {permisoData.horasDinamicas
-              ? 'horario dinámico'
-              : `${permisoData?.horaInicio} - ${permisoData?.horaFin}`}
+            {!verificarCamposParaMostrar(permisoData)
+              ? permisoData.horasDinamicas
+                ? 'HORA: horario dinámico'
+                : `HORA: ${permisoData?.horaInicio} - ${permisoData?.horaFin}`
+              : `${
+                  LibreriaCadena.convertitAMayusculas(
+                    obtenerNombreTurnoHorario(permisoData.turnoPeriodo)
+                  ) || ''
+                }`}
           </Typography>
         </Box>
       )}

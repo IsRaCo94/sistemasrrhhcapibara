@@ -197,6 +197,10 @@ export enum TiposPermiso {
   VACACIONES = 'VACACIONES',
 }
 
+export enum siglasTiposPermiso {
+  VACACIONES = 'V',
+}
+
 export enum TipoNodo {
   UNIDAD = 'UNIDAD',
   PUESTO = 'PUESTO',
@@ -270,9 +274,9 @@ export enum MensajeObservacionesMiAsistencia {
 
 //Criterios para generar token de ciudadania digital
 export enum CriteriosToken {
-  DIAS = 'dias',
+  DIAS = 'días',
   MES = 'mes',
-  AÑOS = 'anos',
+  ANIOS = 'anos',
 }
 
 export enum NombreRoles {
@@ -282,6 +286,7 @@ export enum NombreRoles {
   SUPERIOR_JERARQUICO = 'SUPERIOR_JERARQUICO',
   DIRECTOR = 'DIRECTOR',
   REVISOR = 'REVISOR',
+  CIUDADANO_DIGITAL = 'CIUDADANO_DIGITAL',
 }
 
 export const GradoUnidadesOrganizacionales = {
@@ -353,8 +358,8 @@ export const BLACK_LIST_EMAILS = [
   'mailnesia',
 ]
 
-//años hacia atras de la fecha actual para la validacion de la fecha de nacimiento
-export const minimoDeAñosDeRegistroDeUsuario = 18
+// Años hacia atras de la fecha actual para la validacion de la fecha de nacimiento
+export const minimoDeAniosDeRegistroDeUsuario = 18
 
 export enum AplicabilidadTipoPermiso {
   MENSUAL = 'TPA-M',
@@ -430,4 +435,27 @@ export enum ModelosBiometricosZkteco {
   ZKTECO_iFace702 = 'ZKTECO - iFace702',
   ZKTECO_F18_ID = 'ZKTECO - F18/ID',
   ZKTECO_K40_ID = 'ZKTECO - K40/ID',
+}
+
+export const EstadosUsuario = {
+  ACTIVO: 'ACTIVO',
+  INACTIVO: 'INACTIVO',
+  NUEVO_USUARIO: 'NUEVO_USUARIO',
+}
+
+export enum TipoPeriodoCierreAsistencia {
+  ITEM = 'ITEM',
+  CONSULTORIA = 'CONSULTORIA',
+}
+
+export enum abreviacionTurnoDeHorario {
+  TURNO_MANANA = 'TM',
+  TURNO_TARDE = 'TT',
+  DIA_COMPLETO = 'TC',
+}
+
+export enum turnoDeHorario {
+  TURNO_MANANA = 'MAÑANA',
+  TURNO_TARDE = 'TARDE',
+  DIA_COMPLETO = 'DÍA COMPLETO',
 }

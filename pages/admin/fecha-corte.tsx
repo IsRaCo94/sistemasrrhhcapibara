@@ -2,6 +2,8 @@ import type { NextPage } from 'next'
 import {
   Button,
   Grid,
+  Tab,
+  Tabs,
   Typography,
   useMediaQuery,
   useTheme,
@@ -9,14 +11,18 @@ import {
 import { useAuth } from '../../context/auth'
 import { LayoutUser } from '../../common/components/layouts'
 import { ReactNode, useEffect, useState } from 'react'
-import { CasbinTypes, ColumnaType } from '../../common/types'
+import { CasbinTypes } from '../../common/types'
 import {
   CustomDataTable,
   CustomDialog,
   IconoTooltip,
 } from '../../common/components/ui'
 import { delay, InterpreteMensajes, siteName } from '../../common/utils'
-import { Constantes, TipoCorte } from '../../config'
+import {
+  Constantes,
+  TipoPeriodoCierreAsistencia,
+  TipoCorte,
+} from '../../config'
 
 import { useRouter } from 'next/router'
 import { VistaModalFechaCorte } from '../../modules/admin/fechaCorte/ui'
@@ -24,6 +30,7 @@ import { useAlerts, useSession } from '../../common/hooks'
 import { imprimir } from '../../common/utils/imprimir'
 import { AccionType } from '../../modules/admin/fechaCorte/types/fechaCortesCRUDTypes'
 import { LibreriaFechas } from '../../common/lib/libreria-fechas'
+import { CriterioOrdenType } from '@/common/types/ordenTypes'
 
 interface GestionType {
   gestion: number
@@ -53,17 +60,34 @@ const FechaCortes: NextPage = () => {
     delete: false,
   })
 
-  //
   const theme = useTheme()
   const xs = useMediaQuery(theme.breakpoints.only('xs'))
 
   const router = useRouter()
 
-  const columnas: Array<ColumnaType> = [
-    { campo: 'nro', nombre: 'Nro.' },
-    { campo: 'gestion', nombre: 'Gestión' },
-    { campo: 'acciones', nombre: 'Acciones' },
-  ]
+  const [columnas, setColumnas] = useState<Array<CriterioOrdenType>>([
+    { campo: 'nro', nombre: 'Nro.', ordenar: false },
+    { campo: 'gestion', nombre: 'Gestión', ordenar: true },
+    { campo: 'acciones', nombre: 'Acciones', ordenar: false },
+  ])
+
+  const [valueTabPersonal, setValueTabPersonal] = useState(0)
+
+  const ordenarGestiones = (direccion: 'asc' | 'desc') => {
+    const ordenadas = [...gestiones].sort((a, b) => {
+      if (a.gestion < b.gestion) return direccion === 'asc' ? -1 : 1
+      if (a.gestion > b.gestion) return direccion === 'asc' ? 1 : -1
+      return 0
+    })
+    setGestiones(ordenadas)
+  }
+
+  useEffect(() => {
+    const ordenGestion = columnas.find((col) => col.campo === 'gestion')?.orden
+    if (ordenGestion) {
+      ordenarGestiones(ordenGestion)
+    }
+  }, [columnas])
 
   const contenidoTabla: Array<Array<ReactNode>> = gestiones.map(
     (gestionData, indexGestion) => [
@@ -136,7 +160,7 @@ const FechaCortes: NextPage = () => {
         <Button
           key={`accionAgregarUsuarioBoton`}
           variant={'contained'}
-          sx={{ ml: 1, mr: 1, textTransform: 'none' }}
+          sx={{ ml: 1, mr: 1, textTransform: 'none', boxShadow: 2 }}
           size={'small'}
           onClick={() => {
             agregarFechaCorteModal()
@@ -149,8 +173,8 @@ const FechaCortes: NextPage = () => {
 
   const agregarFechaCorteModal = () => {
     setTipoAccion(AccionType.CREATE)
-    const sigGestion = gestiones[0]
-    if (sigGestion) setPeriodosDeCorteEditarVer(sigGestion.gestion + 1)
+    const sigGestion = Math.max(...gestiones.map((g) => g.gestion))
+    if (sigGestion) setPeriodosDeCorteEditarVer(sigGestion + 1)
     else setPeriodosDeCorteEditarVer(LibreriaFechas.obtenerFechaActual().year())
     setModalFechaCorte(true)
   }
@@ -177,9 +201,17 @@ const FechaCortes: NextPage = () => {
 
   const obtenerGestiones = async () => {
     setLoading(true)
+    const tipoAsignacion =
+      valueTabPersonal === 0
+        ? TipoPeriodoCierreAsistencia.ITEM
+        : TipoPeriodoCierreAsistencia.CONSULTORIA
     try {
       const respuesta = await sesionPeticion({
-        url: `${Constantes.baseUrl}/fechas-cortes/gestiones?filtro=${TipoCorte.ASISTENCIA}`,
+        url: `${Constantes.baseUrl}/fechas-cortes/gestiones`,
+        params: {
+          filtro: TipoCorte.ASISTENCIA,
+          tipoAsignacion,
+        },
       })
       setGestiones(respuesta.datos)
       setErrorFechaCortesData(null)
@@ -196,7 +228,14 @@ const FechaCortes: NextPage = () => {
     definirPermisos().finally()
     if (estaAutenticado) obtenerGestiones().finally(() => {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [estaAutenticado])
+  }, [estaAutenticado, valueTabPersonal])
+
+  const handleCambiarTabPersonal = (
+    event: React.SyntheticEvent,
+    nuevoValor: number
+  ) => {
+    setValueTabPersonal(nuevoValor)
+  }
 
   return (
     <>
@@ -221,19 +260,55 @@ const FechaCortes: NextPage = () => {
             obtenerGestiones().finally()
           }}
           accionCancelar={cerrarModalFechaCorte}
+          tipoPeriodoCierreAsistencia={
+            valueTabPersonal === 0
+              ? TipoPeriodoCierreAsistencia.ITEM
+              : TipoPeriodoCierreAsistencia.CONSULTORIA
+          }
         />
       </CustomDialog>
       <LayoutUser title={`Periodo de Cierre - ${siteName()}`}>
         <Typography variant={'h5'} sx={{ fontWeight: 'medium', pl: 0 }}>
           Periodos de Cierre de Asistencia
         </Typography>
+        <Grid
+          sx={{
+            marginBottom: '20px',
+            borderBottom: 1,
+            borderBottomColor: 'divider',
+            width: { lg: '40%', md: '50%', xs: '100%' },
+            mb: { xs: -1, md: -5 },
+            mt: { md: 2 },
+          }}
+        >
+          <Tabs
+            value={valueTabPersonal}
+            onChange={handleCambiarTabPersonal}
+            aria-label="nav tabs example"
+            variant="fullWidth"
+            orientation="horizontal"
+          >
+            <Tab
+              label={'Personal con Ítem'}
+              sx={{
+                transition: 'background-color 1s linear',
+              }}
+            />
+            <Tab
+              label={'Personal Consultor'}
+              sx={{
+                transition: 'background-color 1s linear',
+              }}
+            />
+          </Tabs>
+        </Grid>
         <CustomDataTable
+          cambioOrdenCriterios={setColumnas}
           error={!!errorFechaCortesData}
           cargando={loading}
           acciones={acciones}
           columnas={columnas}
           contenidoTabla={contenidoTabla}
-          dense
         />
       </LayoutUser>
     </>

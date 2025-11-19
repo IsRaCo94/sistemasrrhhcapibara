@@ -193,7 +193,8 @@ export const NavbarUser = () => {
         >
           <Grid item>
             <Button
-              variant="outlined"
+              variant="text"
+              sx={{ boxShadow: 2 }}
               onClick={() => {
                 setMostrarAlertaCerrarSesion(false)
               }}
@@ -218,7 +219,7 @@ export const NavbarUser = () => {
             }}
           >
             <Button
-              sx={{ fontWeight: 'medium' }}
+              sx={{ boxShadow: 2 }}
               onClick={async () => {
                 setMostrarAlertaCerrarSesion(false)
                 await cerrarMenuSesion()
@@ -317,7 +318,16 @@ export const NavbarUser = () => {
             onClose={cerrarMenu}
             autoFocus={false}
           >
-            <MenuItem sx={{ p: 2 }} onClick={abrirPerfil}>
+            <MenuItem
+              sx={{
+                p: 2,
+                pointerEvents:
+                  rolUsuario?.rol === NombreRoles.CIUDADANO_DIGITAL
+                    ? 'none'
+                    : 'auto',
+              }}
+              onClick={abrirPerfil}
+            >
               <Avatar
                 alt="Usuario"
                 src={

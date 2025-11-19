@@ -17,6 +17,7 @@ export interface EstudiosAcademicosCRUDType {
   documento: Array<AdjuntoType>
   otro: string | null
   horasAcademicas: number | null
+  estado: string
 }
 
 export interface IdiomasCRUDType extends EstudiosAcademicosCRUDType {
@@ -134,6 +135,7 @@ export interface CrearEditarExperienciaLaboral {
   adjunto?: FileList
   //campo para edicion de experienciaLaboral, en caso de subir un nuevo archivo
   adjuntoEliminado?: AdjuntoType
+  estado: string
 }
 
 //flujo cas

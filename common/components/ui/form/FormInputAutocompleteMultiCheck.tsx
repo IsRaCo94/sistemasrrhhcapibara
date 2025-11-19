@@ -44,6 +44,7 @@ export interface FormInputAutocompleteSearchProps {
       ) => ReactNode)
     | undefined
   inputLabel?: boolean
+  onChangeCondicional?: (selectedValues: string[]) => void
 }
 
 export const FormInputAutocompleteMultiCheck = ({
@@ -65,6 +66,7 @@ export const FormInputAutocompleteMultiCheck = ({
   seleccionarMasDeUno = true,
   renderOption,
   inputLabel = true,
+  onChangeCondicional,
 }: FormInputAutocompleteSearchProps) => {
   const checkedIcon = <CheckBoxIcon fontSize="small" />
   const icon = <CheckBoxOutlineBlankIcon fontSize="small" />
@@ -84,7 +86,6 @@ export const FormInputAutocompleteMultiCheck = ({
           icon={icon}
           checkedIcon={checkedIcon}
           style={{ marginRight: 8 }}
-          // checked={value.indexOf(option.value) >= 0}
           checked={selected}
         />
         <Grid
@@ -196,6 +197,7 @@ export const FormInputAutocompleteMultiCheck = ({
                   return value?.value
                 })
                 field.onChange(validatedNewValue)
+                onChangeCondicional?.(validatedNewValue)
               }}
               getOptionDisabled={(option) => {
                 if (seleccionarMasDeUno) {

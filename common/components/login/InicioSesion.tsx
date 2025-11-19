@@ -7,8 +7,10 @@ import { LibreriaFechas } from '@/common/lib/libreria-fechas'
 import LoginCredenciales from '../../../modules/login/ui/LoginCredenciales'
 import LoginCiudadania from '@/modules/login/ui/LoginCiudadania'
 import { versionNumber } from '@/common/utils'
+import { useAlerts } from '@/common/hooks'
 
 const CabeceraInicio = () => {
+  const { Alerta } = useAlerts()
   const theme = useTheme()
   const sm = useMediaQuery(theme.breakpoints.only('sm'))
   const xs = useMediaQuery(theme.breakpoints.only('xs'))
@@ -58,6 +60,14 @@ const CabeceraInicio = () => {
     setAppHeight()
     window.addEventListener('resize', setAppHeight)
     return () => window.removeEventListener('resize', setAppHeight)
+  }, [])
+
+  useEffect(() => {
+    const mensaje = localStorage.getItem('logoutMensaje')
+    if (mensaje) {
+      Alerta({ mensaje, variant: 'error' })
+      localStorage.removeItem('logoutMensaje')
+    }
   }, [])
 
   return (

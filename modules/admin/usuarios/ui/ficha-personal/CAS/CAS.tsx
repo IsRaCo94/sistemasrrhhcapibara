@@ -90,11 +90,11 @@ export const Cas = ({ idFichaPersonal }: CasType) => {
   ]
 
   const columnas: Array<ColumnaType> = [
-    { campo: 'Numero de CAS', nombre: 'Numero de CAS' },
-    { campo: 'Años', nombre: 'Años' },
-    { campo: 'Meses', nombre: 'Meses' },
-    { campo: 'Dias', nombre: 'Dias' },
-    { campo: 'fechaEmision', nombre: 'Fecha Emision' },
+    { campo: 'numeroCAS', nombre: 'Número de CAS' },
+    { campo: 'anios', nombre: 'Años' },
+    { campo: 'meses', nombre: 'Meses' },
+    { campo: 'sias', nombre: 'Días' },
+    { campo: 'fechaEmision', nombre: 'Fecha emisión' },
     { campo: 'estado', nombre: 'Estado' },
     { campo: 'acciones', nombre: 'Acciones' },
   ]
@@ -108,7 +108,7 @@ export const Cas = ({ idFichaPersonal }: CasType) => {
         {`${dotosCASData.numero_cas}`}
       </Typography>,
       <Typography
-        key={`${dotosCASData.id}-${indexDatoCas}-Años`}
+        key={`${dotosCASData.id}-${indexDatoCas}-anios`}
         variant={'subtitle2'}
       >
         {`${dotosCASData.anios}`}
@@ -165,8 +165,8 @@ export const Cas = ({ idFichaPersonal }: CasType) => {
         {estaAutenticado && dotosCASData.estado != EstadosCas.REGISTRADO && (
           <IconoTooltip
             id={'seguimiento'}
-            titulo={'seguimiento'}
-            color={'success'}
+            titulo={'Ver seguimiento'}
+            color={'primary'}
             accion={() => {
               imprimir(`haremos seguimiento`, dotosCASData)
               verFlujoCasModal(dotosCASData)
@@ -208,18 +208,21 @@ export const Cas = ({ idFichaPersonal }: CasType) => {
       </Grid>,
     ]
   )
+
   const verFlujoCasModal = (cas: CrearEditarCAS) => {
     setCas(cas)
     setVerFlujoCas(true)
   }
+
   const cerrarModalFlujoCas = () => {
     setCas(null)
     setVerFlujoCas(false)
   }
-  //
+
   const cerrarVerCas = () => {
     setVerDetalleCas(null)
   }
+
   const procesaEstadoFlujo = async (
     estado: EstadosCas,
     cas: CrearEditarCAS
@@ -235,7 +238,7 @@ export const Cas = ({ idFichaPersonal }: CasType) => {
         body: { estado: estado },
       })
 
-      Alerta({ mensaje: `${estado} con Exito!!!`, variant: 'success' })
+      Alerta({ mensaje: 'El CAS ha sido aprobado.', variant: 'success' })
       await obtenerCasUser()
     } catch (error) {
       imprimir(`Error al procesar flujo cas`, error)
@@ -263,7 +266,9 @@ export const Cas = ({ idFichaPersonal }: CasType) => {
       }
       return null
     } catch (error) {
-      imprimir(`Error al detalles del permiso`, error)
+      imprimir('catch error', error)
+      Alerta({ mensaje: 'No se pudo obtener el documento.', variant: 'error' })
+      imprimir(`Error obteniendo documento`, error)
     }
   }
 
@@ -277,6 +282,7 @@ export const Cas = ({ idFichaPersonal }: CasType) => {
       }
     }
   }
+
   function obtenerObjetoConIdMasAlto(
     arr: {
       id: string
@@ -296,23 +302,28 @@ export const Cas = ({ idFichaPersonal }: CasType) => {
 
     return objetoConIdMasAlto
   }
+
   const cancelVerPDF = () => {
     setPdf(null)
     setCas(null)
     setVerPdf(false)
   }
+
   const cerrarForm = () => {
     setCas(null)
     setVerForm(false)
   }
+
   const accionCorrecta = async () => {
     cerrarForm()
     await obtenerCasUser()
   }
+
   const editarCas = (cas: CrearEditarCAS) => {
     setCas(cas)
     setVerForm(true)
   }
+
   const obtenerCasUser = async () => {
     try {
       const respuesta = await sesionPeticion({
@@ -334,12 +345,14 @@ export const Cas = ({ idFichaPersonal }: CasType) => {
       actualizarCas()
     }
   }
+
   useEffect(() => {
     obtenerCasUser()
       .then(() => {})
       .finally(() => {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pagina])
+
   return (
     <Grid container item xs={12} direction="row">
       <VerCas

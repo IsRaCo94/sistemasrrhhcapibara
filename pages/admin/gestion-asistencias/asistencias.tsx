@@ -616,9 +616,9 @@ de la fecha ${
           setFiltroObservaciones={handleFiltroObservaciones}
           unidadArea={
             rolUsuario && rolUsuario.rol === NombreRoles.INMEDIATO_SUPERIOR
-              ? `AREA DE ${usuario?.puesto.substring(14)}`
+              ? usuario?.puesto
               : rolUsuario?.rol === NombreRoles.SUPERIOR_JERARQUICO
-              ? `UNIDAD ${usuario?.puesto.substring(4)}`
+              ? usuario?.puesto
               : ''
           }
         />

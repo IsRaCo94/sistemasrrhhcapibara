@@ -19,7 +19,7 @@ export function TablaFechaCortes({
   const [loadingModal] = useState<boolean>(false)
 
   const columnasPorGestion: Array<ColumnaType> = [
-    { campo: 'nro', nombre: '#' },
+    { campo: 'nro', nombre: 'Nro.' },
     { campo: 'mes', nombre: 'Mes' },
     { campo: 'fechaInicial', nombre: 'Fecha Inicio' },
     { campo: 'fechaFinal', nombre: 'Fecha Fin' },

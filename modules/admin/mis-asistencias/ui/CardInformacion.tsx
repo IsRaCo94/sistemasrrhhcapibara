@@ -76,7 +76,7 @@ const CardInformacion = ({
                 xxl: 2,
               },
           borderRadius: 3,
-          border: '1px solid #bfbfbf'
+          boxShadow: 2,
         }}
       >
         <Stack

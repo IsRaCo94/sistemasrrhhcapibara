@@ -31,6 +31,10 @@ import { VerSiFechaInicioYFinSonIguales } from './FechasIguales'
 import EventNoteIcon from '@mui/icons-material/EventNote'
 import AttachFileIcon from '@mui/icons-material/AttachFile'
 import ListAltIcon from '@mui/icons-material/ListAlt'
+import {
+  obtenerNombreTurnoHorario,
+  verificarCamposParaMostrar,
+} from '../utils/utilidades'
 export interface DetallePermisoType {
   permiso: PermisoCRUDType
   accionCorrecta: () => void
@@ -212,44 +216,68 @@ export const ModalDetallePermiso = ({
                   Fecha
                 </Typography>
               </TableCell>
-              <TableCell>
-                <Typography
-                  variant="subtitle2"
-                  color={'text.secondary'}
-                  fontWeight={600}
-                  sx={{
-                    fontSize: {
-                      xs: '0.75rem',
-                      sm: '0.75rem',
-                      md: '0.75rem',
-                      lg: '0.80rem',
-                      xl: '0.80rem',
-                    },
-                    textTransform: 'none',
-                  }}
-                >
-                  Hora inicio
-                </Typography>
-              </TableCell>
-              <TableCell>
-                <Typography
-                  variant="subtitle2"
-                  color={'text.secondary'}
-                  fontWeight={600}
-                  sx={{
-                    fontSize: {
-                      xs: '0.75rem',
-                      sm: '0.75rem',
-                      md: '0.75rem',
-                      lg: '0.80rem',
-                      xl: '0.80rem',
-                    },
-                    textTransform: 'none',
-                  }}
-                >
-                  Hora fin
-                </Typography>
-              </TableCell>
+              {!verificarCamposParaMostrar(permiso) ? (
+                <>
+                  <TableCell>
+                    <Typography
+                      variant="subtitle2"
+                      color={'text.secondary'}
+                      fontWeight={600}
+                      sx={{
+                        fontSize: {
+                          xs: '0.75rem',
+                          sm: '0.75rem',
+                          md: '0.75rem',
+                          lg: '0.80rem',
+                          xl: '0.80rem',
+                        },
+                        textTransform: 'none',
+                      }}
+                    >
+                      Hora inicio
+                    </Typography>
+                  </TableCell>
+                  <TableCell>
+                    <Typography
+                      variant="subtitle2"
+                      color={'text.secondary'}
+                      fontWeight={600}
+                      sx={{
+                        fontSize: {
+                          xs: '0.75rem',
+                          sm: '0.75rem',
+                          md: '0.75rem',
+                          lg: '0.80rem',
+                          xl: '0.80rem',
+                        },
+                        textTransform: 'none',
+                      }}
+                    >
+                      Hora fin
+                    </Typography>
+                  </TableCell>
+                </>
+              ) : (
+                <TableCell>
+                  <Typography
+                    variant="subtitle2"
+                    color={'text.secondary'}
+                    fontWeight={600}
+                    sx={{
+                      fontSize: {
+                        xs: '0.75rem',
+                        sm: '0.75rem',
+                        md: '0.75rem',
+                        lg: '0.80rem',
+                        xl: '0.80rem',
+                      },
+                      textTransform: 'none',
+                    }}
+                  >
+                    Horario
+                  </Typography>
+                </TableCell>
+              )}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -266,16 +294,28 @@ export const ModalDetallePermiso = ({
                       />
                     </Grid>
                   </TableCell>
-                  <TableCell>
-                    <Typography variant="subtitle2">
-                      {permiso?.horaInicio?.toString() ?? '-'}
-                    </Typography>
-                  </TableCell>
-                  <TableCell>
-                    <Typography variant="subtitle2">
-                      {permiso?.horaFin?.toString() ?? '-'}
-                    </Typography>
-                  </TableCell>
+                  {!verificarCamposParaMostrar(permiso) ? (
+                    <>
+                      <TableCell>
+                        <Typography variant="subtitle2">
+                          {permiso?.horaInicio?.toString() ?? '-'}
+                        </Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Typography variant="subtitle2">
+                          {permiso?.horaFin?.toString() ?? '-'}
+                        </Typography>
+                      </TableCell>
+                    </>
+                  ) : (
+                    <>
+                      <TableCell>
+                        <Typography variant="subtitle2">
+                          {obtenerNombreTurnoHorario(permiso?.turnoPeriodo)}
+                        </Typography>
+                      </TableCell>
+                    </>
+                  )}
                 </TableRow>
               )}
             {(!estadoAprobado ||
@@ -294,16 +334,30 @@ export const ModalDetallePermiso = ({
                           ) ?? '-'}
                         </Typography>
                       </TableCell>
-                      <TableCell>
-                        <Typography variant="subtitle2">
-                          {horaDinamica?.horaInicio?.toString() ?? '-'}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Typography variant="subtitle2">
-                          {horaDinamica?.horaFin?.toString() ?? '-'}
-                        </Typography>
-                      </TableCell>
+                      {!verificarCamposParaMostrar(permiso) ? (
+                        <>
+                          <TableCell>
+                            <Typography variant="subtitle2">
+                              {horaDinamica?.horaInicio?.toString() ?? '-'}
+                            </Typography>
+                          </TableCell>
+                          <TableCell>
+                            <Typography variant="subtitle2">
+                              {horaDinamica?.horaFin?.toString() ?? '-'}
+                            </Typography>
+                          </TableCell>
+                        </>
+                      ) : (
+                        <>
+                          <TableCell>
+                            <Typography variant="subtitle2">
+                              {obtenerNombreTurnoHorario(
+                                horaDinamica?.turnoPeriodo
+                              )}
+                            </Typography>
+                          </TableCell>
+                        </>
+                      )}
                     </TableRow>
                   ))}
                 </>
@@ -320,14 +374,26 @@ export const ModalDetallePermiso = ({
                         )}`}
                       </Typography>
                     </TableCell>
-                    <TableCell>
-                      <Typography variant="subtitle2">
-                        {f.horaInicio}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="subtitle2">{f.horaFin}</Typography>
-                    </TableCell>
+                    {!verificarCamposParaMostrar(permiso) ? (
+                      <>
+                        <TableCell>
+                          <Typography variant="subtitle2">
+                            {f.horaInicio}
+                          </Typography>
+                        </TableCell>
+                        <TableCell>
+                          <Typography variant="subtitle2">
+                            {f.horaFin}
+                          </Typography>
+                        </TableCell>
+                      </>
+                    ) : (
+                      <TableCell>
+                        <Typography variant="subtitle2">
+                          {obtenerNombreTurnoHorario(f.turnoPeriodo)}
+                        </Typography>
+                      </TableCell>
+                    )}
                   </TableRow>
                 )
               })}
@@ -574,12 +640,12 @@ export const ModalDetallePermiso = ({
             {permiso.idSolicitudReferencia && (
               <>
                 <Grid item xs={12}>
-                  <Typography variant={'subtitle1'}>
-                    <strong>Datos de la {tipoAccion}</strong>
+                  <Typography variant={'subtitle2'} fontWeight={600}>
+                    Datos de la {tipoAccion}
                   </Typography>
                 </Grid>
                 <Grid item xs={12} sm={6} md={6}>
-                  <Typography variant="subtitle2" color={'GrayText'}>
+                  <Typography variant="subtitle2" color={'text.secondary'}>
                     Solicitud con CITE
                   </Typography>
                   <Typography variant="subtitle2">
@@ -587,7 +653,7 @@ export const ModalDetallePermiso = ({
                   </Typography>
                 </Grid>
                 <Grid item xs={12} sm={6} md={6}>
-                  <Typography variant="subtitle2" color={'GrayText'}>
+                  <Typography variant="subtitle2" color={'text.secondary'}>
                     Justificación de {tipoAccion}
                   </Typography>
                   <Typography variant="subtitle2">
@@ -709,7 +775,11 @@ export const ModalDetallePermiso = ({
       </DialogContent>
       <CustomDialogActions>
         <Grid item justifyContent={'center'}>
-          <Button variant={'outlined'} onClick={accionCancelar}>
+          <Button
+            variant={'text'}
+            sx={{ boxShadow: 2 }}
+            onClick={accionCancelar}
+          >
             Cerrar
           </Button>
         </Grid>

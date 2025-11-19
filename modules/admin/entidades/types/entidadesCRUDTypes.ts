@@ -13,6 +13,8 @@ export interface EntidadCRUDType {
   codigoOrganismo: string
   logo?: string
   logoBase64?: string
+  fechaCreacion?: string
+  fechaModificacion?: string
 }
 
 export interface CrearEditarEntidadCRUDType {

@@ -11,13 +11,7 @@ import { InterpreteMensajes, nombreCompleto } from '@/common/utils'
 import { imprimir } from '@/common/utils/imprimir'
 import { Constantes } from '@/config'
 import { AsignacionInterino } from '@/modules/puestos-wara/asignaciones/types'
-import {
-  Box,
-  Button,
-  DialogContent,
-  Grid,
-  Typography,
-} from '@mui/material'
+import { Box, Button, DialogContent, Grid, Typography } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { puestoType } from '@/common/components/ui/baseTree/base-tree-types'

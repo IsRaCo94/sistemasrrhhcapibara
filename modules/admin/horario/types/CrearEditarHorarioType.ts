@@ -28,6 +28,7 @@ export interface CrearHorariosCRUDType {
   periodos: HoraCRUDType[]
   esRefrigerio: boolean
   horasTrabajo: number
+  horaCorte?: string
 }
 
 export interface HoraCRUDType {

@@ -171,7 +171,7 @@ export const ModalHistorialPuesto = ({
                               display={'flex'}
                               direction={'row'}
                               alignItems={'center'}
-                              sx={{ py: 2, textAlign: 'center' }}
+                              sx={{ py: 2, textAlign: 'left' }}
                               spacing={2}
                             >
                               <Grid
@@ -180,7 +180,7 @@ export const ModalHistorialPuesto = ({
                                 xs={12}
                                 display={'flex'}
                                 direction="column"
-                                alignItems={'center'}
+                                alignItems={'flex-start'}
                               >
                                 <Typography variant="subtitle2">
                                   {LibreriaCadena.concatenarElementos(
@@ -214,21 +214,13 @@ export const ModalHistorialPuesto = ({
                                 alignItems={'center'}
                               >
                                 {asignacion.usuarioRol ? (
-                                  <Typography
-                                    variant="subtitle2"
-                                    color={'text.secondary'}
-                                    fontWeight={600}
-                                  >
+                                  <Typography variant="subtitle2">
                                     {`${LibreriaCadena.formatearTexto(
                                       asignacion.usuarioRol.rol.rol
                                     ).toUpperCase()}`}
                                   </Typography>
                                 ) : (
-                                  <Typography
-                                    variant="subtitle2"
-                                    color={'text.secondary'}
-                                    fontWeight={600}
-                                  >
+                                  <Typography variant="subtitle2">
                                     USUARIO
                                   </Typography>
                                 )}
@@ -271,9 +263,6 @@ export const ModalHistorialPuesto = ({
                             </Grid>
                           </CardActionArea>
                         </Card>
-                        <Grid>
-                          <Divider />
-                        </Grid>
                       </Grid>
                     ))}
                   </Grid>
@@ -286,7 +275,9 @@ export const ModalHistorialPuesto = ({
                     alignItems="center"
                     sx={{ m: 2 }}
                   >
-                    <Typography variant="caption">No hay datos</Typography>
+                    <Typography variant="subtitle2">
+                      No hay registros
+                    </Typography>
                   </Grid>
                 )}
               </Grid>
@@ -299,7 +290,8 @@ export const ModalHistorialPuesto = ({
         </DialogContent>
         <CustomDialogActions>
           <Button
-            variant={'outlined'}
+            variant="text"
+            sx={{ boxShadow: 2 }}
             onClick={() => {
               accionCancelarWrap()
             }}

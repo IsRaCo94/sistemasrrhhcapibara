@@ -9,7 +9,7 @@ import { ParametroCRUDType } from '../../../parametros/types/parametrosCRUDTypes
 import { ColumnaType } from '../../../../../common/types'
 import {
   Box,
-  Divider,
+  Button,
   Grid,
   Typography,
   useMediaQuery,
@@ -17,10 +17,14 @@ import {
 } from '@mui/material'
 import { imprimir } from '../../../../../common/utils/imprimir'
 import { InterpreteMensajes } from '../../../../../common/utils'
-import { IconoTooltip } from '../../../../../common/components/ui'
+import {
+  CustomDataTable,
+  CustomDialog,
+  IconoTooltip,
+} from '../../../../../common/components/ui'
 import { IconoBoton } from '../../../../../common/components/ui/botones/IconoBoton'
-import { CustomDataTableCard } from '../../../../../common/components/ui/CustomDataTableCard'
 import { FormPrograma } from './formPrograma'
+import { Paginacion } from '@/common/components/ui/Paginacion'
 
 interface ProgramaProps {
   codigoEntidad?: string
@@ -36,6 +40,11 @@ export const Programa = ({
   const xs = useMediaQuery(theme.breakpoints.only('xs'))
   const { estaAutenticado } = useAuth()
   const [loading, setLoading] = useState<boolean>(false)
+
+  const [limite, setLimite] = useState<number>(10)
+  const [pagina, setPagina] = useState<number>(1)
+  const [total, setTotal] = useState<number>(0)
+
   const [editPrograma, setEditPrograma] = useState<ParametroCRUDType | null>(
     null
   )
@@ -44,7 +53,6 @@ export const Programa = ({
   const columnasPrograma: Array<ColumnaType> = [
     { campo: 'codigo', nombre: 'Codigo' },
     { campo: 'nombre', nombre: 'Nombre' },
-    { campo: 'grupo', nombre: 'Grupo' },
     { campo: 'descripcion', nombre: 'Descripción' },
     { campo: 'acciones', nombre: 'Acciones' },
   ]
@@ -63,7 +71,7 @@ export const Programa = ({
     <IconoBoton
       key={'crearPrograma'}
       id={'crearPrograma'}
-      texto={'Nuevo'}
+      texto={'Registrar nuevo'}
       descripcion={'Nuevo Programa'}
       accion={() => {
         nuevoPrograma()
@@ -85,11 +93,6 @@ export const Programa = ({
       >
         {`${programaData.nombre}`}
       </Typography>,
-
-      <Typography
-        key={`${programaData.id}-${indexPrograma}-nit`}
-        variant={'subtitle2'}
-      >{`${programaData.grupo}`}</Typography>,
 
       <Typography
         key={`${programaData.id}-${indexPrograma}-direccion`}
@@ -133,6 +136,7 @@ export const Programa = ({
         url: `${Constantes.baseUrl}/parametros/${GrupoParametricasFichaPersonal.NRO_PROGRAMA}/listado`,
       })
       setProgramasData(respuesta.datos)
+      setTotal(respuesta.datos.length)
     } catch (e) {
       imprimir(`Error al obtener nro programa`, e)
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
@@ -159,55 +163,55 @@ export const Programa = ({
   }, [])
   return (
     <Grid container p={2}>
-      <Grid
-        item
-        xs={12}
-        display={'flex'}
-        justifyContent="space-between"
-        sx={{ mb: 2 }}
-      >
-        <Typography
-          variant="subtitle2"
-          sx={{ mt: 2 }}
-          fontWeight={600}
-          fontSize={20}
+      {codigoEntidad && (
+        <CustomDialog
+          isOpen={verFormPrograma}
+          handleClose={accionCancelar}
+          title={`${editPrograma ? 'Editar' : 'Nuevo'} Programa`}
+          maxWidth="sm"
         >
-          Programas
-        </Typography>
-        <Box sx={{ mr: 2, mt: 1 }}>
-          <IconoTooltip
-            id={'CerrarNroPrograma'}
-            titulo={'Cerrar'}
-            key={`cerrar`}
-            accion={() => {
-              cerrarCarDerecha()
-            }}
-            icono={'close'}
-            name={'close'}
+          <Grid container item xs={12} px={2} pb={1}>
+            <FormPrograma
+              programa={editPrograma ? editPrograma : undefined}
+              accionGuardar={accionGuardar}
+              accionCancelar={accionCancelar}
+            />
+          </Grid>
+        </CustomDialog>
+      )}
+
+      <Grid item xs={12} p={1}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            width: '100%',
+            marginBottom: { xs: 2 },
+          }}
+        >
+          <CustomDataTable
+            cargando={loading}
+            acciones={accionesPrograma}
+            columnas={columnasPrograma}
+            contenidoTabla={contenidoTableProgramas}
+            paginacion={
+              <Paginacion
+                pagina={pagina}
+                limite={limite}
+                total={total}
+                cambioPagina={setPagina}
+                cambioLimite={setLimite}
+              />
+            }
           />
         </Box>
-      </Grid>
-      {codigoEntidad && verFormPrograma && (
-        <Grid container item xs={12} sx={{ mb: 3 }}>
-          <FormPrograma
-            programa={editPrograma ? editPrograma : undefined}
-            accionGuardar={accionGuardar}
-            accionCancelar={accionCancelar}
-            titulo={`${editPrograma ? 'Editar' : 'Nuevo'} Programa`}
-          />
-          <Grid item xs={12} sx={{ mt: 3 }}>
-            <Divider />
-          </Grid>
-        </Grid>
-      )}
-      <Grid item xs={12} sx={{ mr: 1 }}>
-        <CustomDataTableCard
-          cargando={loading}
-          acciones={accionesPrograma}
-          columnas={columnasPrograma}
-          contenidoTabla={contenidoTableProgramas}
-          card={true}
-        />
+        <Button
+          variant={'text'}
+          sx={{ boxShadow: 2 }}
+          onClick={cerrarCarDerecha}
+        >
+          Cerrar
+        </Button>
       </Grid>
     </Grid>
   )

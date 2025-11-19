@@ -1,4 +1,4 @@
-FROM hub.agcs.agetic.gob.bo/dockerhub-proxy/library/node:20-alpine AS build
+FROM node:20-alpine AS build
 WORKDIR /home/node/app
 COPY package*.json ./
 
@@ -10,7 +10,7 @@ COPY . .
 
 RUN npm run build
 
-FROM hub.agcs.agetic.gob.bo/dockerhub-proxy/library/node:20-alpine AS release
+FROM node:20-alpine AS release
 
 WORKDIR /home/node/app
 RUN apk add --no-cache libc6-compat && \

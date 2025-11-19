@@ -31,7 +31,7 @@ export const IconoBoton = ({
     <Button
       id={id}
       variant={variant}
-      sx={{ ml: 1, textTransform: 'none' }}
+      sx={{ ml: 1, textTransform: 'none', boxShadow: 2 }}
       size={'small'}
       onClick={() => {
         accion()

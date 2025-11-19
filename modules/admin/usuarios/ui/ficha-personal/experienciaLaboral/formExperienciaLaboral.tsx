@@ -89,7 +89,7 @@ export const FormExperienciaLaboral = ({
       (data.adjuntoEliminado && !data.adjunto)
     ) {
       Alerta({
-        mensaje: 'El documento adjunto no está firmado digitalmente por usted.',
+        mensaje: 'Debe adicionar un documento adjunto.',
         variant: 'error',
       })
       return
@@ -264,6 +264,14 @@ export const FormExperienciaLaboral = ({
                     return 'Este campo contiene caracteres no permitidos.'
                   }
                 },
+                minLength: {
+                  value: 3,
+                  message: 'Mínimo 3 caracteres.',
+                },
+                maxLength: {
+                  value: 150,
+                  message: 'Máximo 150 caracteres.',
+                },
               }}
             />
           </Grid>
@@ -280,6 +288,14 @@ export const FormExperienciaLaboral = ({
                   if (!regex.test(value)) {
                     return 'Este campo contiene caracteres no permitidos.'
                   }
+                },
+                minLength: {
+                  value: 3,
+                  message: 'Mínimo 3 caracteres.',
+                },
+                maxLength: {
+                  value: 150,
+                  message: 'Máximo 150 caracteres.',
                 },
               }}
             />

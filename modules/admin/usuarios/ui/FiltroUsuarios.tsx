@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { Box, Grid } from '@mui/material'
 import {
@@ -8,7 +8,7 @@ import {
 
 import { useDebouncedCallback } from 'use-debounce'
 import { RolType } from '../types/usuariosCRUDTypes'
-import { estadosPermitido } from '@/config'
+import { estadosPermitido, NombreRoles } from '@/config'
 
 export interface FiltroType {
   usuario: string
@@ -55,13 +55,13 @@ export const FiltroUsuarios = ({
   const filtroCorreoWatch: string = watch('correo')
   const filtroDepartamentoWatch: string = watch('departamento')
   const filtroEstadoWatch: string[] = watch('estado')
-
-  const debounced = useDebouncedCallback(
-    (filtros: FiltroType) => {
-      accionCorrecta(filtros)
-    },
-    1000
+  const rolesVisibles = rolesDisponibles.filter(
+    (r) => r.rol !== NombreRoles.CIUDADANO_DIGITAL
   )
+
+  const debounced = useDebouncedCallback((filtros: FiltroType) => {
+    accionCorrecta(filtros)
+  }, 1000)
 
   const actualizacionFiltros = (filtros: FiltroType) => {
     debounced(filtros)
@@ -140,7 +140,7 @@ export const FiltroUsuarios = ({
                 control={control}
                 label="Roles"
                 bgcolor={'background.paper'}
-                options={rolesDisponibles.map((rol) => ({
+                options={rolesVisibles.map((rol) => ({
                   key: rol.id,
                   value: rol.id,
                   label: rol.nombre,

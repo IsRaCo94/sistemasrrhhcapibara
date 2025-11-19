@@ -90,8 +90,8 @@ function ModalFlujoCas({ idCas, accionCancelar }: DetalleflujoSeguimientoType) {
                     <TimelineConnector />
                     <TimelineDot
                       sx={{
-                        border: 4,
-                        p: 2,
+                        boxShadow: 2,
+                        p: 1,
                         background: getColor(flujo),
                       }}
                     >
@@ -99,16 +99,15 @@ function ModalFlujoCas({ idCas, accionCancelar }: DetalleflujoSeguimientoType) {
                     </TimelineDot>
                     <TimelineConnector />
                   </TimelineSeparator>
-                  <TimelineContent sx={{ py: '12px', px: 2 }}>
+                  <TimelineContent sx={{ py: 1, px: 2 }}>
                     <Typography variant="subtitle2">
                       <Box
                         sx={{
                           display: 'grid',
                           textAlign: 'left',
-                          border: 1,
-                          borderColor: 'lightgrey',
+                          boxShadow: 2,
                           padding: 2,
-                          borderRadius: 1.5,
+                          borderRadius: 4,
                         }}
                       >
                         <Typography variant="subtitle2">
@@ -204,7 +203,12 @@ function ModalFlujoCas({ idCas, accionCancelar }: DetalleflujoSeguimientoType) {
         </DialogContent>
       )}
       <CustomDialogActions>
-        <Button variant="outlined" disabled={false} onClick={accionCancelar}>
+        <Button
+          variant="text"
+          sx={{ boxShadow: 2 }}
+          disabled={false}
+          onClick={accionCancelar}
+        >
           Cerrar
         </Button>
       </CustomDialogActions>

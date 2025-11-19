@@ -200,7 +200,6 @@ export const VistaGestion = () => {
             >
               <Typography
                 variant={'subtitle2'}
-                component="h1"
                 noWrap={true}
                 alignItems={'center'}
               >

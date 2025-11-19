@@ -263,6 +263,7 @@ export const generarContenidoTabla = ({
 
       ,
     ]
+
     if (columnaFuncionario) {
       contenido.splice(
         1,
@@ -272,7 +273,9 @@ export const generarContenidoTabla = ({
           nombres={asistencia.usuario.persona.nombres}
           primerApellido={asistencia.usuario.persona.primerApellido}
           segundoApellido={asistencia.usuario.persona.segundoApellido}
-          unidadOrganizacional={!rolUsuarioArea ? obtenerUnidadOrganizacional(asistencia) : ''}
+          unidadOrganizacional={
+            !rolUsuarioArea ? obtenerUnidadOrganizacional(asistencia) : ''
+          }
           puesto={obtenerPuesto(asistencia)}
         />
       )

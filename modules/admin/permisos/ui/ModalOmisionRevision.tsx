@@ -181,7 +181,7 @@ export const ModalOmisionRevision = ({
       },
     })
 
-  const obtenerCantidadTamañoArchivo = async () => {
+  const obtenerCantidadTamanioArchivo = async () => {
     try {
       const respuesta = await sesionPeticion({
         url: `${Constantes.baseUrl}/parametros/adjuntos`,
@@ -303,7 +303,7 @@ export const ModalOmisionRevision = ({
   useEffect(() => {
     setArchivoUrl(null)
     if (estaAutenticado) {
-      obtenerCantidadTamañoArchivo()
+      obtenerCantidadTamanioArchivo()
       obtenerDocumentosPermisos()
         .then(() => {})
         .catch(() => {})

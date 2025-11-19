@@ -13,6 +13,7 @@ const CardModulos = ({ titulo, descripcion, icono }: CardModulosProps) => {
   return (
     <Card
       sx={{
+        boxShadow: 2,
         borderRadius: 3,
       }}
     >

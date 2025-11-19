@@ -52,6 +52,7 @@ export interface TipoPermisoCRUDType {
   estaDentrofechaCorte: boolean
   esVistaSaldo: boolean
   cantidadDeOmisionesPermitidas: number
+  turnoPeriodo?: string
 }
 
 export interface PermisoType {

@@ -42,10 +42,12 @@ export interface DetalleflujoSeguimientoType {
   idSolicitud: string | undefined
   accionCorrecta: () => void
   accionCancelar: () => void
+  esDirectorAi?: boolean
 }
 function ModalFlujoSeguimiento({
   idSolicitud,
   accionCancelar,
+  esDirectorAi,
 }: DetalleflujoSeguimientoType) {
   const theme = useTheme()
   const xs = useMediaQuery(theme.breakpoints.only('xs'))
@@ -173,13 +175,16 @@ function ModalFlujoSeguimiento({
                           fontWeight={600}
                           key={'usuario'}
                         >
-                          {[PARTICIPANTES.RRHH, PARTICIPANTES.REVISOR].includes(
-                            flujo.tipoParticipacion
-                          ) &&
+                          {([
+                            PARTICIPANTES.RRHH,
+                            PARTICIPANTES.REVISOR,
+                          ].includes(flujo.tipoParticipacion) ||
+                            esDirectorAi) &&
                           flujo.estadoBandeja ===
                             EstadoDocumentoBandeja.PENDIENTE
                             ? `FUNCIONARIO ${
-                                flujo.tipoParticipacion === PARTICIPANTES.RRHH
+                                flujo.tipoParticipacion ===
+                                  PARTICIPANTES.RRHH || esDirectorAi
                                   ? 'RRHH'
                                   : 'REVISOR'
                               }`
@@ -195,32 +200,40 @@ function ModalFlujoSeguimiento({
                               })}
                         </Typography>
 
-                        {[PARTICIPANTES.RRHH, PARTICIPANTES.REVISOR].includes(
+                        {([PARTICIPANTES.RRHH, PARTICIPANTES.REVISOR].includes(
                           flujo.tipoParticipacion
-                        ) && (
+                        ) ||
+                          esDirectorAi) && (
                           <Typography
                             key={'participante'}
                             variant="subtitle2"
                             sx={{ color: 'gray' }}
                           >
                             {`${
-                              flujo.tipoParticipacion === PARTICIPANTES.RRHH
+                              flujo.tipoParticipacion === PARTICIPANTES.RRHH ||
+                              esDirectorAi
                                 ? TipoPersonal.RRHH
                                 : flujo.tipoParticipacion
                             }`}
                           </Typography>
                         )}
-                        <Typography
-                          key={'puesto'}
-                          variant="subtitle2"
-                          sx={{ color: 'gray' }}
-                        >
-                          {flujo.asignacionPuesto
-                            ? flujo.asignacionPuesto.puesto.nombre
-                            : flujo.asignacionPuestoEventual &&
-                              flujo.asignacionPuestoEventual.puestoEventual
-                                .nombre}
-                        </Typography>
+                        {!esDirectorAi &&
+                        flujo.estadoBandeja !==
+                          EstadoDocumentoBandeja.PENDIENTE ? (
+                          <Typography
+                            key={'puesto'}
+                            variant="subtitle2"
+                            sx={{ color: 'gray' }}
+                          >
+                            {flujo.asignacionPuesto
+                              ? flujo.asignacionPuesto.puesto.nombre
+                              : flujo.asignacionPuestoEventual &&
+                                flujo.asignacionPuestoEventual.puestoEventual
+                                  .nombre}
+                          </Typography>
+                        ) : (
+                          <></>
+                        )}
                         <Typography variant="subtitle2" key={'fecha'}>
                           {flujo.eventoFlujo[0].estado ===
                           EstadoPermisos.REGISTRADO ? (
@@ -270,7 +283,12 @@ function ModalFlujoSeguimiento({
         </DialogContent>
       )}
       <CustomDialogActions>
-        <Button variant="outlined" disabled={false} onClick={accionCancelar}>
+        <Button
+          variant="text"
+          sx={{ boxShadow: 2 }}
+          disabled={false}
+          onClick={accionCancelar}
+        >
           Cerrar
         </Button>
       </CustomDialogActions>

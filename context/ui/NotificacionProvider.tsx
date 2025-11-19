@@ -175,10 +175,12 @@ export const NotificacionProvider = ({ children }: { children: ReactNode }) => {
   >([])
   const obtenerNotificacionPorRoles = async () => {
     try {
-      const respuesta = await sesionPeticion({
-        url: `${Constantes.baseUrl}/permisos/cantidad-notificacion-rol`,
-      })
-      setNotificacionRoles(respuesta.datos)
+      if (rolUsuario?.rol !== NombreRoles.CIUDADANO_DIGITAL) {
+        const respuesta = await sesionPeticion({
+          url: `${Constantes.baseUrl}/permisos/cantidad-notificacion-rol`,
+        })
+        setNotificacionRoles(respuesta.datos)
+      }
     } catch (e) {
       imprimir(`Error al obtener los datos de las notificaciones por rol`, e)
     }

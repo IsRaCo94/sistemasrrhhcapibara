@@ -25,10 +25,10 @@ import { CasbinTypes, ColumnaType } from '../../../common/types'
 import {
   Constantes,
   ConfiguracionAplicacion,
-  Estados,
-  Roles,
   EstadosCas,
   TipoBiometrico,
+  EstadosUsuario,
+  NombreRoles,
 } from '../../../config'
 import {
   delay,
@@ -96,10 +96,6 @@ const Personal: NextPage = () => {
     useState(false)
   const [mostrarAlertaReenvioCorreo, setMostrarAlertaReenvioCorreo] =
     useState(false)
-  const [
-    mostrarAlertaEliminarUsuarioNuevo,
-    setMostrarAlertaEliminarUsuarioNuevo,
-  ] = useState(false)
   const [usuarioEdicion, setUsuarioEdicion] = useState<
     UsuarioCRUDType | undefined | null
   >()
@@ -167,8 +163,9 @@ const Personal: NextPage = () => {
     { campo: 'nombres-apellidos', nombre: 'Nombres y apellidos' },
     { campo: 'nro-documento', nombre: 'Nro. de documento' },
     { campo: 'correo', nombre: 'Correo electrónico' },
-    { campo: 'celular', nombre: 'Celular' },
+    { campo: 'telefono', nombre: 'Teléfono' },
     { campo: 'rol', nombre: 'Rol' },
+    { campo: 'estado', nombre: 'Estado' },
     { campo: 'acciones', nombre: 'Acciones' },
   ]
 
@@ -274,22 +271,31 @@ const Personal: NextPage = () => {
           <IconoTooltip
             id={'editarEstadoUsuario'}
             titulo={
-              usuarioData.estado == Estados.ACTIVO ? 'Inactivar' : 'Activar'
+              usuarioData.estado == EstadosUsuario.ACTIVO
+                ? 'Inactivar'
+                : 'Activar'
             }
-            color={usuarioData.estado == Estados.ACTIVO ? 'success' : 'error'}
+            color={
+              usuarioData.estado == EstadosUsuario.ACTIVO ? 'success' : 'error'
+            }
             accion={async () => {
               await editarEstadoUsuarioModal(usuarioData)
             }}
             desactivado={usuarioData.estado == 'PENDIENTE'}
-            icono={usuarioData.estado == 'ACTIVO' ? 'toggle_on' : 'toggle_off'}
+            icono={
+              usuarioData.estado == EstadosUsuario.ACTIVO
+                ? 'toggle_on'
+                : 'toggle_off'
+            }
             name={
-              usuarioData.estado == 'ACTIVO'
+              usuarioData.estado == EstadosUsuario.ACTIVO
                 ? 'Inactivar Usuario'
                 : 'Activar Usuario'
             }
           />
         )}
-        {(usuarioData.estado == 'ACTIVO' || usuarioData.estado == 'INACTIVO') &&
+        {(usuarioData.estado == EstadosUsuario.ACTIVO ||
+          usuarioData.estado == EstadosUsuario.INACTIVO) &&
           Constantes.configuracionAplicacion ===
             ConfiguracionAplicacion.BASE && (
             <IconoTooltip
@@ -332,53 +338,59 @@ const Personal: NextPage = () => {
             }}
             icono={'edit'}
             name={'Editar usuario'}
+            desactivado={usuarioData.estado === EstadosUsuario.INACTIVO}
           />
         )}
-        {permisos.update && rolUsuario?.idRol === Roles.RRHH && (
-          <IconoTooltip
-            id={'huellaPersonal'}
-            titulo={'Administrar huella'}
-            color={'primary'}
-            accion={() => {
-              imprimir(`Administrar huella`, usuarioData)
-              huellasModal(usuarioData)
-            }}
-            icono={'fingerprint'}
-            name={'Administrar huella'}
-            desactivado={usuarioData.estado === 'INACTIVO' ? true : false}
-          />
-        )}
-        {permisos.update && rolUsuario?.idRol === Roles.RRHH && (
-          <IconoTooltipBadge
-            colorbadge="error"
-            cantidad={contarCasEnviadosPorUsuario(
-              usuarioData.persona.fichaPersonal?.cas
-            )}
-            id={'fichaPersonal'}
-            titulo={'Ver ficha de personal'}
-            color={'primary'}
-            accion={() => {
-              imprimir(`Ficha Personal`, usuarioData)
-              setFichaPersonal(usuarioData)
-              setModalFichaPersonal(true)
-            }}
-            icono={'folder_shared'}
-            name={'Ver ficha de personal'}
-          />
-        )}
-        {permisos.update && rolUsuario?.idRol === Roles.RRHH && (
-          <IconoTooltip
-            id={'saldoPermisosUsuario'}
-            titulo={'Administrar vacaciones'}
-            color={'primary'}
-            accion={() => {
-              saldoVacionesModal(usuarioData)
-              setModalSaldoPermisos(true)
-            }}
-            icono={<BeachAccessIcon />}
-            name={'Administrar vacaciones'}
-          />
-        )}
+        {permisos.update &&
+          rolUsuario?.rol === NombreRoles.RECURSOS_HUMANOS && (
+            <IconoTooltip
+              id={'huellaPersonal'}
+              titulo={'Administrar huella'}
+              color={'primary'}
+              accion={() => {
+                imprimir(`Administrar huella`, usuarioData)
+                huellasModal(usuarioData)
+              }}
+              icono={'fingerprint'}
+              name={'Administrar huella'}
+              desactivado={
+                usuarioData.estado === EstadosUsuario.INACTIVO ? true : false
+              }
+            />
+          )}
+        {permisos.update &&
+          rolUsuario?.rol === NombreRoles.RECURSOS_HUMANOS && (
+            <IconoTooltipBadge
+              colorbadge="error"
+              cantidad={contarCasEnviadosPorUsuario(
+                usuarioData.persona.fichaPersonal?.cas
+              )}
+              id={'fichaPersonal'}
+              titulo={'Ver ficha de personal'}
+              color={'primary'}
+              accion={() => {
+                imprimir(`Ficha Personal`, usuarioData)
+                setFichaPersonal(usuarioData)
+                setModalFichaPersonal(true)
+              }}
+              icono={'folder_shared'}
+              name={'Ver ficha de personal'}
+            />
+          )}
+        {permisos.update &&
+          rolUsuario?.rol === NombreRoles.RECURSOS_HUMANOS && (
+            <IconoTooltip
+              id={'saldoPermisosUsuario'}
+              titulo={'Administrar vacaciones'}
+              color={'primary'}
+              accion={() => {
+                saldoVacionesModal(usuarioData)
+                setModalSaldoPermisos(true)
+              }}
+              icono={<BeachAccessIcon />}
+              name={'Administrar vacaciones'}
+            />
+          )}
       </Grid>,
     ])
 
@@ -440,8 +452,44 @@ const Personal: NextPage = () => {
           </React.Fragment>
         ))}
       </Grid>,
+      <Typography
+        component={'div'}
+        key={`${usuarioData.id}-${indexUsuario}-estado`}
+      >
+        {usuarioData.estado === EstadosUsuario.NUEVO_USUARIO
+          ? EstadosUsuario.ACTIVO
+          : EstadosUsuario.INACTIVO}
+      </Typography>,
 
       <Grid key={`${usuarioData.id}-${indexUsuario}-acciones`}>
+        {permisos.update && (
+          <IconoTooltip
+            id={`editarEstadoUsuario-${usuarioData.id}`}
+            titulo={
+              usuarioData.estado == EstadosUsuario.NUEVO_USUARIO
+                ? 'Inactivar'
+                : 'Activar'
+            }
+            color={
+              usuarioData.estado == EstadosUsuario.NUEVO_USUARIO
+                ? 'success'
+                : 'error'
+            }
+            accion={async () => {
+              await editarEstadoUsuarioModal(usuarioData)
+            }}
+            icono={
+              usuarioData.estado == EstadosUsuario.NUEVO_USUARIO
+                ? 'toggle_on'
+                : 'toggle_off'
+            }
+            name={
+              usuarioData.estado == EstadosUsuario.NUEVO_USUARIO
+                ? 'Inactivar Usuario'
+                : 'Activar Usuario'
+            }
+          />
+        )}
         {permisos.update && (
           <IconoTooltip
             id={'editarUsuario'}
@@ -454,19 +502,7 @@ const Personal: NextPage = () => {
             }}
             icono={'edit'}
             name={'Editar usuario'}
-          />
-        )}
-        {permisos.update && (
-          <IconoTooltip
-            id={'eliminarUsuario'}
-            titulo={'Eliminar'}
-            color={'error'}
-            accion={async () => {
-              setUsuarioEdicion(usuarioData)
-              setMostrarAlertaEliminarUsuarioNuevo(true)
-            }}
-            icono={'delete'}
-            name={'Eliminar usuario'}
+            desactivado={usuarioData.estado === EstadosUsuario.INACTIVO}
           />
         )}
       </Grid>,
@@ -495,13 +531,14 @@ const Personal: NextPage = () => {
       key={`actualizarUsuario`}
       accion={async () => {
         await obtenerUsuariosPeticion()
-        if (rolUsuario?.idRol === Roles.RRHH) await obtenerBiometricosPeticion()
+        if (rolUsuario?.rol === NombreRoles.RECURSOS_HUMANOS)
+          await obtenerBiometricosPeticion()
       }}
       icono={'refresh'}
       name={'Actualizar lista de usuario'}
     />,
     permisos.create &&
-      rolUsuario?.idRol === Roles.RRHH &&
+      rolUsuario?.rol === NombreRoles.RECURSOS_HUMANOS &&
       valueTabPersonal === 0 && (
         <IconoTooltip
           id={'sincronizarBiometrico'}
@@ -557,6 +594,14 @@ const Personal: NextPage = () => {
 
   const cerrarModalSaldoVacaciones = async () => {
     setModalSaldoPermisos(false)
+  }
+
+  const cambiarEstadoANuevoUsuario = async (usuario: UsuarioCRUDType) => {
+    if (usuario.estado === EstadosUsuario.NUEVO_USUARIO) {
+      await cambiarEstadoUsuarioPeticion(usuario)
+    } else {
+      await cambiarEstadoANuevoUsuarioPeticion(usuario)
+    }
   }
 
   const obtenerUsuariosPeticion = async () => {
@@ -663,7 +708,9 @@ const Personal: NextPage = () => {
       setLoading(true)
       const respuesta = await sesionPeticion({
         url: `${Constantes.baseUrl}/usuarios/${usuario.id}/${
-          usuario.estado == 'ACTIVO' ? 'inactivacion' : 'activacion'
+          usuario.estado == EstadosUsuario.INACTIVO
+            ? 'activacion'
+            : 'inactivacion'
         }`,
         body: {
           configuracionAplicacion:
@@ -673,7 +720,9 @@ const Personal: NextPage = () => {
       })
       imprimir(`respuesta inactivar usuario: ${respuesta}`)
       Alerta({
-        mensaje: InterpreteMensajes(respuesta),
+        mensaje: `Se ${
+          usuario.estado == EstadosUsuario.INACTIVO ? 'activó' : 'inactivó'
+        } exitosamente el usuario`,
         variant: 'success',
       })
       await obtenerUsuariosPeticion()
@@ -727,21 +776,23 @@ const Personal: NextPage = () => {
     }
   }
 
-  const eliminarUsuarioNuevoPeticion = async (idUsuario: string) => {
+  const cambiarEstadoANuevoUsuarioPeticion = async (
+    usuario: UsuarioCRUDType
+  ) => {
     try {
       setLoading(true)
       const respuesta = await sesionPeticion({
-        url: `${Constantes.baseUrl}/usuarios/${idUsuario}/eliminacion`,
+        url: `${Constantes.baseUrl}/usuarios/${usuario.id}/activar-nuevo`,
         tipo: 'patch',
       })
-      imprimir(`usuario nuevo eliminado: ${respuesta}`)
+      imprimir(`respuesta activar usuario nuevo: ${respuesta}`)
       Alerta({
-        mensaje: InterpreteMensajes(respuesta),
+        mensaje: `Se activó exitosamente el usuario`,
         variant: 'success',
       })
       await obtenerUsuariosPeticion()
     } catch (e) {
-      imprimir(`Error al eliminar usuario nuevo`, e)
+      imprimir(`Error al activar usuario nuevo`, e)
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
     } finally {
       setLoading(false)
@@ -821,7 +872,11 @@ const Personal: NextPage = () => {
   const aceptarAlertaEstadoUsuario = async () => {
     setMostrarAlertaEstadoUsuario(false)
     if (usuarioEdicion) {
-      await cambiarEstadoUsuarioPeticion(usuarioEdicion)
+      if (valueTabPersonal === 0) {
+        await cambiarEstadoUsuarioPeticion(usuarioEdicion)
+      } else {
+        await cambiarEstadoANuevoUsuario(usuarioEdicion)
+      }
     }
     setUsuarioEdicion(null)
   }
@@ -846,24 +901,10 @@ const Personal: NextPage = () => {
     setUsuarioEdicion(null)
   }
 
-  const cancelarAlertaEliminarUsuarioNuevo = async () => {
-    setMostrarAlertaEliminarUsuarioNuevo(false)
-    await delay(500)
-    setUsuarioEdicion(null)
-  }
-
   const aceptarAlertaReenvioCorreo = async () => {
     setMostrarAlertaReenvioCorreo(false)
     if (usuarioEdicion) {
       await reenviarCorreoActivacionPeticion(usuarioEdicion)
-    }
-    setUsuarioEdicion(null)
-  }
-
-  const aceptarAlertaEliminarUsuarioNuevo = async () => {
-    setMostrarAlertaEliminarUsuarioNuevo(false)
-    if (usuarioEdicion) {
-      await eliminarUsuarioNuevoPeticion(usuarioEdicion.id)
     }
     setUsuarioEdicion(null)
   }
@@ -874,7 +915,8 @@ const Personal: NextPage = () => {
   }
 
   useEffect(() => {
-    if (rolUsuario?.idRol === Roles.RRHH) obtenerBiometricosPeticion()
+    if (rolUsuario?.rol === NombreRoles.RECURSOS_HUMANOS)
+      obtenerBiometricosPeticion()
     definirPermisos().finally()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [estaAutenticado])
@@ -884,7 +926,8 @@ const Personal: NextPage = () => {
       obtenerRolesPeticion()
       obtenerUsuariosPeticion()
 
-      if (rolUsuario?.idRol === Roles.RRHH) obtenerPermisosPeticion()
+      if (rolUsuario?.rol === NombreRoles.RECURSOS_HUMANOS)
+        obtenerPermisosPeticion()
     }
     if (valueTabPersonal === 0) {
       setColumnasTabla(columnasPersonalRegistrado)
@@ -953,19 +996,56 @@ const Personal: NextPage = () => {
 
       <AlertDialog
         isOpen={mostrarAlertaEstadoUsuario}
-        titulo={'Confirmar acción'}
-        texto={`¿Está seguro de ${
-          usuarioEdicion?.estado == 'ACTIVO' ? 'inactivar' : 'activar'
-        } a ${titleCase(usuarioEdicion?.persona.nombres ?? '')}  ${titleCase(
-          usuarioEdicion?.persona.primerApellido ?? ''
-        )} ${titleCase(usuarioEdicion?.persona.segundoApellido ?? '')}?`}
+        titulo={
+          valueTabPersonal === 0
+            ? 'Confirmar acción'
+            : usuarioEdicion?.estado === EstadosUsuario.INACTIVO
+            ? 'Activar usuario'
+            : 'Inactivar usuario no identificado'
+        }
+        texto={
+          valueTabPersonal === 0
+            ? `¿Está seguro de ${
+                usuarioEdicion?.estado == EstadosUsuario.ACTIVO
+                  ? 'inactivar'
+                  : 'activar'
+              } a ${LibreriaCadena.capitalizarTexto(
+                LibreriaCadena.concatenarElementos(
+                  [
+                    usuarioEdicion?.persona.nombres ?? '',
+                    usuarioEdicion?.persona.primerApellido ?? '',
+                    usuarioEdicion?.persona.segundoApellido ?? '',
+                  ],
+                  false
+                )
+              )}?`
+            : `¿Está seguro de ${
+                usuarioEdicion?.estado == EstadosUsuario.ACTIVO ||
+                usuarioEdicion?.estado == EstadosUsuario.NUEVO_USUARIO
+                  ? 'inactivar al usuario seleccionado, esto hará que el usuario no pueda ingresar al sistema CAPIBARA'
+                  : 'activar al usuario seleccionado, esto hará que se habilite el icono de editar para luego asignarle el rol correspondiente'
+              }?`
+        }
       >
         <Grid container justifyContent={'space-between'}>
-          <Button variant={'outlined'} onClick={cancelarAlertaEstadoUsuario}>
+          <Button
+            variant={'text'}
+            sx={{ boxShadow: 2 }}
+            onClick={cancelarAlertaEstadoUsuario}
+          >
             Cancelar
           </Button>
-          <Button variant={'contained'} onClick={aceptarAlertaEstadoUsuario}>
-            Aceptar
+          <Button
+            variant={'contained'}
+            sx={{ boxShadow: 2 }}
+            onClick={aceptarAlertaEstadoUsuario}
+          >
+            {`Si, ${
+              usuarioEdicion?.estado == EstadosUsuario.ACTIVO ||
+              usuarioEdicion?.estado === EstadosUsuario.NUEVO_USUARIO
+                ? 'inactivar'
+                : 'activar'
+            }`}
           </Button>
         </Grid>
       </AlertDialog>
@@ -979,13 +1059,15 @@ const Personal: NextPage = () => {
       >
         <Grid container justifyContent={'space-between'}>
           <Button
-            variant={'outlined'}
+            variant={'text'}
+            sx={{ boxShadow: 2 }}
             onClick={cancelarAlertaRestablecerUsuario}
           >
             Cancelar
           </Button>
           <Button
             variant={'contained'}
+            sx={{ boxShadow: 2 }}
             onClick={aceptarAlertaRestablecerUsuario}
           >
             Aceptar
@@ -1001,35 +1083,19 @@ const Personal: NextPage = () => {
         )} ${titleCase(usuarioEdicion?.persona.segundoApellido ?? '')}?`}
       >
         <Grid container justifyContent={'space-between'}>
-          <Button variant={'outlined'} onClick={cancelarAlertaReenvioCorreo}>
-            Cancelar
-          </Button>
-          <Button variant={'contained'} onClick={aceptarAlertaReenvioCorreo}>
-            Aceptar
-          </Button>
-        </Grid>
-      </AlertDialog>
-      <AlertDialog
-        isOpen={mostrarAlertaEliminarUsuarioNuevo}
-        titulo={'Confirmar acción'}
-        secondary={
-          'Si el usuario no está identificado como parte de una nueva incorporación hacia la entidad, puedes eliminar al mismo.'
-        }
-        texto={`¿Está seguro de eliminar al usuario?`}
-      >
-        <Grid container justifyContent={'space-between'}>
           <Button
-            variant={'outlined'}
-            onClick={cancelarAlertaEliminarUsuarioNuevo}
+            variant={'text'}
+            sx={{ boxShadow: 2 }}
+            onClick={cancelarAlertaReenvioCorreo}
           >
             Cancelar
           </Button>
           <Button
             variant={'contained'}
-            onClick={aceptarAlertaEliminarUsuarioNuevo}
-            color={'error'}
+            sx={{ boxShadow: 2 }}
+            onClick={aceptarAlertaReenvioCorreo}
           >
-            Si, eliminar
+            Aceptar
           </Button>
         </Grid>
       </AlertDialog>

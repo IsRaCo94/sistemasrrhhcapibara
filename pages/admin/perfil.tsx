@@ -129,7 +129,7 @@ const Perfil: NextPage = () => {
       <Grid container spacing={2}>
         <Grid item md={12}>
           <Typography variant="subtitle1" fontWeight={600}>
-            INFORMACIÓN LABORAL
+            Información laboral
           </Typography>
         </Grid>
         <Grid
@@ -245,7 +245,7 @@ const Perfil: NextPage = () => {
               ConfiguracionAplicacion.BASE && (
               <Box display={'flex'} flexDirection={'column'}>
                 <Typography variant="subtitle1" fontWeight={600}>
-                  CAMBIAR CREDENCIALES DE ACCESO
+                  Cambiar credenciales de acceso
                 </Typography>
                 <Button
                   size="large"
@@ -255,6 +255,7 @@ const Perfil: NextPage = () => {
                   color="primary"
                   variant="contained"
                   style={{ textTransform: 'none' }}
+                  sx={{ boxShadow: 2 }}
                 >
                   <Icono color={'inherit'}>vpn_key</Icono>
                   <Box width={'10px'} />
@@ -291,6 +292,7 @@ const Perfil: NextPage = () => {
       </Grid>
     )
   }
+
   return (
     <>
       <CustomDialog
@@ -316,6 +318,7 @@ const Perfil: NextPage = () => {
         <Box height={'20px'} />
         <Card
           sx={{
+            boxShadow: 2,
             borderRadius: '14px',
             padding: { xs: '16px', sm: '20px', md: '24px' },
           }}
@@ -397,7 +400,7 @@ const Perfil: NextPage = () => {
                   <Grid container display={'flex'} spacing={1}>
                     <Grid item xs={12} sm={12} md={12}>
                       <Typography variant="subtitle1" fontWeight={600}>
-                        INFORMACIÓN PERSONAL
+                        Información personal
                       </Typography>
                     </Grid>
                     <Grid item xs={6} md={6}>
@@ -480,7 +483,7 @@ const Perfil: NextPage = () => {
                   <Grid container spacing={1}>
                     <Grid item xs={12} sm={12} md={12}>
                       <Typography variant="subtitle1" fontWeight={600}>
-                        INFORMACIÓN ADICIONAL
+                        Información adicional
                       </Typography>
                     </Grid>
                     <Grid item xs={6} md={6}>

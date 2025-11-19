@@ -10,7 +10,7 @@ import { delay, InterpreteMensajes } from '../../../../common/utils'
 import {
   ConfiguracionAplicacion,
   Constantes,
-  minimoDeAñosDeRegistroDeUsuario,
+  minimoDeAniosDeRegistroDeUsuario,
   Roles,
 } from '../../../../config'
 import {
@@ -66,7 +66,7 @@ export const VistaModalStepUsuario = ({
 }: ModalUsuarioType) => {
   const [loadingModal, setLoadingModal] = useState<boolean>(false)
   const [datosVerificados] = useState<boolean>(usuario ? true : false)
-  const [tamañoMaximoFoto, setTamañoMaximoFoto] = useState<number>(1)
+  const [tamanioMaximoFoto, setTamanioMaximoFoto] = useState<number>(1)
   const { Alerta } = useAlerts()
   const { sesionPeticion } = useSession()
   const rolesUsuario = usuario?.usuarioRol ?? []
@@ -206,19 +206,19 @@ export const VistaModalStepUsuario = ({
       }
     })
   const obtenerFechaMAximaDeNacimiento = () => {
-    return LibreriaFechas.reducirAñosAlaFechaActual(
-      minimoDeAñosDeRegistroDeUsuario
+    return LibreriaFechas.reducirAniosAlaFechaActual(
+      minimoDeAniosDeRegistroDeUsuario
     )
   }
 
-  const obtenerTamañoImagen = async () => {
+  const obtenerTamanioImagen = async () => {
     try {
       const respuesta = await sesionPeticion({
         url: `${Constantes.baseUrl}/parametros/adjuntos`,
         params: { imagen: true },
       })
       if (respuesta.MAX_MB_CADA_IMAGEN) {
-        setTamañoMaximoFoto(Number(respuesta.MAX_MB_CADA_IMAGEN))
+        setTamanioMaximoFoto(Number(respuesta.MAX_MB_CADA_IMAGEN))
       }
     } catch (e) {
       imprimir(`Error al obtener los grupos`, e)
@@ -234,7 +234,7 @@ export const VistaModalStepUsuario = ({
     }
   }
   useEffect(() => {
-    obtenerTamañoImagen().finally()
+    obtenerTamanioImagen().finally()
     const documento = usuario?.persona.nroDocumento
     if (documento) {
       const [numero, complemento] = documento.split('-')
@@ -358,7 +358,7 @@ export const VistaModalStepUsuario = ({
                     control={control}
                     label={'Foto de perfil'}
                     sxStyles={{ width: '135px', height: '135px' }}
-                    tamañoMaximo={tamañoMaximoFoto}
+                    tamanioMaximo={tamanioMaximoFoto}
                     TiposPemitidos={['image/jpeg', 'image/png']}
                   />
                 </Box>
@@ -542,13 +542,14 @@ export const VistaModalStepUsuario = ({
       </DialogContent>
       <CustomDialogActions>
         <Button
-          variant={'outlined'}
+          variant={'text'}
+          sx={{ boxShadow: 2 }}
           disabled={loadingModal}
           onClick={accionCancelar}
         >
           Cancelar
         </Button>
-        <Button variant={'contained'} type={'submit'}>
+        <Button variant={'contained'} sx={{ boxShadow: 2 }} type={'submit'}>
           Guardar
         </Button>
       </CustomDialogActions>

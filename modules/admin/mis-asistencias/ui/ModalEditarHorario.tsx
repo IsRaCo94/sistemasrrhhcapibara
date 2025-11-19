@@ -207,11 +207,7 @@ export const ModalEditarHorario = ({
     <>
       <form onSubmit={handleSubmit(guardarActualizarDesignacion)}>
         <DialogContent>
-          <Grid
-            container
-            spacing={2}
-            justifyContent="space-between"
-          >
+          <Grid container spacing={2} justifyContent="space-between">
             <Grid item xs={12} md={6}>
               <Typography variant="subtitle2" color="text.secondary">
                 Funcionario

@@ -32,7 +32,6 @@ const EditarPermisoUsuario: NextPage = () => {
   const { sesionPeticion } = useSession()
   const { Alerta } = useAlerts()
   const router = useRouter()
-
   const { idPermiso } = router.query
 
   const obtenerPermiso = async () => {

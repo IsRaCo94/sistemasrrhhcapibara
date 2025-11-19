@@ -22,7 +22,6 @@ export const ItemGestion = ({ gestion }: CardGestionType) => {
     { campo: 'acciones', nombre: 'Acciones' },
   ])
 
-
   const contenidoTabla: Array<Array<ReactNode>> = gestion.versiones.map(
     (version) => [
       <Typography

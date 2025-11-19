@@ -148,8 +148,7 @@ const FechaCortes: NextPage = () => {
 
   const agregarFechaCorteModal = () => {
     setTipoAccion(AccionType.CREATE)
-    const lastIndexGestion = gestiones.length - 1
-    const sigGestion = gestiones[lastIndexGestion]
+    const sigGestion = gestiones[0]
     if (sigGestion) setPeriodosDeCorteEditarVer(sigGestion.gestion + 1)
     else setPeriodosDeCorteEditarVer(LibreriaFechas.obtenerFechaActual().year())
     setModalFechaCorte(true)

@@ -42,6 +42,7 @@ type FormDatePickerProps<T extends FieldValues> = {
   onChange?: StandardInputProps['onChange']
   helper?: string
   inputLabel?: boolean
+  defaultMes?: Dayjs
 }
 
 export const FormInputDate = <T extends FieldValues>({
@@ -61,6 +62,7 @@ export const FormInputDate = <T extends FieldValues>({
   onChange,
   helper,
   inputLabel = true,
+  defaultMes,
 }: FormDatePickerProps<T>) => {
   const isWeekend = (date: Dayjs) => {
     const day = date.day()
@@ -107,6 +109,7 @@ export const FormInputDate = <T extends FieldValues>({
               inputFormat={format}
               disabled={disabled}
               shouldDisableDate={isWeekend}
+              defaultCalendarMonth={defaultMes}
               renderInput={(params) => (
                 <>
                   <TextField

@@ -42,6 +42,10 @@ import { FullScreenLoading } from '@/common/components/ui/FullScreenLoading'
 import EventNoteIcon from '@mui/icons-material/EventNote'
 import AttachFileIcon from '@mui/icons-material/AttachFile'
 import ListAltIcon from '@mui/icons-material/ListAlt'
+import {
+  obtenerNombreTurnoHorario,
+  verificarCamposParaMostrar,
+} from '../utils/utilidades'
 export interface DetallePermisoType {
   isOpen: boolean
   title?: string
@@ -227,8 +231,14 @@ export const ModalDetalleAprobacion = ({
           <TableHead>
             <TableRow>
               <TableCell>Fecha</TableCell>
-              <TableCell>Hora inicio</TableCell>
-              <TableCell>Hora fin</TableCell>
+              {!verificarCamposParaMostrar(permiso) ? (
+                <>
+                  <TableCell>Hora inicio</TableCell>
+                  <TableCell>Hora fin</TableCell>
+                </>
+              ) : (
+                <TableCell>Horario</TableCell>
+              )}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -245,16 +255,26 @@ export const ModalDetalleAprobacion = ({
                       />
                     </Grid>
                   </TableCell>
-                  <TableCell>
-                    <Typography variant="subtitle2">
-                      {permiso?.horaInicio?.toString() ?? '-'}
-                    </Typography>
-                  </TableCell>
-                  <TableCell>
-                    <Typography variant="subtitle2">
-                      {permiso?.horaFin?.toString() ?? '-'}
-                    </Typography>
-                  </TableCell>
+                  {!verificarCamposParaMostrar(permiso) ? (
+                    <>
+                      <TableCell>
+                        <Typography variant="subtitle2">
+                          {permiso?.horaInicio?.toString() ?? '-'}
+                        </Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Typography variant="subtitle2">
+                          {permiso?.horaFin?.toString() ?? '-'}
+                        </Typography>
+                      </TableCell>
+                    </>
+                  ) : (
+                    <TableCell>
+                      <Typography variant="subtitle2">
+                        {obtenerNombreTurnoHorario(permiso?.turnoPeriodo)}
+                      </Typography>
+                    </TableCell>
+                  )}
                 </TableRow>
               )}
             {(!estadoAprobado ||
@@ -273,16 +293,28 @@ export const ModalDetalleAprobacion = ({
                           ) ?? '-'}
                         </Typography>
                       </TableCell>
-                      <TableCell>
-                        <Typography variant="subtitle2">
-                          {horaDinamica?.horaInicio?.toString() ?? '-'}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Typography variant="subtitle2">
-                          {horaDinamica?.horaFin?.toString() ?? '-'}
-                        </Typography>
-                      </TableCell>
+                      {!verificarCamposParaMostrar(permiso) ? (
+                        <>
+                          <TableCell>
+                            <Typography variant="subtitle2">
+                              {horaDinamica?.horaInicio?.toString() ?? '-'}
+                            </Typography>
+                          </TableCell>
+                          <TableCell>
+                            <Typography variant="subtitle2">
+                              {horaDinamica?.horaFin?.toString() ?? '-'}
+                            </Typography>
+                          </TableCell>
+                        </>
+                      ) : (
+                        <TableCell>
+                          <Typography variant="subtitle2">
+                            {obtenerNombreTurnoHorario(
+                              horaDinamica?.turnoPeriodo
+                            )}
+                          </Typography>
+                        </TableCell>
+                      )}
                     </TableRow>
                   ))}
                 </>
@@ -299,14 +331,27 @@ export const ModalDetalleAprobacion = ({
                         )}`}
                       </Typography>
                     </TableCell>
-                    <TableCell>
-                      <Typography variant="subtitle2">
-                        {f.horaInicio}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="subtitle2">{f.horaFin}</Typography>
-                    </TableCell>
+
+                    {!verificarCamposParaMostrar(permiso) ? (
+                      <>
+                        <TableCell>
+                          <Typography variant="subtitle2">
+                            {f.horaInicio}
+                          </Typography>
+                        </TableCell>
+                        <TableCell>
+                          <Typography variant="subtitle2">
+                            {f.horaFin}
+                          </Typography>
+                        </TableCell>
+                      </>
+                    ) : (
+                      <TableCell>
+                        <Typography variant="subtitle2">
+                          {obtenerNombreTurnoHorario(f.turnoPeriodo)}
+                        </Typography>
+                      </TableCell>
+                    )}
                   </TableRow>
                 )
               })}
@@ -887,25 +932,35 @@ export const ModalDetalleAprobacion = ({
                 <DetalleAprobacionDialog />
               </DialogContent>
               <CustomDialogActions>
-                <Button variant={'outlined'} onClick={accionCancelar}>
+                <Button
+                  variant={'text'}
+                  sx={{ boxShadow: 2 }}
+                  onClick={accionCancelar}
+                >
                   Cancelar
                 </Button>
-                {permiso?.estado === EstadoPermisos.APROBADO && (
+                {
                   <>
                     <Grid display={'flex'} gap={2}></Grid>
                     <Button
                       variant={'contained'}
                       color={'secondary'}
-                      sx={{ marginRight: 1 }}
+                      sx={{ marginRight: 1, boxShadow: 2 }}
                       onClick={abrirNoCumple}
+                      disabled={permiso?.estado === EstadoPermisos.CUMPLE}
                     >
                       No cumple
                     </Button>
-                    <Button variant={'contained'} onClick={abrirCumple}>
+                    <Button
+                      sx={{ boxShadow: 2 }}
+                      variant={'contained'}
+                      onClick={abrirCumple}
+                      disabled={permiso?.estado === EstadoPermisos.CUMPLE}
+                    >
                       Cumple
                     </Button>
                   </>
-                )}
+                }
               </CustomDialogActions>
             </>
           ) : (

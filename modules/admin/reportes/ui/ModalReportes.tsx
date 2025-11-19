@@ -8,10 +8,10 @@ import {
   GruposParametricas,
   TODOS_OPTION_TYPE,
   TipoCorte,
+  TipoPeriodoCierreAsistencia,
 } from '../../../../config'
 import {
   Alert,
-  AlertTitle,
   Box,
   Button,
   Card,
@@ -19,6 +19,7 @@ import {
   DialogContent,
   FormControl,
   FormControlLabel,
+  FormHelperText,
   FormLabel,
   Grid,
   Radio,
@@ -51,6 +52,8 @@ import { FormInputAutocompleteMultiCheck } from '../../../../common/components/u
 import { FechaCorteEstado } from '../../fechaCorte/types/fechaCortesCRUDTypes'
 import { UsuarioCRUDType } from '../../permisos/types/usuarioCRUDType'
 import BotonDescargarReporte from './BotonDescargarReporte'
+import FormInputFileVerificacion from '@/common/components/ui/form/FormInputFileVerificacion'
+import { ParametroArchivoType } from '../../parametros/types/parametrosCRUDTypes'
 export interface ModalReporteType {
   lectura?: boolean
   fechaCorte: FechaCorteType
@@ -58,6 +61,7 @@ export interface ModalReporteType {
   idFechaCorte?: string | null
   accionCorrecta: () => void
   accionCancelar: () => void
+  registrarReporte?: boolean
 }
 
 export const VistaModalReporte = ({
@@ -66,44 +70,14 @@ export const VistaModalReporte = ({
   reporte,
   accionCorrecta,
   accionCancelar,
+  registrarReporte,
 }: ModalReporteType) => {
   const { Alerta } = useAlerts()
 
-  const { sesionPeticion } = useSession()
-  const { handleSubmit, control, setValue, getValues, watch, reset } =
-    useForm<CrearEditarReporteCRUDType>({
-      defaultValues: {
-        id: fechaCorte?.id,
-        gestion: fechaCorte?.gestion,
-        mes: fechaCorte?.mes,
-        fechaInicial: fechaCorte?.fechaInicial,
-        fechaFinal: fechaCorte?.fechaFinal,
-        idsFuncionarios: [TODOS_OPTION_TYPE.value],
-      },
-    })
-
-  const [loadingModal, setLoadingModal] = useState<boolean>(false)
-  const [pdfBase, setPdfBase] = useState(null)
-  const [filtroRangoInicio, setFiltroRangoInicio] = useState<string>(
-    fechaCorte?.fechaInicial
-  )
-  const [filtroRangoFin, setFiltroRangoFin] = useState<string>(
-    fechaCorte?.fechaFinal
-  )
-  const [idPeriodo, setIdPeriodo] = useState<string>(fechaCorte?.mes)
-  const [archivoRecuperado, setArchivoRecuperado] = useState<ArchivoType>()
-
-  const [usuariosAprobaron, setUsuariosAprobaron] = useState<Array<any>>([])
-
-  const [modalAlerta, setModalAlerta] = useState<boolean>(false)
-
-  const [botonPrevisualizar, setBotonPrevisualizar] = useState<boolean>(false)
-  const [botonGuardar, setBotonGuardar] = useState<boolean>(false)
-
-  const [rangoPeriodo, setRangoPeriodo] = useState<boolean>(true)
-  const [tipoDescarga, setTipoDescarga] = useState<string | undefined>(
-    undefined
-  )
+  const [
+    nombreTipoFuncionarioSeleccionado,
+    setNombreTipoFuncionarioSeleccionado,
+  ] = useState<string | null>(TipoPeriodoCierreAsistencia.ITEM)
 
   const {
     data: opcionesGrupo = [],
@@ -120,8 +94,145 @@ export const VistaModalReporte = ({
   } = useFetch<PeriodoType[]>({
     url: `/fechas-cortes/periodos?tipo=${TipoCorte.ASISTENCIA}&estados=${[
       FechaCorteEstado.CLOSED,
-    ]}  `,
+    ]}&tipoAsignacion=${nombreTipoFuncionarioSeleccionado}`,
   })
+
+  const { sesionPeticion } = useSession()
+  const {
+    handleSubmit,
+    control,
+    setValue,
+    getValues,
+    watch,
+    reset,
+    formState: { errors },
+  } = useForm<CrearEditarReporteCRUDType>({
+    defaultValues: {
+      id: fechaCorte?.id,
+      gestion: fechaCorte?.gestion,
+      mes: fechaCorte?.mes,
+      fechaInicial: fechaCorte?.fechaInicial,
+      fechaFinal: fechaCorte?.fechaFinal,
+      idsFuncionarios: [TODOS_OPTION_TYPE.value],
+      adjunto: undefined,
+      tipoFuncionario: opcionesGrupo?.[0]?.id ?? undefined,
+    },
+  })
+  const tipoFuncionarioSeleccionado = watch('tipoFuncionario')
+
+  const [loadingModal, setLoadingModal] = useState<boolean>(false)
+  const [pdfBase, setPdfBase] = useState(null)
+  const [filtroRangoInicio, setFiltroRangoInicio] = useState<string>(
+    fechaCorte?.fechaInicial
+  )
+  const [filtroRangoFin, setFiltroRangoFin] = useState<string>(
+    fechaCorte?.fechaFinal
+  )
+  const [idPeriodo, setIdPeriodo] = useState<string>(fechaCorte?.mes)
+  const [archivoRecuperado, setArchivoRecuperado] = useState<ArchivoType>()
+
+  const [usuariosAprobaron, setUsuariosAprobaron] = useState<Array<any>>([])
+
+  const [modalAlerta, setModalAlerta] = useState<boolean>(false)
+
+  const [modalGuardar, setModalGuardar] = useState<boolean>(false)
+
+  const [botonPrevisualizar, setBotonPrevisualizar] = useState<boolean>(false)
+  const [botonGuardar, setBotonGuardar] = useState<boolean>(false)
+
+  const [rangoPeriodo, setRangoPeriodo] = useState<boolean>(true)
+  const [tipoDescarga, setTipoDescarga] = useState<string | undefined>(
+    undefined
+  )
+
+  const [configuracionArchivo, setConfiguracionArchivo] =
+    useState<ParametroArchivoType>()
+
+  const [accionFormulario, setAccionFormulario] = useState<
+    'previsualizar' | 'guardar' | 'ciudadania' | null
+  >(null)
+
+  const onSubmit = () => {
+    if (accionFormulario === 'previsualizar') {
+      previsualizarReporte()
+    }
+
+    if (accionFormulario === 'guardar') {
+      setModalGuardar(true)
+    }
+
+    if (accionFormulario === 'ciudadania') {
+      setModalAlerta(true)
+    }
+  }
+
+  const obtenerCantidadTamanoArchivo = async () => {
+    try {
+      const respuesta = await sesionPeticion({
+        url: `${Constantes.baseUrl}/parametros/adjuntos`,
+      })
+      setConfiguracionArchivo(respuesta)
+    } catch (e) {
+      imprimir(`Error al obtener los grupos`, e)
+      Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
+    }
+  }
+  const cancelar = () => {
+    accionCancelar()
+  }
+
+  useEffect(() => {
+    obtenerCantidadTamanoArchivo()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const verificacionPeticion = async (files: FileList) => {
+    if (!files) {
+      return {
+        firma: false,
+        firmadores: [],
+      }
+    }
+    try {
+      const formVerificacion = new FormData()
+      formVerificacion.append('adjunto', files[0])
+      const response = await sesionPeticion({
+        url: `${Constantes.baseUrl}/documentos/verificar-firma`,
+        tipo: 'POST',
+        body: formVerificacion,
+      })
+      if (response.datos.firma) {
+        Alerta({
+          mensaje: 'El documento se adjunto exitosamente.',
+          variant: 'success',
+        })
+      } else {
+        Alerta({
+          mensaje:
+            'El documento adjunto no está firmado digitalmente por usted.',
+          variant: 'error',
+        })
+      }
+      return {
+        firma: response.datos.firma,
+        firmadores: response.datos.firmadores,
+      }
+    } catch (error: any) {
+      const traducirMensajes = {
+        'File too large': 'Archivo demasiado grande',
+        'Too many files': 'Demasiados archivos',
+      }
+      error.mensaje =
+        traducirMensajes[error.mensaje as keyof typeof traducirMensajes] ||
+        error.mensaje
+      imprimir(`Error al verificar firma de documento`, error)
+      Alerta({ mensaje: `${InterpreteMensajes(error)}`, variant: 'error' })
+      return {
+        firma: false,
+        firmadores: [],
+      }
+    }
+  }
 
   const [existeDocumento, setExisteDocumento] = useState<boolean>(true)
   const ContenidoCardFilePreview = ({
@@ -244,7 +355,7 @@ export const VistaModalReporte = ({
       setExisteDocumento(false)
     }
   }
-  const guardarReporte = async () => {
+  const guardarReporteGenerado = async () => {
     if (!filtroRangoFin) {
       Alerta({
         mensaje: `Seleccionar mes de cierre`,
@@ -272,7 +383,7 @@ export const VistaModalReporte = ({
                       LibreriaFechas.formatearYYYYMMDD(filtroRangoFin),
                   }),
               tipoFuncionario: [getValues('tipoFuncionario')],
-              usuarios: ['-1'],
+              usuarios: getValues('idsFuncionarios'),
               tipoArchivo: tipoDescarga,
             },
           },
@@ -295,13 +406,76 @@ export const VistaModalReporte = ({
     }
   }
 
+  const obtenerDatosDeFormularioParaRegistro = () => {
+    const data = getValues()
+    const form = new FormData()
+
+    if (data.adjunto && data.adjunto.length > 0) {
+      form.append('idFechaCorte', `${data.mes}`)
+      form.append('fechaDesde', `${filtroRangoInicio}`)
+      form.append('fechaHasta', `${filtroRangoFin}`)
+      form.append('tipoFuncionario', `${data.tipoFuncionario}`)
+      form.append('archivo', data.adjunto[0])
+      form.append('tipoReporte', TipoCorte.ASISTENCIA)
+    }
+    return form
+  }
+
+  const guardarYAprobarReporteRegistrado = async () => {
+    try {
+      const form = obtenerDatosDeFormularioParaRegistro()
+      const reporteGuardado = await sesionPeticion({
+        url: `${Constantes.baseUrl}/reporte/guardar-consolidado`,
+        tipo: 'POST',
+        body: form,
+      })
+
+      const resultado = await sesionPeticion({
+        url: `${Constantes.baseUrl}/documentos/aprobarCD/${reporteGuardado?.datos.nombre}`,
+        tipo: 'POST',
+      })
+
+      imprimir('Solicitando aprobacion', resultado)
+      const a = document.createElement('a')
+      a.href = resultado.datos.link
+      a.click()
+    } catch (error) {
+      imprimir(`Error al guardar y aprobar datos de reporte`, error)
+      Alerta({ mensaje: `${InterpreteMensajes(error)}`, variant: 'error' })
+    } finally {
+      setLoadingModal(false)
+      setModalGuardar(false)
+      accionCancelar()
+    }
+  }
+
+  const guardarReporteRegistrado = async () => {
+    const form = obtenerDatosDeFormularioParaRegistro()
+    try {
+      await sesionPeticion({
+        url: `${Constantes.baseUrl}/reporte/guardar-consolidado`,
+        tipo: 'POST',
+        body: form,
+      })
+      Alerta({
+        mensaje: `Registro guardado exitosamente`,
+        variant: 'success',
+      })
+      accionCorrecta()
+      setLoadingModal(false)
+    } catch (error) {
+      imprimir(`Error al guardar datos de reporte`, error)
+      Alerta({ mensaje: `${InterpreteMensajes(error)}`, variant: 'error' })
+    }
+  }
+
   const cerrarReporte = async (
     fechaCorte: FechaCorteType,
     reporte: DocumentoReporteType
   ) => {
     try {
       setLoadingModal(true)
-      const resultado = await sesionPeticion({
+      const respuesta = await sesionPeticion({
         url: `${Constantes.baseUrl}/reporte/cerrar`,
         tipo: 'patch',
         body: {
@@ -317,10 +491,20 @@ export const VistaModalReporte = ({
           tipoCorte: TipoCorte.ASISTENCIA,
         },
       })
-      imprimir('Solicitando aprobacion', resultado)
-      const a = document.createElement('a')
-      a.href = resultado.datos.link
-      a.click()
+      if (respuesta.datos?.link) {
+        imprimir('Solicitando aprobacion')
+        const a = document.createElement('a')
+        a.href = respuesta.datos.link
+        a.click()
+      } else {
+        imprimir('Exito al cerrar el reporte')
+        Alerta({
+          mensaje: `El reporte se cerró exitosamente`,
+          variant: 'success',
+        })
+        accionCorrecta()
+        setLoadingModal(false)
+      }
     } catch (error) {
       imprimir('Error al cerrar el reporte', error)
       Alerta({
@@ -441,6 +625,33 @@ export const VistaModalReporte = ({
     URL.revokeObjectURL(downloadLink.href)
     downloadLink.remove()
   }
+
+  const deshabililitarOpcionesSiMarcaTodos = (selectedValues: string[]) => {
+    if (selectedValues.includes(TODOS_OPTION_TYPE.value)) {
+      setValue('idsFuncionarios', [TODOS_OPTION_TYPE.value])
+    } else {
+      const sinTodos = selectedValues.filter(
+        (id) => id !== TODOS_OPTION_TYPE.value
+      )
+      setValue('idsFuncionarios', sinTodos)
+    }
+  }
+
+  useEffect(() => {
+    if (tipoFuncionarioSeleccionado && opcionesGrupo?.length) {
+      const seleccionado = opcionesGrupo.find(
+        (op) => op.id === tipoFuncionarioSeleccionado
+      )
+      setNombreTipoFuncionarioSeleccionado(seleccionado?.codigo || null)
+      setValue('mes', '')
+      setFiltroRangoInicio('')
+      setFiltroRangoFin('')
+      setValue('fechaInicial', '')
+      setValue('fechaFinal', '')
+      setBotonPrevisualizar(false)
+      setBotonGuardar(false)
+    }
+  }, [tipoFuncionarioSeleccionado, opcionesGrupo])
 
   useEffect(() => {
     if (estadoSolicitado || estadoAprobado) {
@@ -588,193 +799,137 @@ export const VistaModalReporte = ({
     <>
       <AlertDialog
         isOpen={modalAlerta}
-        titulo={`${
-          estadoCreado || estadoCerrado ? 'Confirmar Acción' : 'Ver Reporte'
-        }`}
-        texto={`¿Está seguro de ${estadoCreado ? 'cerrar' : 'ver'} el reporte ${
-          fechaCorte?.gestion
-        }/${LibreriaCadena.formatearTextoMayusculas(
-          LibreriaFechas.obtenerNombreMesPorNumero(Number(fechaCorte?.mes))
-        )}? ${
-          estadoCreado ? 'Tendra que aprobar con ciudadania Digital.' : ''
+        titulo={`Confirmar acción`}
+        texto={`¿Está seguro de cerrar el reporte${
+          !registrarReporte
+            ? ` ${
+                fechaCorte?.gestion
+              }/${LibreriaCadena.formatearTextoMayusculas(
+                LibreriaFechas.obtenerNombreMesPorNumero(
+                  Number(fechaCorte?.mes)
+                )
+              )}`
+            : ``
+        }? ${
+          ConfiguracionAplicacion.CIUDADANIA ===
+          Constantes.configuracionAplicacion
+            ? 'Este también se aprobará con Ciudadania Digital'
+            : ''
         }`}
       >
         <Grid container justifyContent={'space-between'}>
-          <Button onClick={() => setModalAlerta(false)}>Cancelar</Button>
           <Button
+            onClick={() => setModalAlerta(false)}
+            variant={'text'}
+            sx={{ boxShadow: 2 }}
+          >
+            No
+          </Button>
+          <Button
+            variant={'contained'}
+            sx={{ boxShadow: 2 }}
             onClick={() =>
-              estadoCreado
+              registrarReporte
+                ? guardarYAprobarReporteRegistrado()
+                : estadoCreado
                 ? cerrarReportes()
                 : setModalAlerta(false)
             }
           >
-            Confirmar
+            Si, cerrar
           </Button>
         </Grid>
       </AlertDialog>
-      <form onSubmit={handleSubmit(previsualizarReporte)}>
+      <AlertDialog
+        isOpen={modalGuardar}
+        titulo={`Confirmar acción`}
+        texto={`¿Está seguro de guardar el reporte emitido, considerando que luego de  
+      guardar deberá realizar la aprobación con Ciudadanía Digital?`}
+      >
+        <Grid container justifyContent={'space-between'}>
+          <Button
+            sx={{ boxShadow: 2 }}
+            variant={'text'}
+            onClick={() => setModalGuardar(false)}
+          >
+            No
+          </Button>
+          <Button
+            sx={{ boxShadow: 2 }}
+            variant={'contained'}
+            onClick={() =>
+              registrarReporte
+                ? guardarReporteRegistrado()
+                : guardarReporteGenerado()
+            }
+          >
+            Sí, guardar
+          </Button>
+        </Grid>
+      </AlertDialog>
+      <form onSubmit={handleSubmit(onSubmit)}>
         <DialogContent>
           <Grid container direction={'column'} justifyContent="space-evenly">
-            {estadoCerrado && (
-              <Grid>
-                <Alert severity="info">
-                  <AlertTitle>Este reporte fue cerrado.</AlertTitle>
-                  <Box display={'flex'}>
-                    <Typography variant="body1" sx={{ ml: 1 }}>
-                      <strong>Periodo:</strong> {fechaCorte.gestion}/
-                      {LibreriaCadena.formatearTextoMayusculas(
-                        LibreriaFechas.obtenerNombreMesPorNumero(
-                          Number(fechaCorte.mes)
-                        )
-                      )}
-                    </Typography>
-                    <Typography sx={{ ml: 1 }}>
-                      <strong>Cerrado:</strong>{' '}
-                      {LibreriaFechas.formatearDDMMYYYYHHmm(
-                        reporte.fechaModificacion
-                      )}
-                    </Typography>
-                    <Typography sx={{ ml: 1 }}>
-                      <strong>Estado:</strong> {reporte?.estado}
-                    </Typography>
-                    <Typography sx={{ ml: 1 }}>
-                      <strong>Tipo Funcionario:</strong> {reporte?.tipoReporte}
-                    </Typography>
-                  </Box>{' '}
-                </Alert>
-              </Grid>
-            )}
-            {estadoSolicitado && (
-              <Grid>
-                <Alert severity="info">
-                  <AlertTitle>
-                    Este reporte fue solicitado para aprobación con ciudadania
-                    digital.
-                  </AlertTitle>
-                  <Box display={'flex'}>
-                    <Typography variant="body1" sx={{ ml: 1 }}>
-                      <strong>Periodo:</strong> {fechaCorte.gestion}/
-                      {LibreriaCadena.formatearTextoMayusculas(
-                        LibreriaFechas.obtenerNombreMesPorNumero(
-                          Number(fechaCorte.mes)
-                        )
-                      )}
-                    </Typography>
-                    <Typography sx={{ ml: 1 }}>
-                      <strong>Solicitado:</strong>{' '}
-                      {LibreriaFechas.formatearDDMMYYYYHHmm(
-                        reporte.fechaModificacion
-                      )}
-                    </Typography>
-                    <Typography sx={{ ml: 1 }}>
-                      <strong>Estado:</strong> {reporte?.estado}
-                    </Typography>
-                    <Typography sx={{ ml: 1 }}>
-                      <strong>Tipo Funcionario:</strong> {reporte?.tipoReporte}
-                    </Typography>
-                  </Box>{' '}
-                </Alert>
-              </Grid>
-            )}
-            {estadoAprobado && (
-              <Grid>
-                <Alert severity="info">
-                  <AlertTitle>Este reporte fue aprobado.</AlertTitle>
-                  <Box display={'flex'}>
-                    <Typography variant="body1" sx={{ ml: 1 }}>
-                      <strong>Periodo:</strong> {fechaCorte.gestion}/
-                      {LibreriaCadena.formatearTextoMayusculas(
-                        LibreriaFechas.obtenerNombreMesPorNumero(
-                          Number(fechaCorte.mes)
-                        )
-                      )}
-                    </Typography>
-                    <Typography sx={{ ml: 1 }}>
-                      <strong>Aprobado:</strong>{' '}
-                      {LibreriaFechas.formatearDDMMYYYYHHmm(
-                        reporte.fechaModificacion
-                      )}
-                    </Typography>
-                    <Typography sx={{ ml: 1 }}>
-                      <strong>Estado:</strong> {reporte?.estado}
-                    </Typography>
-                    <Typography sx={{ ml: 1 }}>
-                      <strong>Tipo Funcionario:</strong> {reporte?.tipoReporte}
-                    </Typography>
-                  </Box>{' '}
-                </Alert>
-              </Grid>
-            )}
-            {estadoCreado && (
-              <Grid>
-                <Alert severity="info">
-                  <AlertTitle>Este reporte fue guardado.</AlertTitle>
-                  <Box display={'flex'}>
-                    <Typography variant="body1" sx={{ ml: 1 }}>
-                      <strong>Periodo:</strong> {fechaCorte.gestion}/
-                      {LibreriaCadena.formatearTextoMayusculas(
-                        LibreriaFechas.obtenerNombreMesPorNumero(
-                          Number(fechaCorte.mes)
-                        )
-                      )}
-                    </Typography>
-                    <Typography sx={{ ml: 1 }}>
-                      <strong>Guardado:</strong>{' '}
-                      {LibreriaFechas.formatearDDMMYYYYHHmm(
-                        reporte.fechaCreacion
-                      )}
-                    </Typography>
-                    <Typography sx={{ ml: 1 }}>
-                      <strong>Estado:</strong> {reporte?.estado}
-                    </Typography>
-                    <Typography sx={{ ml: 1 }}>
-                      <strong>Tipo Funcionario:</strong> {reporte?.tipoReporte}
-                    </Typography>
-                  </Box>{' '}
-                </Alert>
-              </Grid>
-            )}
             {!estadosCerradoAprobado && (
               <>
-                <FormControl>
-                  <FormLabel id="grupo-botones-rango">
-                    <Typography
-                      variant={'subtitle2'}
-                      sx={{
-                        fontWeight: 'fontWeightMedium',
-                        color: 'text.primary',
+                {!registrarReporte && (
+                  <FormControl>
+                    <FormLabel id="grupo-botones-rango">
+                      <Typography
+                        variant={'subtitle2'}
+                        sx={{
+                          fontWeight: 'fontWeightMedium',
+                          color: 'text.primary',
+                        }}
+                      >
+                        Rango
+                      </Typography>
+                    </FormLabel>
+                    <RadioGroup
+                      row
+                      defaultValue={'periodo'}
+                      onChange={(event) => {
+                        tipoRango(event.target.value)
+                        setValue('mes', '')
                       }}
+                      name="grupo"
                     >
-                      Rango
-                    </Typography>
-                  </FormLabel>
-                  <RadioGroup
-                    row
-                    defaultValue={'periodo'}
-                    onChange={(event) => {
-                      tipoRango(event.target.value)
-                      setValue('mes', '')
-                    }}
-                    name="grupo"
-                  >
-                    <FormControlLabel
-                      value="periodo"
-                      control={<Radio />}
-                      label="Por periodo"
-                    />
-                    <FormControlLabel
-                      value="fechas"
-                      control={<Radio />}
-                      label="Por fechas"
-                    />
-                  </RadioGroup>
-                </FormControl>
+                      <FormControlLabel
+                        value="periodo"
+                        control={<Radio />}
+                        label="Por periodo"
+                      />
+                      <FormControlLabel
+                        value="fechas"
+                        control={<Radio />}
+                        label="Por fechas"
+                      />
+                    </RadioGroup>
+                  </FormControl>
+                )}
                 <Box height={'10px'} />
                 <Grid
                   container
                   direction="row"
                   spacing={{ xs: 2, sm: 1, md: 2 }}
                 >
+                  <Grid item xs={12} sm={12} md={6}>
+                    <FormInputDropdown
+                      control={control}
+                      name="tipoFuncionario"
+                      label="Tipo funcionario"
+                      id="tipoFuncionario"
+                      disabled={loadingOpciones}
+                      options={opcionesGrupo?.map((opcionGrupo) => ({
+                        label: opcionGrupo.nombre,
+                        key: opcionGrupo.id,
+                        value: opcionGrupo.id,
+                      }))}
+                      rules={{
+                        required: 'Este campo es requerido',
+                      }}
+                    />
+                  </Grid>
                   {!rangoPeriodo && (
                     <>
                       <Grid item xs={6} sm={3} md={3}>
@@ -879,65 +1034,76 @@ export const VistaModalReporte = ({
                       />
                     </Grid>
                   )}
-                  <Grid item xs={12} sm={12} md={6}>
-                    <FormInputDropdown
-                      control={control}
-                      name="tipoFuncionario"
-                      label="Tipo funcionario"
-                      id="tipoFuncionario"
-                      disabled={loadingOpciones}
-                      options={opcionesGrupo?.map((opcionGrupo) => ({
-                        label: opcionGrupo.nombre,
-                        key: opcionGrupo.id,
-                        value: opcionGrupo.id,
-                      }))}
-                      rules={{
-                        required: 'Este campo es requerido',
-                      }}
-                    />
-                  </Grid>
                 </Grid>
                 <Box height={'10px'} />
-                <Grid
-                  container
-                  direction="row"
-                  spacing={{ xs: 2, sm: 1, md: 2 }}
-                >
-                  <Grid item xs={12} sm={12} md={12}>
-                    <FormInputAutocompleteMultiCheck
-                      label="Funcionarios"
-                      name="idsFuncionarios"
-                      id="idsFuncionarios"
+                {registrarReporte && (
+                  <Grid item xs={12} sm={12} md={6} pt={{ xs: 2, md: 0 }}>
+                    <FormInputFileVerificacion
+                      id="documento"
                       control={control}
-                      loading={loadingUsuarios}
-                      options={[
-                        TODOS_OPTION_TYPE,
-                        ...usuarioOptiones.map((usuario, index) => {
-                          return {
-                            key: `usuario ${usuario.id}-${index}`,
-                            label: nombreCompleto(usuario.persona),
-                            value: usuario.id,
-                            data: `Usuario: ${usuario.estado}`,
-                          }
-                        }),
-                      ]}
-                      disabled={loadingModal}
-                      rules={{ required: 'Este campo es requerido' }}
+                      label=""
+                      name="adjunto"
+                      tiposPermitidos={['pdf']}
+                      funcVerificacion={verificacionPeticion}
+                      tamanoArchivo={configuracionArchivo?.MAX_MB_CADA_ADJUNTO}
+                      limite={configuracionArchivo?.NUM_ADJUNTOS_PERMITIDOS}
+                      verificarFirma={configuracionArchivo?.VERIFICAR_FIRMA}
+                      rules={{ required: 'Debe adjuntar un archivo' }}
                     />
+                    {errors.adjunto && (
+                      <FormHelperText error>
+                        {errors.adjunto.message}
+                      </FormHelperText>
+                    )}
                   </Grid>
-                  <Grid item xs={12} sm={12} md={12}>
-                    <Alert severity="info">
-                      <Typography variant="subtitle2">
-                        Los reportes de funcionarios específicos deberán ser
-                        descargados desde el visualizador, estos reportes no se
-                        guardarán en la bandeja.
-                      </Typography>
-                    </Alert>
-                  </Grid>
-                </Grid>
+                )}
+                {!registrarReporte && (
+                  <>
+                    <Grid
+                      container
+                      direction="row"
+                      spacing={{ xs: 2, sm: 1, md: 2 }}
+                    >
+                      <Grid item xs={12} sm={12} md={12}>
+                        <FormInputAutocompleteMultiCheck
+                          label="Funcionarios"
+                          name="idsFuncionarios"
+                          id="idsFuncionarios"
+                          control={control}
+                          loading={loadingUsuarios}
+                          options={[
+                            TODOS_OPTION_TYPE,
+                            ...usuarioOptiones.map((usuario, index) => {
+                              return {
+                                key: `usuario ${usuario.id}-${index}`,
+                                label: nombreCompleto(usuario.persona),
+                                value: usuario.id,
+                                data: `Usuario: ${usuario.estado}`,
+                              }
+                            }),
+                          ]}
+                          disabled={loadingModal}
+                          rules={{ required: 'Este campo es requerido' }}
+                          onChangeCondicional={
+                            deshabililitarOpcionesSiMarcaTodos
+                          }
+                        />
+                      </Grid>
+                      <Grid item xs={12} sm={12} md={12}>
+                        <Alert severity="info">
+                          <Typography variant="subtitle2">
+                            Los reportes de funcionarios específicos deberán ser
+                            descargados desde el visualizador, estos reportes no
+                            se guardarán en la bandeja.
+                          </Typography>
+                        </Alert>
+                      </Grid>
+                    </Grid>
+                    <Box height={'10px'} />
+                  </>
+                )}
               </>
             )}
-            <Box height={'10px'} />
             <Grid container spacing={{ xs: 2, sm: 1, md: 2 }}>
               {!estadosCerradoAprobado && (
                 <>
@@ -1012,63 +1178,84 @@ export const VistaModalReporte = ({
         {!lectura && (
           <CustomDialogActions>
             <Button
-              variant="outlined"
+              variant="text"
+              sx={{ boxShadow: 2 }}
               disabled={loadingModal}
-              onClick={accionCancelar}
+              onClick={cancelar}
             >
-              Cancelar
+              {reporte?.estado === EstadosReportes.CERRADO
+                ? 'Cerrar'
+                : 'Cancelar'}
             </Button>
-            <>
+            <Grid>
               {estadoCreado && (
                 <Button
                   variant={'contained'}
+                  sx={{ boxShadow: 2 }}
                   disabled={loadingModal}
                   onClick={() => setModalAlerta(true)}
                 >
-                  Cerrar Reporte
+                  Cerrar reporte
                 </Button>
               )}
-              {!reporte && filtroRangoFin && filtroRangoInicio && (
+              {!reporte && (
                 <>
-                  {botonPrevisualizar && (
+                  {botonPrevisualizar && !registrarReporte && (
                     <Button
                       variant="contained"
+                      sx={{ boxShadow: 2 }}
                       disabled={loadingModal}
                       type={'submit'}
+                      onClick={() => setAccionFormulario('previsualizar')}
                     >
                       Previsualizar
                     </Button>
                   )}
-                  {botonGuardar && (
+                  {(botonGuardar || registrarReporte) && (
                     <Stack direction="row" spacing={1}>
-                      <BotonDescargarReporte
-                        obtenerTipoArchivo={setTipoDescarga}
-                        disabled={loadingModal}
-                      />
-                      <Button
-                        variant={'contained'}
-                        disabled={loadingModal}
-                        onClick={guardarReporte}
-                      >
-                        Guardar
-                      </Button>
+                      {!registrarReporte && (
+                        <BotonDescargarReporte
+                          obtenerTipoArchivo={setTipoDescarga}
+                          disabled={loadingModal}
+                        />
+                      )}
+                      {watch('idsFuncionarios')?.includes('-1') && (
+                        <Button
+                          variant={
+                            registrarReporte
+                              ? ConfiguracionAplicacion.CIUDADANIA ===
+                                Constantes.configuracionAplicacion
+                                ? 'text'
+                                : 'contained'
+                              : 'contained'
+                          }
+                          sx={{ boxShadow: 2 }}
+                          disabled={loadingModal}
+                          onClick={() => setAccionFormulario('guardar')}
+                          type={'submit'}
+                        >
+                          Guardar
+                        </Button>
+                      )}
+                      {((estadoCerrado && existeDocumento) ||
+                        registrarReporte) &&
+                        Constantes.configuracionAplicacion ===
+                          ConfiguracionAplicacion.CIUDADANIA && (
+                          <Button
+                            variant={'contained'}
+                            sx={{ boxShadow: 2 }}
+                            disabled={loadingModal}
+                            onClick={() => setAccionFormulario('ciudadania')}
+                            type={'submit'}
+                          >
+                            Aprobar con ciudadanía
+                          </Button>
+                        )}
                     </Stack>
                   )}
                 </>
               )}
-              {estadoCerrado &&
-                existeDocumento &&
-                Constantes.configuracionAplicacion ===
-                  ConfiguracionAplicacion.CIUDADANIA && (
-                  <Button
-                    variant={'contained'}
-                    disabled={loadingModal}
-                    onClick={() => setModalAlerta(true)}
-                  >
-                    Aprobar con ciudadanía
-                  </Button>
-                )}
-            </>
+            </Grid>
           </CustomDialogActions>
         )}
       </form>

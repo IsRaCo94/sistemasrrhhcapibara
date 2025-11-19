@@ -14,11 +14,14 @@ import {
   Card,
   CircularProgress,
   Divider,
+  FormControlLabel,
   FormHelperText,
   Grid,
   List,
   ListItem,
   ListItemText,
+  Radio,
+  RadioGroup,
   Typography,
   useMediaQuery,
   useTheme,
@@ -44,12 +47,14 @@ import {
 import { useEffect, useState } from 'react'
 import { Horarios } from '@/modules/admin/asignacion-horarios/types/designacionHorariosCRUDTypes'
 import {
+  abreviacionTurnoDeHorario,
   AplicabilidadTipoPermiso,
   Constantes,
+  NombreRoles,
   PARTICIPANTES,
+  siglasTiposPermiso,
   TipoAccionSolicitudSalida,
   TipoPeriodo,
-  TiposPermiso,
   TipoUnidadMedida,
   TipoUnidadRegularizacion,
 } from '@/config'
@@ -69,6 +74,7 @@ import { LibreriaCadena } from '@/common/lib/libreria-cadena'
 import FormInputFileVerificacion, {
   ArchivoFirmadoType,
 } from '@/common/components/ui/form/FormInputFileVerificacion'
+import { darFormatoDiasDeHorario } from '../../utils/utilidades'
 
 export interface VistaCrearSolicitudSalidaProps {
   titulo: string
@@ -130,7 +136,18 @@ const VistaCrearSolicitudSalida = ({
       : undefined
   )
 
+  const [turnosHorario, setTurnosHorario] = useState({
+    turnoManana: { horaEntrada: '', horaSalida: '' },
+    turnoTarde: { horaEntrada: '', horaSalida: '' },
+    turnoCompleto: { horaEntrada: '', horaSalida: '' },
+  })
+
+  const [valuePeriodo, setValuePeriodo] = useState<string>(
+    permiso?.turnoPeriodo ?? ''
+  )
   const [tiempoMinimoSolicitud, setTiempoMinimoSolicitud] = useState<number>(0)
+
+  const [tieneHorarioAsignado, setTieneHorarioAsignado] = useState(true)
 
   useEffect(() => {
     if (tipoPermisoSeleccionado) {
@@ -158,6 +175,9 @@ const VistaCrearSolicitudSalida = ({
     horas: 0,
     minutos: 0,
   })
+
+  const [deshabililitarCampos, setDeshabilitarCampos] = useState(false)
+
   const [fechaHoraFinInicio, setFechaHoraFinInicio] = useState<
     fechaHoraInicioHoraFin[]
   >(
@@ -185,6 +205,7 @@ const VistaCrearSolicitudSalida = ({
       ? permiso.metadata.detallesCompensacion
       : []
   )
+
   const [totalTiempoCompensacion, setTotalTiempoCompensacion] = useState({
     total: 0,
     horas: 0,
@@ -197,6 +218,74 @@ const VistaCrearSolicitudSalida = ({
 
   const { sesionPeticion } = useSession()
   const { Alerta } = useAlerts()
+
+  const handleChangePeriodo = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const valorSeleccionado = (event.target as HTMLInputElement).value
+    setValuePeriodo(valorSeleccionado)
+
+    let turnoSeleccionado: any = {}
+
+    if (valorSeleccionado === abreviacionTurnoDeHorario.TURNO_MANANA)
+      turnoSeleccionado = turnosHorario.turnoManana
+    if (valorSeleccionado === abreviacionTurnoDeHorario.TURNO_TARDE)
+      turnoSeleccionado = turnosHorario.turnoTarde
+
+    if (valorSeleccionado === abreviacionTurnoDeHorario.DIA_COMPLETO)
+      turnoSeleccionado = turnosHorario.turnoCompleto
+
+    setValue('horaInicio', turnoSeleccionado.horaEntrada)
+
+    setValue('horaFin', turnoSeleccionado.horaSalida)
+
+    const data = getValues('dataHorasDinamicas') || []
+    if (data.length > 0) {
+      data[0].turnoPeriodo = valorSeleccionado
+      data[0].horaInicio = turnoSeleccionado.horaEntrada
+      data[0].horaFin = turnoSeleccionado.horaSalida
+      setValue('dataHorasDinamicas', data)
+    }
+
+    validarTiempoSolicitudPermiso(
+      watch('horaInicio'),
+      watch('horaFin'),
+      turnoSeleccionado.horaEntrada,
+      turnoSeleccionado.horaSalida
+    )
+  }
+
+  const [periodosSeleccionados, setPeriodosSeleccionados] = useState<
+    (string | undefined)[]
+  >(permiso?.arrayHorasDinamicas?.map((item) => item.turnoPeriodo) || [])
+
+  const handleChangePeriodosSeleccionados = (index: number, value: string) => {
+    const nuevosPeriodos = [...periodosSeleccionados]
+    nuevosPeriodos[index] = value
+    setPeriodosSeleccionados(nuevosPeriodos)
+
+    const dataDinamicas: fechaHoraInicioHoraFin[] =
+      getValues('dataHorasDinamicas') || []
+    const nuevosData: any = [...dataDinamicas]
+
+    let turnoSeleccionado: any = {}
+
+    if (value === abreviacionTurnoDeHorario.TURNO_MANANA)
+      turnoSeleccionado = turnosHorario.turnoManana
+    if (value === abreviacionTurnoDeHorario.TURNO_TARDE)
+      turnoSeleccionado = turnosHorario.turnoTarde
+
+    if (value === abreviacionTurnoDeHorario.DIA_COMPLETO)
+      turnoSeleccionado = turnosHorario.turnoCompleto
+
+    nuevosData[index] = {
+      ...nuevosData[index],
+      turnoPeriodo: value,
+      horaInicio: turnoSeleccionado.horaEntrada,
+      horaFin: turnoSeleccionado.horaSalida,
+    }
+
+    setValue('dataHorasDinamicas', nuevosData)
+    validarTiempoSolicitudPermisoConHorasDinamicas()
+  }
 
   const obtenerHorasSolicitadasPermiso = async (mes?: number) => {
     try {
@@ -223,6 +312,9 @@ const VistaCrearSolicitudSalida = ({
             mesSolicitud,
           },
         })
+        if (respuesta === 0) {
+          setDeshabilitarCampos(true)
+        }
         const horasTotal = respuesta < 0 ? 0 : respuesta
 
         const { horas, minutos } =
@@ -236,20 +328,30 @@ const VistaCrearSolicitudSalida = ({
       if (
         tipoPermisoSeleccionado &&
         !tipoPermisoSeleccionado.limiteTiempo &&
-        tipoPermisoSeleccionado.nombre === TiposPermiso.VACACIONES
+        tipoPermisoSeleccionado.sigla === siglasTiposPermiso.VACACIONES
       ) {
         const respuesta = await sesionPeticion({
           url: `${Constantes.baseUrl}/permisos/obtener-saldo-vacacion/${
             tipoPermisoSeleccionado.id
           }${permiso ? `?menosEsteId=${permiso.id}` : ''}`,
         })
-        const horasTotal = respuesta < 0 ? 0 : respuesta
+        if (respuesta.datos.horasTotal === 0) {
+          setDeshabilitarCampos(true)
+        }
+        const horasTotal =
+          respuesta.datos.totalhoras < 0 ? 0 : respuesta.datos.totalhoras
+
         const { horas, minutos } =
           LibreriaHoras.convertirHoraDecimalAHora(horasTotal)
         setTiempoRestante({
           total: horasTotal,
           horas: horas,
           minutos: minutos,
+        })
+        setTurnosHorario({
+          turnoManana: respuesta.datos.turnoManana,
+          turnoTarde: respuesta.datos.turnoTarde,
+          turnoCompleto: respuesta.datos.turnoCompleto,
         })
       }
     } catch (error) {
@@ -308,6 +410,27 @@ const VistaCrearSolicitudSalida = ({
       imprimir(`Error al detalles del permiso`, error)
     }
   }
+
+  const [esDirectorAi, setEsDirectorAi] = useState(false)
+  const obtenerPerfil = async () => {
+    try {
+      const respuesta = await sesionPeticion({
+        url: `${Constantes.baseUrl}/usuarios/perfil`,
+      })
+      const roles =
+        respuesta?.datos?.usuarioRol?.map((ur: any) => ur.rol?.rol) || []
+
+      const esDirector = roles.includes(NombreRoles.DIRECTOR)
+      const esRRHH = roles.includes(NombreRoles.RECURSOS_HUMANOS)
+
+      setEsDirectorAi(esDirector && esRRHH)
+    } catch (error) {
+      imprimir(`Error al detalles del permiso`, error)
+    }
+  }
+  useEffect(() => {
+    obtenerPerfil()
+  }, [])
 
   const obtenerCantidadTamanoArchivo = async () => {
     try {
@@ -536,81 +659,110 @@ const VistaCrearSolicitudSalida = ({
   const validarTiempoSolicitudPermisoConHorasDinamicas = () => {
     let cantidadMinutos = 0
     let totalHorasDinamicas = 0
+    let cantidadDias = 0
     if (
       fechaHoraFinInicio.length > 0 &&
       tipoPermisoSeleccionado?.periodo === TipoPeriodo.DIAS
     ) {
       fechaHoraFinInicio.map((_, index) => {
-        if (
-          getValues(`dataHorasDinamicas.${index}.horaInicio`).trim() !== '' &&
-          getValues(`dataHorasDinamicas.${index}.horaFin`).trim() !== '' &&
-          horarioUsuario
-        ) {
-          const horaDinamicaIncio = getValues(
-            `dataHorasDinamicas.${index}.horaInicio`
+        if (tipoPermisoSeleccionado.sigla === siglasTiposPermiso.VACACIONES) {
+          cantidadDias +=
+            periodosSeleccionados[index] ===
+              abreviacionTurnoDeHorario.TURNO_MANANA ||
+            periodosSeleccionados[index] ===
+              abreviacionTurnoDeHorario.TURNO_TARDE
+              ? 0.5
+              : 0
+          cantidadDias +=
+            periodosSeleccionados[index] ===
+            abreviacionTurnoDeHorario.DIA_COMPLETO
+              ? 1
+              : 0
+
+          const nroHorasTurnoManana = LibreriaHoras.horasTotales(
+            turnosHorario.turnoManana.horaEntrada,
+            turnosHorario.turnoManana.horaSalida
           )
-          const horaDinamicaFin = getValues(
-            `dataHorasDinamicas.${index}.horaFin`
+          const nroHorasTurnoTarde = LibreriaHoras.horasTotales(
+            turnosHorario.turnoTarde.horaEntrada,
+            turnosHorario.turnoTarde.horaSalida
           )
-          horarioUsuario.periodos.map((periodo) => {
-            if (
-              LibreriaHoras.HoraEstaEntreRango(
-                periodo.horaEntrada,
-                periodo.horaSalida,
-                horaDinamicaIncio
-              ) &&
-              LibreriaHoras.HoraEstaEntreRango(
-                periodo.horaEntrada,
-                periodo.horaSalida,
-                horaDinamicaFin
-              )
-            ) {
-              cantidadMinutos =
-                cantidadMinutos +
-                LibreriaHoras.diferenciaEntreHorasHHMMRetornaMinutos(
-                  horaDinamicaIncio,
-                  horaDinamicaFin
-                )
-            } else {
+          const horasPorDia =
+            (nroHorasTurnoManana + nroHorasTurnoTarde) / (1000 * 60 * 60)
+          const totalHoras = cantidadDias * horasPorDia
+          cantidadMinutos = totalHoras * 60
+        } else {
+          if (
+            getValues(`dataHorasDinamicas.${index}.horaInicio`).trim() !== '' &&
+            getValues(`dataHorasDinamicas.${index}.horaFin`).trim() !== '' &&
+            horarioUsuario
+          ) {
+            const horaDinamicaIncio = getValues(
+              `dataHorasDinamicas.${index}.horaInicio`
+            )
+            const horaDinamicaFin = getValues(
+              `dataHorasDinamicas.${index}.horaFin`
+            )
+            horarioUsuario.periodos.map((periodo) => {
               if (
-                LibreriaHoras.HoraEsMayorIgual(
-                  horaDinamicaFin,
-                  periodo.horaSalida
-                ) &&
                 LibreriaHoras.HoraEstaEntreRango(
                   periodo.horaEntrada,
                   periodo.horaSalida,
                   horaDinamicaIncio
+                ) &&
+                LibreriaHoras.HoraEstaEntreRango(
+                  periodo.horaEntrada,
+                  periodo.horaSalida,
+                  horaDinamicaFin
                 )
               ) {
                 cantidadMinutos =
                   cantidadMinutos +
                   LibreriaHoras.diferenciaEntreHorasHHMMRetornaMinutos(
                     horaDinamicaIncio,
-                    periodo.horaSalida
-                  )
-              }
-
-              if (
-                LibreriaHoras.HoraEsMenor(
-                  horaDinamicaIncio,
-                  periodo.horaEntrada
-                ) &&
-                LibreriaHoras.HoraEstaEntreRango(
-                  periodo.horaEntrada,
-                  periodo.horaSalida,
-                  horaDinamicaFin
-                )
-              ) {
-                cantidadMinutos =
-                  cantidadMinutos +
-                  LibreriaHoras.diferenciaEntreHorasHHMMRetornaMinutos(
-                    periodo.horaEntrada,
                     horaDinamicaFin
                   )
+              } else {
+                if (
+                  LibreriaHoras.HoraEsMayorIgual(
+                    horaDinamicaFin,
+                    periodo.horaSalida
+                  ) &&
+                  LibreriaHoras.HoraEstaEntreRango(
+                    periodo.horaEntrada,
+                    periodo.horaSalida,
+                    horaDinamicaIncio
+                  )
+                ) {
+                  cantidadMinutos =
+                    cantidadMinutos +
+                    LibreriaHoras.diferenciaEntreHorasHHMMRetornaMinutos(
+                      horaDinamicaIncio,
+                      periodo.horaSalida
+                    )
+                }
+
+                if (
+                  LibreriaHoras.HoraEsMenor(
+                    horaDinamicaIncio,
+                    periodo.horaEntrada
+                  ) &&
+                  LibreriaHoras.HoraEstaEntreRango(
+                    periodo.horaEntrada,
+                    periodo.horaSalida,
+                    horaDinamicaFin
+                  )
+                ) {
+                  cantidadMinutos =
+                    cantidadMinutos +
+                    LibreriaHoras.diferenciaEntreHorasHHMMRetornaMinutos(
+                      periodo.horaEntrada,
+                      horaDinamicaFin
+                    )
+                }
               }
-            }
-          })
+            })
+          }
         }
       })
     }
@@ -619,7 +771,12 @@ const VistaCrearSolicitudSalida = ({
     setTotalHorasDinamicas(totalHorasDinamicas)
     const tiempoSolicitudPermiso =
       LibreriaHoras.obtenerTiempoDePermisoEnHoras(totalHorasDinamicas)
-    setTotalHorasPermiso(tiempoSolicitudPermiso)
+
+    if (tipoPermisoSeleccionado?.sigla === siglasTiposPermiso.VACACIONES) {
+      setTotalHorasPermiso(`${darFormatoDiasDeHorario(cantidadDias)}`)
+    } else {
+      setTotalHorasPermiso(tiempoSolicitudPermiso)
+    }
 
     const minutosRestantes = LibreriaHoras.horasDecimalTotalEnMinutos(
       tiempoRestante.total
@@ -896,6 +1053,7 @@ const VistaCrearSolicitudSalida = ({
       const fechaInicio = getValues('fechaInicio')
       const fechaFin = getValues('fechaFin')
       const fechaHoraInicioFinData: fechaHoraInicioHoraFin[] = []
+      const fechaTurnoPeriodoData: fechaHoraInicioHoraFin[] = []
       if (
         getValues('fechaInicio') &&
         getValues('fechaFin') &&
@@ -913,17 +1071,30 @@ const VistaCrearSolicitudSalida = ({
         const horaInicio = getValues('horaInicio')
         const horaFin = getValues('horaFin')
 
-        for (const fechaData of fechasValidas) {
-          fechaHoraInicioFinData.push({
-            fecha: fechaData,
-            horaInicio: horaInicio,
-            horaFin: horaFin,
-          })
-        }
-        setFechaHoraFinInicio(fechaHoraInicioFinData)
+        fechasValidas.forEach((fechaData: string, index: number) => {
+          if (tipoPermisoSeleccionado.sigla === siglasTiposPermiso.VACACIONES) {
+            fechaTurnoPeriodoData.push({
+              fecha: fechaData,
+              turnoPeriodo: periodosSeleccionados[index] || '',
+              horaInicio: '',
+              horaFin: '',
+            })
+          } else {
+            fechaHoraInicioFinData.push({
+              fecha: fechaData,
+              horaInicio: horaInicio,
+              horaFin: horaFin,
+            })
+          }
+        })
+        tipoPermisoSeleccionado.sigla === siglasTiposPermiso.VACACIONES
+          ? setFechaHoraFinInicio(fechaTurnoPeriodoData)
+          : setFechaHoraFinInicio(fechaHoraInicioFinData)
       }
-
-      setValue('dataHorasDinamicas', fechaHoraInicioFinData)
+      tipoPermisoSeleccionado &&
+      tipoPermisoSeleccionado.sigla === siglasTiposPermiso.VACACIONES
+        ? setValue('dataHorasDinamicas', fechaTurnoPeriodoData)
+        : setValue('dataHorasDinamicas', fechaHoraInicioFinData)
     } catch (e) {
       imprimir(`Error al obtener los fechas por rango`, e)
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
@@ -1246,16 +1417,15 @@ const VistaCrearSolicitudSalida = ({
               <Typography variant="subtitle2">
                 {`${
                   titulo.includes('Modificar') ? 'La modificación de una' : 'La'
-                } solicitud de salida y aprobación, para el tipo de permiso`}
+                } solicitud de salida y aprobación para el tipo de permiso`}
                 <Typography
                   sx={{ display: 'inline' }}
                   variant="subtitle2"
                   fontWeight={600}
                 >
-                  {` ${nombre.toUpperCase()}, `}
+                  {` ${nombre.toUpperCase()} `}
                 </Typography>
                 <Typography sx={{ display: 'inline' }} variant="subtitle2">
-                  {/* es hasta */}
                   {`debe ser realizada hasta `}
                 </Typography>
                 {tiempoRegularizacion.toString() === '0' ? (
@@ -1323,6 +1493,8 @@ const VistaCrearSolicitudSalida = ({
           </Alert>
         </Grid>
       )
+    } else {
+      setTieneHorarioAsignado(false)
     }
     return (
       <Grid item xs={12}>
@@ -1335,13 +1507,14 @@ const VistaCrearSolicitudSalida = ({
       </Grid>
     )
   }
+
   const AlertaSinTiempoRestante = () => {
     const { total } = tiempoRestante
     if (
       tipoPermisoSeleccionado &&
       total <= 0 &&
       (tipoPermisoSeleccionado.limiteTiempo ||
-        tipoPermisoSeleccionado.nombre === TiposPermiso.VACACIONES)
+        tipoPermisoSeleccionado.sigla === siglasTiposPermiso.VACACIONES)
     ) {
       return (
         <Grid item xs={12}>
@@ -1363,6 +1536,7 @@ const VistaCrearSolicitudSalida = ({
     }
     return null
   }
+
   const AlertaTiempoRestante = () => {
     const { total, horas, minutos } = tiempoRestante
     if (
@@ -1370,7 +1544,7 @@ const VistaCrearSolicitudSalida = ({
       total &&
       total > 0 &&
       (tipoPermisoSeleccionado.limiteTiempo ||
-        tipoPermisoSeleccionado.nombre === TiposPermiso.VACACIONES)
+        tipoPermisoSeleccionado.sigla === siglasTiposPermiso.VACACIONES)
     ) {
       const dia = 8
       const cantidadDias = Math.trunc(horas / dia)
@@ -1484,13 +1658,6 @@ const VistaCrearSolicitudSalida = ({
             {(permiso?.tipoAccion === TipoAccionSolicitudSalida.MODIFICACION ||
               esModificacion) && (
               <Grid item xs={12} sm={12} md={12}>
-                <Typography
-                  variant={'subtitle1'}
-                  fontWeight={600}
-                  sx={{ mb: 2 }}
-                >
-                  Datos para la modificación
-                </Typography>
                 <Typography variant={'subtitle2'} color={'text.secondary'}>
                   Justificación
                 </Typography>
@@ -1551,7 +1718,9 @@ const VistaCrearSolicitudSalida = ({
     }
     return JSON.stringify({
       idAsignacionPuestoVia: permiso.idAsignacionPuestoVia,
-      idAsignacionPuestoPara: permiso.idAsignacionPuestoPara,
+      idAsignacionPuestoPara: esDirectorAi
+        ? flujoAprobacion?.para[0].id
+        : permiso.idAsignacionPuestoPara,
     })
   }
 
@@ -1604,23 +1773,41 @@ const VistaCrearSolicitudSalida = ({
     permiso: PermisoCreateType,
     esEnvio: boolean
   ) => {
-    const { horasTotal } = LibreriaHoras.calcularHorasPorDias(
-      permiso.fechaInicio,
-      permiso.fechaFin,
-      permiso.horaInicio,
-      permiso.horaFin,
-      horario
-    )
+    let horasPermisoTotal: number = 0
 
-    if (horasTotal < tiempoMinimoSolicitud) {
+    if (permiso.dataHorasDinamicas.length > 0) {
+      permiso.dataHorasDinamicas.forEach((data) => {
+        if (data.turnoPeriodo) {
+          horasPermisoTotal +=
+            data.turnoPeriodo === abreviacionTurnoDeHorario.TURNO_MANANA ||
+            data.turnoPeriodo === abreviacionTurnoDeHorario.TURNO_TARDE
+              ? 4
+              : 8
+        }
+      })
+    } else {
+      const { horasTotal } = LibreriaHoras.calcularHorasPorDias(
+        permiso.fechaInicio,
+        permiso.fechaFin,
+        permiso.horaInicio,
+        permiso.horaFin,
+        horario
+      )
+      horasPermisoTotal = horasTotal
+    }
+
+    if (horasPermisoTotal < tiempoMinimoSolicitud) {
       Alerta({
         mensaje: `El tiempo mínimo requerido para realizar esta solicitud es de ${
-          tipoPermisoSeleccionado?.tiempoMinimo
-        } ${
-          tipoPermisoSeleccionado?.unidadMedida === TipoUnidadMedida.MINUTOS
-            ? 'Minutos'
-            : 'Horas'
-        }.`,
+          tipoPermisoSeleccionado?.sigla === siglasTiposPermiso.VACACIONES
+            ? 'media jornada laboral'
+            : `${tipoPermisoSeleccionado?.tiempoMinimo} ${
+                tipoPermisoSeleccionado?.unidadMedida ===
+                TipoUnidadMedida.MINUTOS
+                  ? 'Minutos'
+                  : 'Horas'
+              }`
+        } .`,
         variant: 'error',
       })
       return
@@ -1730,6 +1917,12 @@ const VistaCrearSolicitudSalida = ({
         ? String(permiso.horasDinamicas)
         : String(false)
     )
+    if (
+      tipoPermisoSeleccionado?.sigla === siglasTiposPermiso.VACACIONES &&
+      valuePeriodo !== ''
+    ) {
+      formData.append('turnoPeriodo', valuePeriodo)
+    }
     formData.append(
       'arrayHorasDinamicas',
       permiso.horasDinamicas &&
@@ -1778,6 +1971,7 @@ const VistaCrearSolicitudSalida = ({
       horas: 0,
       minutos: 0,
     })
+    setDeshabilitarCampos(false)
     obtenerHorasSolicitadasPermiso()
     setRulesMotivo(obtenerPropiedadCampo('motivo'))
     setRulesLugar(obtenerPropiedadCampo('lugar'))
@@ -1802,7 +1996,7 @@ const VistaCrearSolicitudSalida = ({
   useEffect(() => {
     validarTiempoSolicitudPermisoConHorasDinamicas()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [watch('horasDinamicas')])
+  }, [watch('horasDinamicas'), periodosSeleccionados])
 
   const verSiElPermisoSeleccionadoEsPermisoEspecial = () => {
     if (tipoPermisoSeleccionado) {
@@ -1842,6 +2036,17 @@ const VistaCrearSolicitudSalida = ({
     }
   }, [watch('fechaInicio')])
 
+  useEffect(() => {
+    if (!permiso) {
+      setPeriodosSeleccionados([])
+      setValuePeriodo('')
+    }
+  }, [watch('fechaInicio'), watch('fechaFin')])
+
+  const condicionSiEsVacacionesDeshabilitar =
+    tipoPermisoSeleccionado?.sigla === siglasTiposPermiso.VACACIONES &&
+    tiempoRestante.total === 0
+
   return (
     <Box
       display="flex"
@@ -1849,6 +2054,7 @@ const VistaCrearSolicitudSalida = ({
       gap={1}
       sx={{
         mb: 2,
+        pb: 2,
       }}
     >
       <AlertDialog
@@ -1863,10 +2069,18 @@ const VistaCrearSolicitudSalida = ({
         }
       >
         <Grid container justifyContent={'space-between'}>
-          <Button variant="outlined" onClick={CancelarMensaje}>
+          <Button
+            sx={{ boxShadow: 2 }}
+            variant="text"
+            onClick={CancelarMensaje}
+          >
             No
           </Button>
-          <Button variant="contained" onClick={confirmaCancelacion}>
+          <Button
+            sx={{ boxShadow: 2 }}
+            variant="contained"
+            onClick={confirmaCancelacion}
+          >
             Sí, cancelar
           </Button>
         </Grid>
@@ -1881,11 +2095,12 @@ const VistaCrearSolicitudSalida = ({
           paddingLeft: 3,
           paddingRight: 3,
           borderRadius: 2,
+          boxShadow: 2,
         }}
       >
         <Grid container spacing={2}>
           <Grid item sx={{ mt: 2 }} xs={12} sm={12} md={12}>
-            <Typography variant="subtitle1" fontWeight={600}>
+            <Typography variant="subtitle2" fontWeight={600}>
               Datos iniciales
             </Typography>
           </Grid>
@@ -1976,25 +2191,41 @@ const VistaCrearSolicitudSalida = ({
             </Grid>
           )}
           <Grid item xs={12} sm={12} md={12}>
-            <Typography variant="subtitle1" fontWeight={600}>
+            <Typography variant="subtitle2" fontWeight={600}>
               Participantes
             </Typography>
           </Grid>
-          <Grid item container spacing={1}>
+          <Grid sx={{ mb: 1 }} item container spacing={1}>
             {flujoAprobacion &&
               flujoAprobacion.para &&
               flujoAprobacion.para.length > 0 && (
                 <Grid item xs={12} sm={12} md={12}>
-                  {!isPermisoEspecial && (
-                    <FormInputDropdown
-                      id={'idUsuarioPara'}
-                      name="idAsignacionPuestoPara"
-                      control={control}
-                      placeholder="Seleccionar..."
-                      label="Para"
-                      options={armarOpcionesPara()}
-                      rules={{ required: 'Este campo es requerido' }}
-                    />
+                  {esDirectorAi ? (
+                    <>
+                      <Typography variant="subtitle2">Para</Typography>
+                      <Card variant="outlined" sx={{ p: 1, mt: 1 }}>
+                        <Typography variant="subtitle2">
+                          RECURSOS HUMANOS
+                        </Typography>
+                        <Typography variant="subtitle2" color={'secondary'}>
+                          PERSONAL DE RECURSOS HUMANOS
+                        </Typography>
+                      </Card>
+                    </>
+                  ) : (
+                    <>
+                      {!isPermisoEspecial && (
+                        <FormInputDropdown
+                          id={'idUsuarioPara'}
+                          name="idAsignacionPuestoPara"
+                          control={control}
+                          placeholder="Seleccionar..."
+                          label="Para"
+                          options={armarOpcionesPara()}
+                          rules={{ required: 'Este campo es requerido' }}
+                        />
+                      )}
+                    </>
                   )}
 
                   {isPermisoEspecial && (
@@ -2095,11 +2326,12 @@ const VistaCrearSolicitudSalida = ({
             paddingLeft: 3,
             paddingRight: 3,
             borderRadius: 2,
+            boxShadow: 2,
           }}
         >
           <Grid container spacing={2}>
             <Grid item sx={{ mt: 2 }} xs={12} sm={12} md={12}>
-              <Typography variant="subtitle1" fontWeight={600}>
+              <Typography variant="subtitle2" fontWeight={600}>
                 Horarios
               </Typography>
             </Grid>
@@ -2116,234 +2348,322 @@ const VistaCrearSolicitudSalida = ({
                 </Grid>
               )}
               <Grid item container xs={12}>
-                <Grid
-                  item
-                  container
-                  xs={
-                    tipoPermisoSeleccionado &&
-                    tipoPermisoSeleccionado.compensable
-                      ? xs
-                        ? 12
-                        : 10
-                      : 12
+                <fieldset
+                  disabled={
+                    condicionSiEsVacacionesDeshabilitar ||
+                    !tieneHorarioAsignado ||
+                    (tiempoRestante.total === 0 && deshabililitarCampos)
                   }
-                  direction="row"
-                  spacing={1}
+                  style={{ border: 'none', padding: 0, margin: 0 }}
                 >
                   <Grid
                     item
-                    xs={12}
-                    md={
-                      tipoPermisoSeleccionado?.periodo === TipoPeriodo.DIAS
-                        ? getValues('horasDinamicas')
-                          ? 6
-                          : 3
-                        : 4
+                    container
+                    xs={
+                      tipoPermisoSeleccionado &&
+                      tipoPermisoSeleccionado.compensable
+                        ? xs
+                          ? 12
+                          : 10
+                        : 12
                     }
+                    direction="row"
+                    spacing={1}
                   >
-                    <FormInputDate
-                      id={'fechaInicio'}
-                      control={control}
-                      name="fechaInicio"
-                      minDate={obtenerFechaMinima()}
-                      label={
+                    <Grid
+                      item
+                      xs={12}
+                      md={
                         tipoPermisoSeleccionado?.periodo === TipoPeriodo.DIAS
-                          ? 'Fecha desde'
-                          : 'Fecha de salida'
+                          ? getValues('horasDinamicas')
+                            ? 6
+                            : 3
+                          : 4
                       }
-                      disabledWeekend={true}
-                      disabled={horarioPermiso}
-                      rules={{
-                        required: 'Este campo es requerido',
-                        onChange: (value) => {
-                          if (
-                            tipoPermisoSeleccionado?.periodo ===
-                            TipoPeriodo.HORAS
-                          ) {
-                            setValue('fechaFin', value.target.value)
-                          }
-                          if (
-                            value.target.value &&
-                            LibreriaFechas.validarFecha(value.target.value)
-                          ) {
-                            obtenerFechasPorRangoComponente()
-                          }
-                        },
-                        validate: (value: string) => {
-                          return validarFechaMinima(value)
-                        },
-                      }}
-                    />
-                  </Grid>
-                  {tipoPermisoSeleccionado?.periodo === TipoPeriodo.DIAS && (
-                    <Grid item xs={12} md={getValues('horasDinamicas') ? 6 : 3}>
+                    >
                       <FormInputDate
-                        id={'fechaFin'}
+                        id={'fechaInicio'}
                         control={control}
-                        name="fechaFin"
-                        label="Fecha hasta"
-                        minDate={
-                          getValues('fechaInicio')
-                            ? dayjs(getValues('fechaInicio'))
-                            : obtenerFechaMinima()
+                        name="fechaInicio"
+                        minDate={obtenerFechaMinima()}
+                        label={
+                          tipoPermisoSeleccionado?.periodo === TipoPeriodo.DIAS
+                            ? 'Fecha desde'
+                            : 'Fecha de salida'
                         }
                         disabledWeekend={true}
-                        disabled={!watch('fechaInicio')}
+                        disabled={horarioPermiso}
                         rules={{
                           required: 'Este campo es requerido',
-                          onChange: (val) => {
+                          onChange: (value) => {
                             if (
-                              val.target.value &&
-                              LibreriaFechas.validarFecha(val.target.value)
+                              tipoPermisoSeleccionado?.periodo ===
+                              TipoPeriodo.HORAS
+                            ) {
+                              setValue('fechaFin', value.target.value)
+                            }
+                            if (
+                              value.target.value &&
+                              LibreriaFechas.validarFecha(value.target.value)
                             ) {
                               obtenerFechasPorRangoComponente()
                             }
                           },
-                          validate: () => {
-                            return validacionFechaFin(
-                              ...getValues(['fechaInicio', 'fechaFin'])
-                            )
+                          validate: (value: string) => {
+                            return validarFechaMinima(value)
                           },
                         }}
                       />
                     </Grid>
-                  )}
-                  {getValues('horasDinamicas') === true &&
-                  tipoPermisoSeleccionado?.periodo === TipoPeriodo.DIAS ? (
-                    <Grid item container xs={12}>
+                    {tipoPermisoSeleccionado?.periodo === TipoPeriodo.DIAS && (
+                      <Grid
+                        item
+                        xs={12}
+                        md={getValues('horasDinamicas') ? 6 : 3}
+                      >
+                        <FormInputDate
+                          id={'fechaFin'}
+                          control={control}
+                          name="fechaFin"
+                          label="Fecha hasta"
+                          minDate={
+                            getValues('fechaInicio')
+                              ? dayjs(getValues('fechaInicio'))
+                              : obtenerFechaMinima()
+                          }
+                          disabledWeekend={true}
+                          disabled={!watch('fechaInicio')}
+                          rules={{
+                            required: 'Este campo es requerido',
+                            onChange: (val) => {
+                              if (
+                                val.target.value &&
+                                LibreriaFechas.validarFecha(val.target.value)
+                              ) {
+                                obtenerFechasPorRangoComponente()
+                              }
+                            },
+                            validate: () => {
+                              return validacionFechaFin(
+                                ...getValues(['fechaInicio', 'fechaFin'])
+                              )
+                            },
+                          }}
+                        />
+                      </Grid>
+                    )}
+                    {getValues('horasDinamicas') === true &&
+                    tipoPermisoSeleccionado?.periodo === TipoPeriodo.DIAS ? (
                       <Grid item container xs={12}>
-                        {fechaHoraFinInicio.map((data, index) => (
-                          <Grid
-                            item
-                            container
-                            xs={12}
-                            key={`${data.fecha}-${index}`}
-                            spacing={2}
-                          >
+                        <Grid item container xs={12}>
+                          {fechaHoraFinInicio.map((data, index) => (
                             <Grid
                               item
-                              xs={4}
                               container
-                              alignItems={'center'}
-                              justifyContent={'center'}
+                              xs={12}
+                              key={`${data.fecha}-${index}`}
                             >
-                              <ListItemText
-                                primary={
-                                  <Typography
-                                    variant="subtitle2"
-                                    color={'text.secondary'}
+                              <Grid
+                                item
+                                xs={2}
+                                container
+                                alignItems={'center'}
+                                justifyContent={'center'}
+                              >
+                                <ListItemText
+                                  primary={
+                                    <Typography
+                                      variant="subtitle2"
+                                      color={'text.secondary'}
+                                    >
+                                      Fecha
+                                    </Typography>
+                                  }
+                                  secondary={
+                                    <Typography variant="subtitle2">
+                                      {LibreriaFechas.formatearDDMMYYYY(
+                                        String(data.fecha)
+                                      )}
+                                    </Typography>
+                                  }
+                                />
+                                <IncrustarFecha
+                                  nombre={`dataHorasDinamicas.${index}.fecha`}
+                                  value={String(data.fecha)}
+                                />
+                              </Grid>
+                              {tipoPermisoSeleccionado.sigla ===
+                              siglasTiposPermiso.VACACIONES ? (
+                                <Grid item sm={8} md={6}>
+                                  <RadioGroup
+                                    row
+                                    value={periodosSeleccionados[index] || ''}
+                                    onChange={(event, value) =>
+                                      handleChangePeriodosSeleccionados(
+                                        index,
+                                        value
+                                      )
+                                    }
+                                    sx={{
+                                      pl: 2,
+                                      justifyContent: 'space-between',
+                                      '& .MuiFormControlLabel-label': {
+                                        typography: 'subtitle2',
+                                      },
+                                    }}
                                   >
-                                    Fecha
-                                  </Typography>
-                                }
-                                secondary={
-                                  <Typography variant="subtitle2">
-                                    {LibreriaFechas.formatearDDMMYYYY(
-                                      String(data.fecha)
-                                    )}
-                                  </Typography>
-                                }
-                              />
-                              <IncrustarFecha
-                                nombre={`dataHorasDinamicas.${index}.fecha`}
-                                value={String(data.fecha)}
-                              />
-                            </Grid>
-                            <Grid item xs={4}>
-                              <FormInputText
-                                id={`horaInicioDinamico-${index}`}
-                                disabled={
-                                  flujoAprobacion?.de?.puesto?.nombre
-                                    ? horarioPermiso
-                                    : true
-                                }
-                                placeholder={'HH:mm'}
-                                control={control}
-                                name={`dataHorasDinamicas.${index}.horaInicio`}
-                                label={'Desde'}
-                                rules={{
-                                  required: 'Este campo es requerido',
-                                  onChange: (value) => {
-                                    setValue(
-                                      `dataHorasDinamicas.${index}.horaInicio`,
-                                      mascaraHora(value.target.value.toString())
-                                    )
-                                    validarTiempoSolicitudPermisoConHorasDinamicas()
-                                  },
-                                  validate: (value) => {
-                                    if (!validarFormatoHora(value.toString())) {
-                                      return 'Llene en formato de horas validas (24 hrs).'
-                                    }
-                                    if (
-                                      !validacionHoraLaboral(
-                                        ...getValues([
-                                          `dataHorasDinamicas.${index}.horaInicio`,
-                                        ])
-                                      )
-                                    ) {
-                                      return 'La peticion esta fuera del horario laboral'
-                                    }
+                                    <FormControlLabel
+                                      value={
+                                        abreviacionTurnoDeHorario.TURNO_MANANA
+                                      }
+                                      control={<Radio />}
+                                      label="Mañana"
+                                    />
+                                    <FormControlLabel
+                                      value={
+                                        abreviacionTurnoDeHorario.TURNO_TARDE
+                                      }
+                                      control={<Radio />}
+                                      label="Tarde"
+                                    />
+                                    <FormControlLabel
+                                      value={
+                                        abreviacionTurnoDeHorario.DIA_COMPLETO
+                                      }
+                                      control={<Radio />}
+                                      label="Día completo"
+                                    />
+                                  </RadioGroup>
+                                </Grid>
+                              ) : (
+                                <>
+                                  <Grid item xs={4} mr={2}>
+                                    <FormInputText
+                                      id={`horaInicioDinamico-${index}`}
+                                      disabled={
+                                        flujoAprobacion?.de?.puesto?.nombre
+                                          ? horarioPermiso
+                                          : true
+                                      }
+                                      placeholder={'HH:mm'}
+                                      control={control}
+                                      name={`dataHorasDinamicas.${index}.horaInicio`}
+                                      label={'Desde'}
+                                      rules={{
+                                        required: 'Este campo es requerido',
+                                        onChange: (value) => {
+                                          setValue(
+                                            `dataHorasDinamicas.${index}.horaInicio`,
+                                            mascaraHora(
+                                              value.target.value.toString()
+                                            )
+                                          )
+                                          tipoPermisoSeleccionado.sigla !==
+                                            siglasTiposPermiso.VACACIONES &&
+                                            validarTiempoSolicitudPermisoConHorasDinamicas()
+                                        },
+                                        validate: (value) => {
+                                          if (
+                                            !validarFormatoHora(
+                                              value.toString()
+                                            )
+                                          ) {
+                                            return 'Llene en formato de horas validas (24 hrs).'
+                                          }
+                                          if (
+                                            !validacionHoraLaboral(
+                                              ...getValues([
+                                                `dataHorasDinamicas.${index}.horaInicio`,
+                                              ])
+                                            )
+                                          ) {
+                                            return 'La peticion esta fuera del horario laboral'
+                                          }
 
-                                    if (
-                                      !validarTiempoSolicitudPermisoConHorasDinamicas()
-                                    ) {
-                                      return ''
-                                    }
-                                  },
-                                }}
-                              />
+                                          if (
+                                            !validarTiempoSolicitudPermisoConHorasDinamicas() &&
+                                            tipoPermisoSeleccionado.sigla !==
+                                              siglasTiposPermiso.VACACIONES
+                                          ) {
+                                            return ''
+                                          }
+                                        },
+                                      }}
+                                    />
+                                  </Grid>
+                                  <Grid item xs={4}>
+                                    <FormInputText
+                                      id={`horaFinDinamico-${index}`}
+                                      disabled={
+                                        flujoAprobacion?.de?.puesto?.nombre
+                                          ? horarioPermiso
+                                          : true
+                                      }
+                                      control={control}
+                                      name={`dataHorasDinamicas.${index}.horaFin`}
+                                      placeholder={'HH:mm'}
+                                      label={'Hasta'}
+                                      rules={{
+                                        required: 'Este campo es requerido',
+                                        onChange: (value) => {
+                                          setValue(
+                                            `dataHorasDinamicas.${index}.horaFin`,
+                                            mascaraHora(
+                                              value.target.value.toString()
+                                            )
+                                          )
+                                          validarTiempoSolicitudPermisoConHorasDinamicas()
+                                        },
+                                        validate: (value) => {
+                                          if (
+                                            !validarFormatoHora(
+                                              value.toString()
+                                            )
+                                          ) {
+                                            return 'Llene en formato de horas validas (24 hrs).'
+                                          }
+                                          if (
+                                            !validacionHoraLaboral(
+                                              ...getValues([
+                                                `dataHorasDinamicas.${index}.horaFin`,
+                                              ])
+                                            )
+                                          )
+                                            return 'La peticion esta fuera del horario laboral'
+                                          return validacionHoraFin(
+                                            ...getValues([
+                                              'fechaInicio',
+                                              'fechaFin',
+                                              `dataHorasDinamicas.${index}.horaInicio`,
+                                              `dataHorasDinamicas.${index}.horaFin`,
+                                            ])
+                                          )
+                                        },
+                                      }}
+                                    />
+                                  </Grid>
+                                </>
+                              )}
                             </Grid>
-                            <Grid item xs={4}>
-                              <FormInputText
-                                id={`horaFinDinamico-${index}`}
-                                disabled={
-                                  flujoAprobacion?.de?.puesto?.nombre
-                                    ? horarioPermiso
-                                    : true
-                                }
-                                control={control}
-                                name={`dataHorasDinamicas.${index}.horaFin`}
-                                placeholder={'HH:mm'}
-                                label={'Hasta'}
-                                rules={{
-                                  required: 'Este campo es requerido',
-                                  onChange: (value) => {
-                                    setValue(
-                                      `dataHorasDinamicas.${index}.horaFin`,
-                                      mascaraHora(value.target.value.toString())
-                                    )
-                                    validarTiempoSolicitudPermisoConHorasDinamicas()
-                                  },
-                                  validate: (value) => {
-                                    if (!validarFormatoHora(value.toString())) {
-                                      return 'Llene en formato de horas validas (24 hrs).'
-                                    }
-                                    if (
-                                      !validacionHoraLaboral(
-                                        ...getValues([
-                                          `dataHorasDinamicas.${index}.horaFin`,
-                                        ])
-                                      )
-                                    )
-                                      return 'La peticion esta fuera del horario laboral'
-                                    return validacionHoraFin(
-                                      ...getValues([
-                                        'fechaInicio',
-                                        'fechaFin',
-                                        `dataHorasDinamicas.${index}.horaInicio`,
-                                        `dataHorasDinamicas.${index}.horaFin`,
-                                      ])
-                                    )
-                                  },
-                                }}
-                              />
-                            </Grid>
-                          </Grid>
-                        ))}
-                      </Grid>
-                      <Grid item xs={12} sx={{ ml: xs ? 2 : 35, mt: 2 }}>
-                        <Divider />
-                        {mensajeAlertHorasDinamicas && (
+                          ))}
+                        </Grid>
+                        <Grid item xs={12} sx={{ ml: xs ? 2 : 35, mt: 2 }}>
+                          <Divider />
+                          {mensajeAlertHorasDinamicas && (
+                            <Box
+                              display={'flex'}
+                              justifyContent={'right'}
+                              sx={{ mt: 1 }}
+                            >
+                              <Typography
+                                variant="subtitle2"
+                                color={'red'}
+                                sx={{ mr: 1 }}
+                              >
+                                {mensajeAlertHorasDinamicas}
+                              </Typography>
+                            </Box>
+                          )}
                           <Box
                             display={'flex'}
                             justifyContent={'right'}
@@ -2351,73 +2671,152 @@ const VistaCrearSolicitudSalida = ({
                           >
                             <Typography
                               variant="subtitle2"
-                              color={'red'}
+                              color={'text.secondary'}
                               sx={{ mr: 1 }}
                             >
-                              {mensajeAlertHorasDinamicas}
+                              Tiempo solicitado:
+                            </Typography>
+                            <Typography variant="subtitle2">
+                              {`${totalHorasPermiso}`}
                             </Typography>
                           </Box>
-                        )}
-                        <Box
-                          display={'flex'}
-                          justifyContent={'right'}
-                          sx={{ mt: 1 }}
-                        >
-                          <Typography
-                            variant="subtitle2"
-                            color={'text.secondary'}
-                            sx={{ mr: 1 }}
-                          >
-                            Tiempo solicitado:
-                          </Typography>
-                          <Typography variant="subtitle2">
-                            {`${totalHorasPermiso}`}
-                          </Typography>
-                        </Box>
+                        </Grid>
                       </Grid>
-                    </Grid>
-                  ) : (
-                    <>
-                      <Grid
-                        item
-                        xs={12}
-                        md={
-                          tipoPermisoSeleccionado?.periodo === TipoPeriodo.DIAS
-                            ? 3
-                            : 4
-                        }
-                      >
-                        <FormInputText
-                          id={'horaInicio'}
-                          disabled={
-                            flujoAprobacion?.de?.puesto?.nombre
-                              ? horarioPermiso
-                              : true
-                          }
-                          placeholder={'HH:mm'}
-                          control={control}
-                          name="horaInicio"
-                          label={'Hora desde'}
-                          rules={{
-                            required: 'Este campo es requerido',
-                            onChange: (value) => {
-                              setValue(
-                                'horaInicio',
-                                mascaraHora(value.target.value.toString())
-                              )
+                    ) : tipoPermisoSeleccionado.sigla ===
+                      siglasTiposPermiso.VACACIONES ? (
+                      <Grid item xs={12} md={6}>
+                        <Typography variant="subtitle2">Periodo</Typography>
+                        <RadioGroup
+                          row
+                          value={valuePeriodo}
+                          onChange={handleChangePeriodo}
+                          sx={{
+                            pl: 2,
+                            justifyContent: 'space-evenly',
+                            '& .MuiFormControlLabel-label': {
+                              typography: 'subtitle2',
                             },
-                            validate: (value) => {
-                              if (!validarFormatoHora(value.toString())) {
-                                return 'Llene en formato de horas validas (24 hrs).'
-                              }
-                              if (
-                                !validacionHoraLaboral(
-                                  ...getValues(['horaInicio'])
+                          }}
+                        >
+                          <FormControlLabel
+                            value={abreviacionTurnoDeHorario.TURNO_MANANA}
+                            control={<Radio />}
+                            label="Mañana"
+                          />
+                          <FormControlLabel
+                            value={abreviacionTurnoDeHorario.TURNO_TARDE}
+                            control={<Radio />}
+                            label="Tarde"
+                          />
+                          <FormControlLabel
+                            value={abreviacionTurnoDeHorario.DIA_COMPLETO}
+                            control={<Radio />}
+                            label="Día completo"
+                          />
+                        </RadioGroup>
+                      </Grid>
+                    ) : (
+                      <>
+                        <Grid
+                          item
+                          xs={12}
+                          md={
+                            tipoPermisoSeleccionado?.periodo ===
+                            TipoPeriodo.DIAS
+                              ? 3
+                              : 4
+                          }
+                        >
+                          <FormInputText
+                            id={'horaInicio'}
+                            disabled={
+                              flujoAprobacion?.de?.puesto?.nombre
+                                ? horarioPermiso
+                                : true
+                            }
+                            placeholder={'HH:mm'}
+                            control={control}
+                            name="horaInicio"
+                            label={'Hora desde'}
+                            rules={{
+                              required: 'Este campo es requerido',
+                              onChange: (value) => {
+                                setValue(
+                                  'horaInicio',
+                                  mascaraHora(value.target.value.toString())
                                 )
-                              )
-                                return 'La peticion esta fuera del horario laboral'
-                              if (
-                                !validarTiempoSolicitudPermiso(
+                              },
+                              validate: (value) => {
+                                if (!validarFormatoHora(value.toString())) {
+                                  return 'Llene en formato de horas validas (24 hrs).'
+                                }
+                                if (
+                                  !validacionHoraLaboral(
+                                    ...getValues(['horaInicio'])
+                                  )
+                                )
+                                  return 'La peticion esta fuera del horario laboral'
+                                if (
+                                  !validarTiempoSolicitudPermiso(
+                                    ...getValues([
+                                      'fechaInicio',
+                                      'fechaFin',
+                                      'horaInicio',
+                                      'horaFin',
+                                    ])
+                                  )
+                                ) {
+                                  Alerta({
+                                    mensaje:
+                                      'EL tiempo de la petición es mayor al tiempo restante.',
+                                    variant: 'error',
+                                  })
+                                  return ''
+                                }
+                              },
+                            }}
+                          />
+                        </Grid>
+                        <Grid
+                          item
+                          xs={12}
+                          md={
+                            tipoPermisoSeleccionado?.periodo ===
+                            TipoPeriodo.DIAS
+                              ? 3
+                              : 4
+                          }
+                        >
+                          <FormInputText
+                            id={'horaFin'}
+                            disabled={
+                              flujoAprobacion?.de?.puesto?.nombre
+                                ? horarioPermiso
+                                : true
+                            }
+                            control={control}
+                            name="horaFin"
+                            placeholder={'HH:mm'}
+                            label={'Hora hasta'}
+                            rules={{
+                              required: 'Este campo es requerido',
+                              onChange: (value) => {
+                                setValue(
+                                  'horaFin',
+                                  mascaraHora(value.target.value.toString())
+                                )
+                              },
+                              validate: (value) => {
+                                if (!validarFormatoHora(value.toString())) {
+                                  return 'Llene en formato de horas validas (24 hrs).'
+                                }
+                                if (
+                                  !validacionHoraLaboral(
+                                    ...getValues(['horaFin'])
+                                  )
+                                )
+                                  return 'La peticion esta fuera del horario laboral'
+                                return validacionHoraFin(
                                   ...getValues([
                                     'fechaInicio',
                                     'fechaFin',
@@ -2425,90 +2824,34 @@ const VistaCrearSolicitudSalida = ({
                                     'horaFin',
                                   ])
                                 )
-                              ) {
-                                Alerta({
-                                  mensaje:
-                                    'EL tiempo de la petición es mayor al tiempo restante.',
-                                  variant: 'error',
-                                })
-                                return ''
-                              }
-                            },
-                          }}
-                        />
-                      </Grid>
-                      <Grid
-                        item
-                        xs={12}
-                        md={
-                          tipoPermisoSeleccionado?.periodo === TipoPeriodo.DIAS
-                            ? 3
-                            : 4
-                        }
-                      >
-                        <FormInputText
-                          id={'horaFin'}
-                          disabled={
-                            flujoAprobacion?.de?.puesto?.nombre
-                              ? horarioPermiso
-                              : true
-                          }
-                          control={control}
-                          name="horaFin"
-                          placeholder={'HH:mm'}
-                          label={'Hora hasta'}
-                          rules={{
-                            required: 'Este campo es requerido',
-                            onChange: (value) => {
-                              setValue(
-                                'horaFin',
-                                mascaraHora(value.target.value.toString())
-                              )
-                            },
-                            validate: (value) => {
-                              if (!validarFormatoHora(value.toString())) {
-                                return 'Llene en formato de horas validas (24 hrs).'
-                              }
-                              if (
-                                !validacionHoraLaboral(
-                                  ...getValues(['horaFin'])
-                                )
-                              )
-                                return 'La peticion esta fuera del horario laboral'
-                              return validacionHoraFin(
-                                ...getValues([
-                                  'fechaInicio',
-                                  'fechaFin',
-                                  'horaInicio',
-                                  'horaFin',
-                                ])
-                              )
-                            },
-                          }}
-                        />
-                      </Grid>
-                    </>
-                  )}
-                  {tipoPermisoSeleccionado?.periodo === TipoPeriodo.DIAS &&
-                    dayjs(getValues('fechaInicio')).isValid() &&
-                    dayjs(getValues('fechaFin')).isValid() &&
-                    !dayjs(getValues('fechaInicio')).isSame(
-                      dayjs(getValues('fechaFin'))
-                    ) && (
-                      <Grid item container xs={12}>
-                        <FormInputCheckbox
-                          id="horasDinamicasRadio"
-                          name="horasDinamicas"
-                          control={control}
-                          label="Establecer horas diferentes para cada día"
-                          onChange={() => {
-                            obtenerFechasPorRangoComponente()
-                          }}
-                          textoToolTip="Seleccione esta opción si desea establecer horas diferentes para cada día, de lo contrario, se establecerá el mismo horario para todos los días."
-                        />
-                      </Grid>
+                              },
+                            }}
+                          />
+                        </Grid>
+                      </>
                     )}
-                </Grid>
+                    {tipoPermisoSeleccionado?.periodo === TipoPeriodo.DIAS &&
+                      dayjs(getValues('fechaInicio')).isValid() &&
+                      dayjs(getValues('fechaFin')).isValid() &&
+                      !dayjs(getValues('fechaInicio')).isSame(
+                        dayjs(getValues('fechaFin'))
+                      ) && (
+                        <Grid item container xs={12}>
+                          <FormInputCheckbox
+                            id="horasDinamicasRadio"
+                            name="horasDinamicas"
+                            control={control}
+                            label="Establecer horas diferentes para cada día"
+                            onChange={() => {
+                              setValuePeriodo('')
+                              obtenerFechasPorRangoComponente()
+                            }}
+                            textoToolTip="Seleccione esta opción si desea establecer horas diferentes para cada día, de lo contrario, se establecerá el mismo horario para todos los días."
+                          />
+                        </Grid>
+                      )}
+                  </Grid>
+                </fieldset>
                 <Grid
                   item
                   xs={xs ? 12 : 2}
@@ -2740,7 +3083,7 @@ const VistaCrearSolicitudSalida = ({
                   </>
                 )}
             </Grid>
-            {tipoPermisoSeleccionado?.compensable && (
+            {tipoPermisoSeleccionado?.compensable && tieneHorarioAsignado && (
               <Grid item md={12}>
                 {tiempoACompensar.total > totalTiempoCompensacion.total && (
                   <Alert sx={{ my: '10px' }} severity="error">
@@ -2758,7 +3101,7 @@ const VistaCrearSolicitudSalida = ({
                   justifyContent={'space-between'}
                 >
                   <Typography variant="subtitle2" sx={{ fontWeight: 'bold' }}>
-                    Horarios de compensacion
+                    Horarios de compensación
                   </Typography>
                   <Typography variant="subtitle2">
                     Total:
@@ -2851,11 +3194,12 @@ const VistaCrearSolicitudSalida = ({
             paddingLeft: 3,
             paddingRight: 3,
             borderRadius: 2,
+            boxShadow: 2,
           }}
         >
           <Grid container spacing={2}>
             <Grid item xs={12} sm={12} md={12}>
-              <Typography variant="subtitle1" fontWeight={600} sx={{ mt: 2 }}>
+              <Typography variant="subtitle2" fontWeight={600} sx={{ mt: 2 }}>
                 Datos adicionales
               </Typography>
             </Grid>
@@ -2866,6 +3210,7 @@ const VistaCrearSolicitudSalida = ({
 
       <Card
         sx={{
+          boxShadow: 2,
           py: 2,
           px: 3,
           borderRadius: 2,
@@ -2878,7 +3223,8 @@ const VistaCrearSolicitudSalida = ({
         >
           <Grid item>
             <Button
-              variant={'outlined'}
+              variant={'text'}
+              sx={{ boxShadow: 1 }}
               onClick={() => {
                 CancelarSolicitud()
               }}
@@ -2890,16 +3236,28 @@ const VistaCrearSolicitudSalida = ({
             <LoadingButton
               color="secondary"
               variant={'contained'}
+              sx={{ boxShadow: 2 }}
               onClick={guardarSolicitudSalida}
               loading={loadingGuardarEnviarSolicitud}
+              disabled={
+                !tieneHorarioAsignado ||
+                condicionSiEsVacacionesDeshabilitar ||
+                (tiempoRestante.total === 0 && deshabililitarCampos)
+              }
             >
               Guardar
             </LoadingButton>
             <LoadingButton
               color="primary"
               variant={'contained'}
+              sx={{ boxShadow: 2 }}
               onClick={enviarSolicitudSalida}
               loading={loadingGuardarEnviarSolicitud}
+              disabled={
+                !tieneHorarioAsignado ||
+                condicionSiEsVacacionesDeshabilitar ||
+                (tiempoRestante.total === 0 && deshabililitarCampos)
+              }
             >
               Enviar
             </LoadingButton>
@@ -2919,4 +3277,5 @@ const VistaCrearSolicitudSalida = ({
     </Box>
   )
 }
+
 export default VistaCrearSolicitudSalida

@@ -246,7 +246,7 @@ export const SubirArchivo = ({
                     fontSize={13}
                     color={'text.secondary'}
                   >
-                    Tamaño máximo del archivo: {tamano} Mb.
+                    Tamaño máximo del archivo: {tamano} MB.
                   </Typography>
                 )}
               </Box>

@@ -10,6 +10,7 @@ export interface JustificacionCRUDType {
   id: string
   nombre: string
 }
+
 export interface PermisoCRUDType {
   id: string
   motivo: string
@@ -49,6 +50,7 @@ export interface PermisoCRUDType {
   descripcion: string
   periodoOmision: string
   esJustificada?: boolean
+  turnoPeriodo?: string
 }
 
 export interface OpcionesType {
@@ -58,6 +60,7 @@ export interface OpcionesType {
   grupo: string
   descripcion: string
 }
+
 export interface DocumentoType {
   nombre: string
   nombrePublico: string
@@ -81,9 +84,11 @@ interface usurioRolFlujo {
   idRol: string
   idUsuario: string
 }
+
 export interface Required {
   required?: string
 }
+
 export interface PermisoCreateType {
   id?: string
   idSolicitudReferencia?: string | null
@@ -157,11 +162,14 @@ export interface PermisoAnulacionCreateType {
   justificacionAnulacion?: string | null
   idSolicitudReferencia?: string
 }
+
 export interface fechaHoraInicioHoraFin {
   fecha: string | Date
   horaInicio: string
   horaFin: string
+  turnoPeriodo?: string
 }
+
 export interface OmisionCreateType {
   id?: string
   fechaInicio: string
@@ -173,6 +181,7 @@ export interface OmisionCreateType {
   descripcion: string
   periodoOmision: string
 }
+
 export interface OmisionesUpdateType {
   id?: string
   horaMarcadoOmision: string
@@ -209,6 +218,7 @@ interface Usuario {
   asignacionPuesto: AsignacionPuesto[]
   asignacionPuestoEventual: AsignacionDePuestoEventualCRUDType[]
 }
+
 export interface AsignacionPuesto {
   idPuesto: string
   estado: EstadosAsignacionPuesto
@@ -234,6 +244,7 @@ interface DetallePermiso {
   horaFin: string
   fechaInicio: string
   fechaFin: string
+  turnoPeriodo: string
 }
 
 interface DetallesCompensaciones {
@@ -343,6 +354,7 @@ export enum EstadoDocumentoBandeja {
   ENVIADO_ANULACION = 'ENVIADO_ANULACION',
   ENVIADO_MODIFICACION = 'ENVIADO_MODIFICACION',
 }
+
 interface DetalleUsuario {
   idUsuario: string
   usuario: {
@@ -351,6 +363,7 @@ interface DetalleUsuario {
     asignacionPuestoEventual: [{ puestoEventual: PuestoType }]
   }
 }
+
 interface DetalleSolicitud {
   id: string
   permiso: {

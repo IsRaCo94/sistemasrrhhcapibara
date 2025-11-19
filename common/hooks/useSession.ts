@@ -83,7 +83,7 @@ export const useSession = () => {
       mostrarFullScreen()
       await delay(1000)
 
-      const respuesta = await sesionPeticion({
+      const respuesta = await Servicios.get({
         url: `${Constantes.baseUrl}/logout`,
       })
 
@@ -91,11 +91,11 @@ export const useSession = () => {
         setTimeout(() => {
           window.location.href = respuesta.url
         }, 2000)
-        borrarCookiesSesion()
         imprimir(`finalizando con respuesta`, respuesta)
       } else {
         window.location.reload()
       }
+      borrarCookiesSesion()
     } catch (e) {
       imprimir(`Error al cerrar sesión: `, e)
       window.location.reload()
@@ -106,16 +106,17 @@ export const useSession = () => {
 
   const actualizarSesion = async () => {
     imprimir(`Actualizando token 🚨`)
-
     try {
       const respuesta = await Servicios.post({
         url: `${Constantes.baseUrl}/token`,
+        body: {
+          token: leerCookie('token'),
+        },
       })
-
       guardarCookie('token', respuesta.datos?.access_token)
-
       await delay(500)
     } catch (e) {
+      imprimir('Error actualizando token 🚨', e)
       await cerrarSesion()
     }
   }

@@ -242,7 +242,7 @@ export const Flujos = ({
             />
             <AlertDialog
               isOpen={mostrarAlertaEliminarFlujo}
-              titulo={'Confirmar Acción'}
+              titulo={'Confirmar acción'}
               texto={`¿Esta seguro de eliminar la configuración del flujo seleccionado?`}
             >
               <Grid
@@ -259,7 +259,7 @@ export const Flujos = ({
                 <Button
                   variant={'contained'}
                   onClick={() => aceptarAlertaEliminarFlujo(dato.id)}
-                  color='error'
+                  color="error"
                 >
                   Si, eliminar
                 </Button>
@@ -418,7 +418,7 @@ export const Flujos = ({
     <>
       <AlertDialog
         isOpen={mostrarAlertaEstadoActivo}
-        titulo={'Confirmar Acción'}
+        titulo={'Confirmar acción'}
         texto={
           flujoEdicion?.estado == 'ACTIVO'
             ? '¿Esta seguro de inactivar la configuración del flujo seleccionado?'
@@ -460,12 +460,15 @@ export const Flujos = ({
       <Grid item xs={12} sm={12} md={12}>
         <Box sx={{ width: '100%' }}>
           <Alert severity="info" sx={{ mb: 2 }}>
-            Las configuraciones especiales realizadas en este apartado afectaran
-            en el flujo de solicitudes de los nodos hijos dependientes.
+            <Typography variant="subtitle2">
+              Las configuraciones especiales realizadas en este apartado
+              afectarán en el flujo de solicitudes de las unidades
+              organizacionales (nodos hijos) dependientes.
+            </Typography>
           </Alert>
         </Box>
         <Typography variant="subtitle2" color={'text.secondary'}>
-          Unidad Organizacional:
+          Unidad Organizacional
         </Typography>
         <Typography variant="subtitle2">{`${defaultUnidadOption.label} `}</Typography>
       </Grid>

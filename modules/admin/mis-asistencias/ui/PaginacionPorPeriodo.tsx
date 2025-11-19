@@ -11,18 +11,21 @@ interface PaginacionPorPeriodoProps {
   obtenerFechaInicio: (fechaInicio: string) => void
   obtenerFechaFin: (fechaFin: string) => void
   cambiarPagina: (pagina: number) => void
+  tipoPeriodoCierreAsistencia: string
 }
 
 const PaginacionPorPeriodo = ({
   obtenerFechaFin,
   obtenerFechaInicio,
   cambiarPagina,
+  tipoPeriodoCierreAsistencia,
 }: PaginacionPorPeriodoProps) => {
   const { data: periodos, error } = useFetch<PeriodoType[]>({
     url: '/fechas-cortes/periodos',
     params: {
       tipo: TipoCorte.ASISTENCIA,
       gestion: LibreriaFechas.obtenerGestionActual(),
+      tipoAsignacion: tipoPeriodoCierreAsistencia,
     },
     options: {
       revalidateOnFocus: false,

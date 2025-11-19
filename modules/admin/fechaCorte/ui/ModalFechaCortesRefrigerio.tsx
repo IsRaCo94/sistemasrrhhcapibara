@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
 import { InterpreteMensajes } from '../../../../common/utils'
-import { Constantes, TipoCorte } from '../../../../config'
+import {
+  Constantes,
+  TipoCorte,
+  TipoPeriodoCierreAsistencia,
+} from '../../../../config'
 
 import {
   Box,
@@ -9,7 +13,6 @@ import {
   DialogContent,
   Divider,
   Grid,
-  ListItemText,
   Stack,
   Typography,
 } from '@mui/material'
@@ -31,7 +34,7 @@ import { LibreriaFechas } from '../../../../common/lib/libreria-fechas'
 import { TablaFechaCortes } from './TablaFechaCortes'
 import CustomDialogActions from '../../../../common/components/ui/CustomDialogActions'
 import { LoadingButton } from '@mui/lab'
-import { Icono } from '../../../../common/components/ui'
+import { AlertDialog, Icono } from '../../../../common/components/ui'
 
 export interface ModalFechaCorteType {
   gestion: number
@@ -122,6 +125,7 @@ export const VistaModalFechaCorteRefrigerio = ({
           gestion: gestion,
           mes: periodo.mes + 1,
           estado: periodo.estado,
+          tipoAsignacion: TipoPeriodoCierreAsistencia.ITEM,
         }
 
         return creaActualizaPeriodo
@@ -132,7 +136,11 @@ export const VistaModalFechaCorteRefrigerio = ({
           tipoAccion === AccionType.EDIT ? `/${gestion}` : ''
         }`,
         tipo: tipoAccion === AccionType.EDIT ? 'patch' : 'post',
-        body: { periodos: reqFechaCorte, tipo: TipoCorte.REFRIGERIO },
+        body: {
+          periodos: reqFechaCorte,
+          tipo: TipoCorte.REFRIGERIO,
+          tipoAsignacion: TipoPeriodoCierreAsistencia.ITEM,
+        },
       })
       Alerta({
         mensaje: InterpreteMensajes(respuesta),
@@ -155,6 +163,7 @@ export const VistaModalFechaCorteRefrigerio = ({
         tipo: 'patch',
         params: {
           filtro: TipoCorte.REFRIGERIO,
+          tipoAsignacion: TipoPeriodoCierreAsistencia.ITEM,
         },
       })
       Alerta({
@@ -362,34 +371,40 @@ export const VistaModalFechaCorteRefrigerio = ({
   }, [watch('mesInicial')])
 
   return (
-    <form onSubmit={handleSubmit(guardarActualizarFechaCorte)}>
-      <DialogContent dividers>
-        {verAlertConfirmacion ? (
-          <ListItemText
-            primary={
-              <Typography
-                variant="subtitle2"
-                textAlign={'center'}
-                sx={{ fontWeight: 600, fontSize: 22, mb: 2 }}
-              >
-                Mensaje de Confirmación
-              </Typography>
-            }
-            secondary={
-              <Typography variant="subtitle2" textAlign={'center'}>
-                Esta segúro de guardar las fechas del periodo de cierre de
-                refrigerio para la gestión seleccionada?
-              </Typography>
-            }
-          />
-        ) : (
+    <>
+      <AlertDialog
+        isOpen={verAlertConfirmacion}
+        titulo={'Confirmar acción'}
+        texto={
+          '¿Esta segúro de guardar las fechas del periodo de cierre de refrigerio para la gestión seleccionada?'
+        }
+      >
+        <Grid width={'100%'} display={'flex'} justifyContent={'space-between'}>
+          <Button
+            variant={'text'}
+            sx={{ boxShadow: 2 }}
+            onClick={cancelarConfirmacion}
+          >
+            Cancelar
+          </Button>
+          <Button
+            variant={'contained'}
+            sx={{ boxShadow: 2 }}
+            onClick={confirmarGuardado}
+          >
+            Si, guardar
+          </Button>
+        </Grid>
+      </AlertDialog>
+      <form onSubmit={handleSubmit(guardarActualizarFechaCorte)}>
+        <DialogContent>
           <Stack>
             <Stack direction={'row'} justifyContent={'space-between'}>
               <Stack direction={'row'} gap={1} alignItems={'center'}>
-                <Typography variant="subtitle2" fontWeight={'bold'}>
-                  GESTIÓN:
+                <Typography variant="subtitle2" fontWeight={'600'}>
+                  GESTIÓN
                 </Typography>
-                <Typography variant="subtitle2" fontWeight={'bold'}>
+                <Typography variant="subtitle2" fontWeight={'600'}>
                   {gestion}
                 </Typography>
               </Stack>
@@ -410,7 +425,7 @@ export const VistaModalFechaCorteRefrigerio = ({
               )}
               {tipoAccion === AccionType.READ && (
                 <LoadingButton
-                  variant={'outlined'}
+                  variant={'text'}
                   loading={loadingModal}
                   color={'info'}
                   size="small"
@@ -419,7 +434,7 @@ export const VistaModalFechaCorteRefrigerio = ({
                     await verificarPeriodoCierre(gestion)
                   }}
                   loadingPosition="start"
-                  sx={{ textTransform: 'none' }}
+                  sx={{ textTransform: 'none', boxShadow: 2 }}
                 >
                   Actualizar estados
                 </LoadingButton>
@@ -655,34 +670,33 @@ export const VistaModalFechaCorteRefrigerio = ({
               <TablaFechaCortes fechaCortesData={periodos} />
             )}
           </Stack>
-        )}
-        <Box height={'10px'} />
-        <ProgresoLineal mostrar={loadingModal} />
-        <Box height={'5px'} />
-      </DialogContent>
-      <CustomDialogActions>
-        <Button
-          variant={'outlined'}
-          disabled={loadingModal}
-          onClick={verAlertConfirmacion ? cancelarConfirmacion : accionCancelar}
-        >
-          {verAlertConfirmacion
-            ? tipoAccion === AccionType.READ
-              ? 'Cerrar'
-              : 'Cancelar'
-            : tipoAccion === AccionType.EDIT || tipoAccion === AccionType.CREATE ?  'Cancelar' : 'Cerrar'}
-        </Button>
-        {tipoAccion !== AccionType.READ && (
+          <Box height={'10px'} />
+          <ProgresoLineal mostrar={loadingModal} />
+          <Box height={'5px'} />
+        </DialogContent>
+        <CustomDialogActions>
           <Button
-            variant={'contained'}
+            variant={'text'}
+            sx={{ boxShadow: 2 }}
             disabled={loadingModal}
-            type={verAlertConfirmacion ? 'button' : 'submit'}
-            onClick={verAlertConfirmacion ? confirmarGuardado : undefined}
+            onClick={accionCancelar}
           >
-            {verAlertConfirmacion ? 'Confirmar' : 'Guardar'}
+            {tipoAccion === AccionType.EDIT || tipoAccion === AccionType.CREATE
+              ? 'Cancelar'
+              : 'Cerrar'}
           </Button>
-        )}
-      </CustomDialogActions>
-    </form>
+          {tipoAccion !== AccionType.READ && (
+            <Button
+              variant={'contained'}
+              sx={{ boxShadow: 2 }}
+              disabled={loadingModal}
+              type={'submit'}
+            >
+              Guardar
+            </Button>
+          )}
+        </CustomDialogActions>
+      </form>
+    </>
   )
 }

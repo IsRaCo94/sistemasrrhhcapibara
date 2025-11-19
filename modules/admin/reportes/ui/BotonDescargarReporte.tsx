@@ -59,6 +59,7 @@ export default function BotonDescargarReporte({
         variant="contained"
         color="secondary"
         disabled={disabled}
+        sx={{ boxShadow: 2 }}
         endIcon={<KeyboardArrowDownIcon />}
       >
         Descargar

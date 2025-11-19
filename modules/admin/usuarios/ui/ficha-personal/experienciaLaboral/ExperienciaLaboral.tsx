@@ -11,14 +11,15 @@ import {
 } from '@mui/material'
 import { ReactNode, useEffect, useState } from 'react'
 import {
+  AlertDialog,
   CustomDataTable,
   CustomDialog,
   IconoTooltip,
 } from '../../../../../../common/components/ui'
 import { useAlerts, useSession } from '../../../../../../common/hooks'
-import { InterpreteMensajes } from '../../../../../../common/utils'
+import { delay, InterpreteMensajes } from '../../../../../../common/utils'
 import { imprimir } from '../../../../../../common/utils/imprimir'
-import { Constantes, Roles } from '../../../../../../config'
+import { Constantes, Estados, Roles } from '../../../../../../config'
 import { Paginacion } from '../../../../../../common/components/ui/Paginacion'
 import { IconoBoton } from '../../../../../../common/components/ui/botones/IconoBoton'
 import { ColumnaType } from '../../../../../../common/types'
@@ -56,6 +57,32 @@ export const ExperienciaLaboral = ({
   const [experienciasLaboral, setExperienciasLaboral] = useState<
     Array<CrearEditarExperienciaLaboral>
   >([])
+
+  const [
+    mostrarAlertaEstadoExperienaLaboral,
+    setMostrarAlertaEstadoExperienciaLaboral,
+  ] = useState(false)
+
+  const cambiarEstadoExperienciaLaboralModal = async (
+    experiencia: CrearEditarExperienciaLaboral
+  ) => {
+    setExperienciaLaboral(experiencia)
+    setMostrarAlertaEstadoExperienciaLaboral(true)
+  }
+
+  const cancelarAlertaEstadoExperienciaLaboral = async () => {
+    setMostrarAlertaEstadoExperienciaLaboral(false)
+    await delay(500)
+    setExperienciaLaboral(null)
+  }
+
+  const aceptarAlertaEstadoExperienciaLaboral = async () => {
+    setMostrarAlertaEstadoExperienciaLaboral(false)
+    if (experienciaLaboral) {
+      await cambiarEstadoExperienciaLaboralPeticion(experienciaLaboral)
+    }
+    setExperienciaLaboral(null)
+  }
 
   const acciones: Array<ReactNode> = [
     <IconoTooltip
@@ -99,85 +126,104 @@ export const ExperienciaLaboral = ({
       campo: 'tipoEntidad',
       nombre: 'Tipo Entidad',
     },
+    { campo: 'estado', nombre: 'Estado' },
     { campo: 'acciones', nombre: 'Acciones' },
   ]
 
   const contenidoTabla: Array<Array<ReactNode>> = experienciasLaboral.map(
-    (experiencia, indexExperiencia) => [
-      <Typography
-        key={`${experiencia.id}-${indexExperiencia}-entidad`}
-        variant={'subtitle2'}
-      >
-        {experiencia.entidad}
-      </Typography>,
-      <Typography
-        key={`${experiencia.id}-${indexExperiencia}-cargo`}
-        variant={'subtitle2'}
-      >
-        {experiencia.cargo}
-      </Typography>,
-      <Typography
-        key={`${experiencia.id}-${indexExperiencia}-pais`}
-        variant={'subtitle2'}
-      >
-        {typeof experiencia.pais === 'string' ? experiencia.pais : '-'}
-      </Typography>,
-      <Typography
-        key={`${experiencia.id}-${indexExperiencia}-fechaInicio`}
-        variant={'subtitle2'}
-      >
-        {LibreriaFechas.formatearDDMMYYYY(experiencia.fechaInicio)}
-      </Typography>,
-      <Typography
-        key={`${experiencia.id}-${indexExperiencia}-fechaFin`}
-        variant={'subtitle2'}
-      >
-        {LibreriaFechas.formatearDDMMYYYY(experiencia.fechaFin)}
-      </Typography>,
-      <Typography
-        key={`${experiencia.id}-${indexExperiencia}-fechaFin`}
-        variant={'subtitle2'}
-      >
-        {experiencia.tipoEntidad}
-      </Typography>,
-      <Grid key={`${experiencia.id}-${indexExperiencia}-acciones`}>
-        <IconoTooltip
-          id={'verPdf'}
-          color={'primary'}
-          titulo={'Ver PDF'}
-          accion={() => {
-            verPdfFunction(experiencia)
-          }}
-          icono={'picture_as_pdf'}
-          name={'verPdf'}
-        />
-        {estaAutenticado && rolUsuario?.idRol === Roles.USUARIO && (
-          <>
-            <IconoTooltip
-              id={'editar'}
-              color={'success'}
-              titulo={'editar'}
-              accion={() => {
-                editarExperienciaLaboral(experiencia)
-              }}
-              icono={'edit'}
-              name={'editar'}
-            />
-
-            <IconoTooltip
-              id={'eliminar'}
-              color={'error'}
-              titulo={'Borrar'}
-              accion={() => {
-                eliminar(experiencia)
-              }}
-              icono={'delete'}
-              name={'Eliminar'}
-            />
-          </>
-        )}
-      </Grid>,
-    ]
+    (experiencia, indexExperiencia) => {
+      const fila = [
+        <Typography
+          key={`${experiencia.id}-${indexExperiencia}-entidad`}
+          variant={'subtitle2'}
+        >
+          {experiencia.entidad}
+        </Typography>,
+        <Typography
+          key={`${experiencia.id}-${indexExperiencia}-cargo`}
+          variant={'subtitle2'}
+        >
+          {experiencia.cargo}
+        </Typography>,
+        <Typography
+          key={`${experiencia.id}-${indexExperiencia}-pais`}
+          variant={'subtitle2'}
+        >
+          {typeof experiencia.pais === 'string' ? experiencia.pais : '-'}
+        </Typography>,
+        <Typography
+          key={`${experiencia.id}-${indexExperiencia}-fechaInicio`}
+          variant={'subtitle2'}
+        >
+          {LibreriaFechas.formatearDDMMYYYY(experiencia.fechaInicio)}
+        </Typography>,
+        <Typography
+          key={`${experiencia.id}-${indexExperiencia}-fechaFin`}
+          variant={'subtitle2'}
+        >
+          {LibreriaFechas.formatearDDMMYYYY(experiencia.fechaFin)}
+        </Typography>,
+        <Typography
+          key={`${experiencia.id}-${indexExperiencia}-fechaFin`}
+          variant={'subtitle2'}
+        >
+          {experiencia.tipoEntidad}
+        </Typography>,
+        <Typography
+          key={`${experiencia.id}-${indexExperiencia}-estado`}
+          variant={'subtitle2'}
+        >
+          {experiencia.estado}
+        </Typography>,
+        <Grid key={`${experiencia.id}-${indexExperiencia}-acciones`}>
+          <IconoTooltip
+            id={'verPdf'}
+            color={'primary'}
+            titulo={'Ver PDF'}
+            accion={() => {
+              verPdfFunction(experiencia)
+            }}
+            icono={'picture_as_pdf'}
+            name={'verPdf'}
+          />
+          {estaAutenticado && rolUsuario?.idRol === Roles.USUARIO && (
+            <>
+              <IconoTooltip
+                id={'editar'}
+                color={'success'}
+                titulo={'editar'}
+                accion={() => {
+                  editarExperienciaLaboral(experiencia)
+                }}
+                icono={'edit'}
+                name={'editar'}
+              />
+              <IconoTooltip
+                id={'estado'}
+                titulo={
+                  experiencia.estado == Estados.ACTIVO ? 'Inactivar' : 'Activar'
+                }
+                color={
+                  experiencia.estado == Estados.ACTIVO ? 'success' : 'error'
+                }
+                accion={async () => {
+                  await cambiarEstadoExperienciaLaboralModal(experiencia)
+                }}
+                icono={
+                  experiencia.estado == 'ACTIVO' ? 'toggle_on' : 'toggle_off'
+                }
+                name={
+                  experiencia.estado == 'ACTIVO'
+                    ? 'Inactivar Usuario'
+                    : 'Activar Usuario'
+                }
+              />
+            </>
+          )}
+        </Grid>,
+      ]
+      return fila
+    }
   )
 
   const cancelForm = () => {
@@ -233,15 +279,22 @@ export const ExperienciaLaboral = ({
     setVerForm(true)
   }
 
-  const eliminar = async (experienca: CrearEditarExperienciaLaboral) => {
+  const cambiarEstadoExperienciaLaboralPeticion = async (
+    experienca: CrearEditarExperienciaLaboral
+  ) => {
     try {
       await sesionPeticion({
-        url: `${Constantes.baseUrl}/experiencia-labroral/activarDesctivar/${experienca.id}`,
-        tipo: 'DELETE',
+        url: `${Constantes.baseUrl}/experiencia-labroral/activarDesactivar/${experienca.id}`,
+        tipo: 'PATCH',
       })
-      Alerta({ mensaje: `Registro eliminado correctament`, variant: 'success' })
+      Alerta({
+        mensaje: `Se ${
+          experienca.estado === 'ACTIVO' ? 'inactivó' : 'activó'
+        } la experiencia laboral seleccionado correctamente`,
+        variant: 'success',
+      })
     } catch (error) {
-      imprimir(`Error al eliminar el registro`, error)
+      imprimir(`Error al cambiar el estado del registro`, error)
       Alerta({ mensaje: `${InterpreteMensajes(error)}`, variant: 'error' })
     } finally {
       await obtenerExperienciaLaboral()
@@ -279,6 +332,28 @@ export const ExperienciaLaboral = ({
 
   return (
     <>
+      <AlertDialog
+        isOpen={mostrarAlertaEstadoExperienaLaboral}
+        titulo={'Confirmar acción'}
+        texto={`¿Está seguro de ${
+          experienciaLaboral?.estado == 'ACTIVO' ? 'inactivar' : 'activar'
+        } la experiencia laboral seleccionada?`}
+      >
+        <Grid container justifyContent={'space-between'}>
+          <Button
+            variant={'outlined'}
+            onClick={cancelarAlertaEstadoExperienciaLaboral}
+          >
+            Cancelar
+          </Button>
+          <Button
+            variant={'contained'}
+            onClick={aceptarAlertaEstadoExperienciaLaboral}
+          >
+            Aceptar
+          </Button>
+        </Grid>
+      </AlertDialog>
       <CustomDialog
         isOpen={verPdf}
         handleClose={cancelVerPDF}

@@ -201,11 +201,14 @@ export const VistaModalAsignacion = ({
                     Rol del titular
                   </Typography>
                   <Typography variant="subtitle2">
-                    {LibreriaCadena.reemplazarGuionBajoPorEspacio(puesto?.asignacion.rol?.rol)}
+                    {LibreriaCadena.reemplazarGuionBajoPorEspacio(
+                      puesto?.asignacion.rol?.rol
+                    )}
                   </Typography>
                 </Grid>
               )}
-              {typeof puesto?.asignacion === 'string' && (
+            {typeof puesto?.asignacion === 'string' && (
+              <Grid item xs={12} sm={12} md={12}>
                 <FormInputDropdownFilter
                   id={'idUsuario'}
                   name="idUsuario"
@@ -217,10 +220,7 @@ export const VistaModalAsignacion = ({
                   renderOption={(props, option) => (
                     <li {...props}>
                       <Box>
-                        <Typography
-                          variant="subtitle2"
-                          color={'text.primary'}
-                        >
+                        <Typography variant="subtitle2" color={'text.primary'}>
                           {option.label}
                         </Typography>
                         <Typography
@@ -233,28 +233,31 @@ export const VistaModalAsignacion = ({
                     </li>
                   )}
                 />
-              )}
+              </Grid>
+            )}
             {(typeof puesto?.asignacion === 'string' ||
               (typeof puesto?.asignacion !== 'string' &&
                 !puesto?.asignacion?.rol)) && (
-              <FormInputDropdown
-                id={'idRol'}
-                name="idRol"
-                control={control}
-                label="Rol"
-                options={roles.map((rol, indexrol) => {
-                  return {
-                    key: `rol-${rol.id}-${indexrol}`,
-                    label: `${LibreriaCadena.reemplazarGuionBajoPorEspacio(
-                      rol.rol
-                    )}`,
-                    value: rol.id,
-                    data: `${rol.tipoParticipacion}`,
-                  }
-                })}
-                textoToolTip="Asignación de roles exclusiva para puestos y cargos con responsabilidades de liderazgo y supervisión"
-                segundoLabel="(opcional)"
-              />
+              <Grid item xs={12} sm={12} md={12}>
+                <FormInputDropdown
+                  id={'idRol'}
+                  name="idRol"
+                  control={control}
+                  label="Rol"
+                  options={roles.map((rol, indexrol) => {
+                    return {
+                      key: `rol-${rol.id}-${indexrol}`,
+                      label: `${LibreriaCadena.reemplazarGuionBajoPorEspacio(
+                        rol.rol
+                      )}`,
+                      value: rol.id,
+                      data: `${rol.tipoParticipacion}`,
+                    }
+                  })}
+                  segundoLabel="(opcional)"
+                  textoToolTip="Asignación de roles exclusiva para puestos y cargos con responsabilidades de liderazgo y supervisión."
+                />
+              </Grid>
             )}
 
             <Grid item xs={12} sm={12} md={12}>
@@ -262,7 +265,7 @@ export const VistaModalAsignacion = ({
                 id={'nroItem'}
                 control={control}
                 name="nroItem"
-                label="Nro Ítem"
+                label="Nro de ítem"
                 rules={{
                   required: 'Este campo es requerido',
                   maxLength: {
@@ -285,14 +288,20 @@ export const VistaModalAsignacion = ({
         </DialogContent>
         <CustomDialogActions>
           <Button
-            variant={'outlined'}
+            variant={'text'}
+            sx={{ boxShadow: 2 }}
             disabled={loadingModal}
             onClick={accionCancelar}
           >
             Cancelar
           </Button>
 
-          <Button variant={'contained'} disabled={loadingModal} type={'submit'}>
+          <Button
+            variant={'contained'}
+            sx={{ boxShadow: 2 }}
+            disabled={loadingModal}
+            type={'submit'}
+          >
             Guardar
           </Button>
         </CustomDialogActions>

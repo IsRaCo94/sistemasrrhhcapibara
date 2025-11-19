@@ -79,3 +79,9 @@ export interface CrearCalculoSistemaType {
   idPermiso?: string
   idUsuario?: string
 }
+
+export enum EstadoRespuesta {
+  EXITO = 'exito',
+  ERROR = 'error',
+  ALERTA = 'alerta',
+}

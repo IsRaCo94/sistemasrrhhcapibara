@@ -10,6 +10,7 @@ import {
   useTheme,
 } from '@mui/material'
 import {
+  AlertDialog,
   CustomDataTable,
   CustomDialog,
   IconoTooltip,
@@ -17,9 +18,9 @@ import {
 import { ReactNode, useEffect, useState } from 'react'
 import { EstudiosAcademicosCRUDType } from '../../../types/ficha-personal/fichaPersonalType'
 import { imprimir } from '../../../../../../common/utils/imprimir'
-import { Constantes, Roles } from '../../../../../../config'
+import { Constantes, Estados, Roles } from '../../../../../../config'
 import { useAlerts, useSession } from '../../../../../../common/hooks'
-import { InterpreteMensajes } from '../../../../../../common/utils'
+import { delay, InterpreteMensajes } from '../../../../../../common/utils'
 import { Paginacion } from '../../../../../../common/components/ui/Paginacion'
 import { ColumnaType } from '../../../../../../common/types'
 import { IconoBoton } from '../../../../../../common/components/ui/botones/IconoBoton'
@@ -48,9 +49,37 @@ export const EstudiosAcademicos = ({
   const [pdf, setPdf] = useState<ArchivoType | null | undefined>(null)
   const { sesionPeticion } = useSession()
   const { Alerta } = useAlerts()
-  const [estudioAcademico, setEstudioAcademicos] =
+  const [estudioAcademico, setEstudioAcademico] =
     useState<EstudiosAcademicosCRUDType | null>(null)
+
+  const [
+    mostrarAlertaEstadoEstudioAcademico,
+    setMostrarAlertaEstadoEstudioAcademico,
+  ] = useState(false)
+
+  const cambiarEstadoEstudioAcademicoModal = async (
+    estudio: EstudiosAcademicosCRUDType
+  ) => {
+    setEstudioAcademico(estudio)
+    setMostrarAlertaEstadoEstudioAcademico(true)
+  }
+
+  const cancelarAlertaEstadoEstudioAcademico = async () => {
+    setMostrarAlertaEstadoEstudioAcademico(false)
+    await delay(500)
+    setEstudioAcademico(null)
+  }
+
+  const aceptarAlertaEstadoEstudioAcademico = async () => {
+    setMostrarAlertaEstadoEstudioAcademico(false)
+    if (estudioAcademico) {
+      await cambiarEstadoEstudioAcademicoPeticion(estudioAcademico)
+    }
+    setEstudioAcademico(null)
+  }
+
   const [actualizar, setActualizar] = useState(false)
+
   const [loading, setLoading] = useState<boolean>(false)
   const [verForm, setVerForm] = useState<boolean>(false)
   const acciones: Array<ReactNode> = [
@@ -83,74 +112,90 @@ export const EstudiosAcademicos = ({
     Array<EstudiosAcademicosCRUDType>
   >([])
   const contenidoTabla: Array<Array<ReactNode>> = estudiosAcademicos.map(
-    (estudio, indexEstudio) => [
-      <Typography
-        key={`${estudio.id}-${indexEstudio}-tipo`}
-        variant={'subtitle2'}
-      >
-        {estudio.nivel}
-      </Typography>,
-      <Typography
-        key={`${estudio.id}-${indexEstudio}-otro`}
-        variant={'subtitle2'}
-      >
-        {estudio.otro ? estudio.otro : '-'}
-      </Typography>,
-      <Typography
-        key={`${estudio.id}-${indexEstudio}-nombre`}
-        variant={'subtitle2'}
-      >
-        {estudio.areaEstudio}
-      </Typography>,
-      <Typography
-        key={`${estudio.id}-${indexEstudio}-fechaEmision`}
-        variant={'subtitle2'}
-      >
-        {LibreriaFechas.formatearDDMMYYYY(estudio.fechaEmision)}
-      </Typography>,
-      <Typography
-        key={`${estudio.id}-${indexEstudio}-institucion`}
-        variant={'subtitle2'}
-      >
-        {estudio.institucion}
-      </Typography>,
-      <Grid key={`${estudio.id}-${indexEstudio}-acciones`}>
-        <IconoTooltip
-          id={'verPDF'}
-          color={'primary'}
-          titulo={'Ver PDF'}
-          accion={() => {
-            verPdfFunction(estudio)
-          }}
-          icono={'picture_as_pdf'}
-          name={'verPDf'}
-        />
-        {estaAutenticado && rolUsuario?.idRol === Roles.USUARIO && (
-          <>
-            <IconoTooltip
-              id={'Editar'}
-              color={'success'}
-              titulo={'Editar'}
-              accion={() => {
-                editarEstudio(estudio)
-              }}
-              icono={'edit'}
-              name={'Editar'}
-            />
-            <IconoTooltip
-              id={'eliminar'}
-              color={'error'}
-              titulo={'Borrar'}
-              accion={() => {
-                eliminar(estudio)
-              }}
-              icono={'delete'}
-              name={'Eliminar'}
-            />
-          </>
-        )}
-      </Grid>,
-    ]
+    (estudio, indexEstudio) => {
+      const fila = [
+        <Typography
+          key={`${estudio.id}-${indexEstudio}-tipo`}
+          variant={'subtitle2'}
+        >
+          {estudio.nivel}
+        </Typography>,
+        <Typography
+          key={`${estudio.id}-${indexEstudio}-otro`}
+          variant={'subtitle2'}
+        >
+          {estudio.otro ? estudio.otro : '-'}
+        </Typography>,
+        <Typography
+          key={`${estudio.id}-${indexEstudio}-nombre`}
+          variant={'subtitle2'}
+        >
+          {estudio.areaEstudio}
+        </Typography>,
+        <Typography
+          key={`${estudio.id}-${indexEstudio}-fechaEmision`}
+          variant={'subtitle2'}
+        >
+          {LibreriaFechas.formatearDDMMYYYY(estudio.fechaEmision)}
+        </Typography>,
+        <Typography
+          key={`${estudio.id}-${indexEstudio}-institucion`}
+          variant={'subtitle2'}
+        >
+          {estudio.institucion}
+        </Typography>,
+        <Typography
+          key={`${estudio.id}-${indexEstudio}-estado`}
+          variant={'subtitle2'}
+        >
+          {estudio.estado}
+        </Typography>,
+        <Grid key={`${estudio.id}-${indexEstudio}-acciones`}>
+          <IconoTooltip
+            id={'verPDF'}
+            color={'primary'}
+            titulo={'Ver PDF'}
+            accion={() => {
+              verPdfFunction(estudio)
+            }}
+            icono={'picture_as_pdf'}
+            name={'verPDf'}
+          />
+
+          {estaAutenticado && rolUsuario?.idRol === Roles.USUARIO && (
+            <>
+              <IconoTooltip
+                id={'Editar'}
+                color={'success'}
+                titulo={'Editar'}
+                accion={() => {
+                  editarEstudio(estudio)
+                }}
+                icono={'edit'}
+                name={'Editar'}
+              />
+              <IconoTooltip
+                id={'estado'}
+                titulo={
+                  estudio.estado == Estados.ACTIVO ? 'Inactivar' : 'Activar'
+                }
+                color={estudio.estado == Estados.ACTIVO ? 'success' : 'error'}
+                accion={async () => {
+                  await cambiarEstadoEstudioAcademicoModal(estudio)
+                }}
+                icono={estudio.estado == 'ACTIVO' ? 'toggle_on' : 'toggle_off'}
+                name={
+                  estudio.estado == 'ACTIVO'
+                    ? 'Inactivar Usuario'
+                    : 'Activar Usuario'
+                }
+              />
+            </>
+          )}
+        </Grid>,
+      ]
+      return fila
+    }
   )
 
   const columnas: Array<ColumnaType> = [
@@ -162,6 +207,7 @@ export const EstudiosAcademicos = ({
       campo: 'Establecimiento de Estudio',
       nombre: 'Establecimiento de Estudio',
     },
+    { campo: 'estado', nombre: 'Estado' },
     { campo: 'acciones', nombre: 'Acciones' },
   ]
 
@@ -204,29 +250,36 @@ export const EstudiosAcademicos = ({
     setVerPdf(false)
   }
   const editarEstudio = (estudio: EstudiosAcademicosCRUDType) => {
-    setEstudioAcademicos(estudio)
+    setEstudioAcademico(estudio)
     setVerForm(true)
   }
   const cancelarForm = () => {
-    setEstudioAcademicos(null)
+    setEstudioAcademico(null)
     setVerForm(false)
     setVerPdf(false)
   }
   const acciconCorrecta = async () => {
-    setEstudioAcademicos(null)
+    setEstudioAcademico(null)
     setVerForm(false)
     await obtenerEstudiosAcademicos()
   }
 
-  const eliminar = async (estudio: EstudiosAcademicosCRUDType) => {
+  const cambiarEstadoEstudioAcademicoPeticion = async (
+    estudio: EstudiosAcademicosCRUDType
+  ) => {
     try {
       await sesionPeticion({
-        url: `${Constantes.baseUrl}/estudios-academicos/activarDesctivar/${estudio.id}`,
-        tipo: 'DELETE',
+        url: `${Constantes.baseUrl}/estudios-academicos/activarDesactivar/${estudio.id}`,
+        tipo: 'PATCH',
       })
-      Alerta({ mensaje: `Registro eliminado correctament`, variant: 'success' })
+      Alerta({
+        mensaje: `Se ${
+          estudio.estado === 'ACTIVO' ? 'inactivó' : 'activó'
+        } el estudio académico seleccionado correctamente`,
+        variant: 'success',
+      })
     } catch (error) {
-      imprimir(`Error al eliminar el registro`, error)
+      imprimir(`Error al cambiar el estado del registro`, error)
       Alerta({ mensaje: `${InterpreteMensajes(error)}`, variant: 'error' })
     } finally {
       await obtenerEstudiosAcademicos()
@@ -267,6 +320,28 @@ export const EstudiosAcademicos = ({
 
   return (
     <>
+      <AlertDialog
+        isOpen={mostrarAlertaEstadoEstudioAcademico}
+        titulo={'Confirmar acción'}
+        texto={`¿Está seguro de ${
+          estudioAcademico?.estado == 'ACTIVO' ? 'inactivar' : 'activar'
+        } el estudio académico seleccionado?`}
+      >
+        <Grid container justifyContent={'space-between'}>
+          <Button
+            variant={'outlined'}
+            onClick={cancelarAlertaEstadoEstudioAcademico}
+          >
+            Cancelar
+          </Button>
+          <Button
+            variant={'contained'}
+            onClick={aceptarAlertaEstadoEstudioAcademico}
+          >
+            Aceptar
+          </Button>
+        </Grid>
+      </AlertDialog>
       <CustomDialog
         isOpen={verPdf}
         handleClose={cancelVerPDF}

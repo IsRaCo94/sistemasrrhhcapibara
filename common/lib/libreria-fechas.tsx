@@ -256,11 +256,13 @@ export class LibreriaFechas {
     const hora_dos = dayjs(horaDos, 'HH:mm')
     return hora_dos.diff(hora_uno)
   }
+
   static diffEnMinutosDeHoras(hora: string, horaDos: string) {
     const hora_uno = dayjs(hora, 'HH:mm')
     const hora_dos = dayjs(horaDos, 'HH:mm')
     return hora_dos.diff(hora_uno, 'minutes')
   }
+
   static aumentarUnMesAUnaFecha(fecha: string) {
     return dayjs(fecha).add(1, 'month').toDate()
   }
@@ -289,6 +291,7 @@ export class LibreriaFechas {
     }
     return dayjs(fechaReducida)
   }
+
   static obtenerFechaMaximaHabil(
     fecha: string,
     cantidadDias: number,
@@ -309,15 +312,18 @@ export class LibreriaFechas {
     }
     return dayjs(fechaMaxima)
   }
+
   static esMayorIgualA(fecha1: string, fecha2: string) {
     return (
       dayjs(fecha1).isSame(dayjs(fecha2)) ||
       dayjs(fecha1).isAfter(dayjs(fecha2))
     )
   }
+
   static esMayorA(fecha1: string, fecha2: string) {
     return dayjs(fecha1).isAfter(dayjs(fecha2))
   }
+
   static obtenerHoraMinutoActual() {
     return dayjs().format('HH:mm')
   }
@@ -326,6 +332,7 @@ export class LibreriaFechas {
     const fechaUnMesAnterior = dayjs(fecha)
     return fechaUnMesAnterior.subtract(1, 'month')
   }
+
   static aumentarDiasAUnaFecha(fecha: string, dias: number) {
     return dayjs(fecha).add(dias, 'day')
   }
@@ -336,17 +343,21 @@ export class LibreriaFechas {
       dayjs(hora1, 'HH:mm').isSame(dayjs(hora2, 'HH:mm'))
     )
   }
+
   static horaEsDespuesDe(hora1: string, hora2: string) {
     return dayjs(hora1, 'HH:mm').isAfter(dayjs(hora2, 'HH:mm'))
   }
-  static reducirAñosAlaFechaActual(anios: number) {
+
+  static reducirAniosAlaFechaActual(anios: number) {
     return dayjs().subtract(anios, 'year')
   }
+
   static fechasIguales(fechaInicio: string, fechaFinal: string) {
     const fechaiIni = dayjs(fechaInicio)
     const fechaFin = dayjs(fechaFinal)
     return fechaiIni.isSame(fechaFin, 'day')
   }
+
   static RangoEntreDosFechas(
     fechaIngresada: string,
     fechaInicio: string,
@@ -357,12 +368,14 @@ export class LibreriaFechas {
       this.fechaAntesIgualDe(fechaIngresada, fechaFinal)
     )
   }
+
   static fechaIgualMayorActual(fechaIngresada: string) {
     return (
       dayjs(fechaIngresada).isAfter(dayjs(this.obtenerFechaActual())) ||
       dayjs(fechaIngresada).isSame(dayjs(this.obtenerFechaActual()), 'day')
     )
   }
+
   static calcularDiasLaborales = (fechaInicio: Dayjs, fechaFin: Dayjs) => {
     let diferenciaDias = 1
     let fechaActual = fechaInicio
@@ -375,9 +388,11 @@ export class LibreriaFechas {
     }
     return diferenciaDias
   }
+
   static convertirMilisegundoAHora(horaMilisegundo: number) {
     return +(horaMilisegundo / 3600000).toFixed(2)
   }
+
   static calculoHorasPorDiasCompensable = (
     fechaInicio: string,
     fechaFin: string,

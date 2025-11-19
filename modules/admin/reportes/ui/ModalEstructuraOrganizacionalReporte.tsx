@@ -284,7 +284,7 @@ export const VistaModalEstructuraOrganizacionalReporte = ({
     <>
       <AlertDialog
         isOpen={verAlertConfirmarGuardar}
-        titulo={'Confirmar Acción'}
+        titulo={'Confirmar acción'}
         texto={`¿Está seguro de guardar el reporte emitido?`}
       >
         <Grid container justifyContent={'space-between'}>
@@ -374,7 +374,6 @@ export const VistaModalEstructuraOrganizacionalReporte = ({
                     ? false
                     : true
                 }
-                // onChange={modificarFechas}
                 options={asignacionList.map((tipoAsignacion, index) => {
                   return {
                     key: `tipo-${index}`,
@@ -401,7 +400,6 @@ export const VistaModalEstructuraOrganizacionalReporte = ({
           >
             Cancelar
           </Button>
-          {/* Boton cerrar reporte */}
           <Stack direction={'row'} spacing={1}>
             {botonGuardar && (
               <>
@@ -413,7 +411,6 @@ export const VistaModalEstructuraOrganizacionalReporte = ({
                   variant={'contained'}
                   disabled={loadingModal}
                   onClick={() => {
-                    //guardarReporte
                     setVerAlertConfirmarGuardar(true)
                   }}
                 >

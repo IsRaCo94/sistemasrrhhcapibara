@@ -7,7 +7,6 @@ import { delay, guardarCookie } from '../../common/utils'
 import { Servicios } from '../../common/services'
 import { Constantes } from '../../config'
 import { imprimir } from '../../common/utils/imprimir'
-import { useAlerts } from '../../common/hooks'
 import { useAuth } from '../../context/auth'
 import { ParsedUrlQuery } from 'querystring'
 import { useSearchParams } from 'next/navigation'
@@ -15,7 +14,6 @@ import url from 'url'
 
 const Ciudadania: NextPage = () => {
   const router = useRouter()
-  const { Alerta } = useAlerts()
   const { cargarUsuarioManual } = useAuth()
 
   const searchParams = useSearchParams()
@@ -37,15 +35,11 @@ const Ciudadania: NextPage = () => {
       })
       if (respuesta?.url) {
         const error = url.parse(respuesta.url, true)
-
-        Alerta({
-          mensaje: `${error?.query?.mensaje || 'Error en autenticación'}`,
-          variant: 'error',
-        })
-
-        setTimeout(() => {
-          window.location.href = respuesta.url
-        }, 1500)
+        localStorage.setItem(
+          'logoutMensaje',
+          `${error?.query?.mensaje || 'Error en autenticación'}`
+        )
+        window.location.href = respuesta.url
         return null
       }
       imprimir(`Sesión Autorizada`, respuesta)

@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
 import { InterpreteMensajes } from '../../../../common/utils'
-import { Constantes, TipoCorte } from '../../../../config'
+import {
+  Constantes,
+  TipoCorte,
+  TipoPeriodoCierreAsistencia,
+} from '../../../../config'
 
 import {
   Box,
@@ -9,7 +13,6 @@ import {
   DialogContent,
   Divider,
   Grid,
-  ListItemText,
   Stack,
   Typography,
 } from '@mui/material'
@@ -31,7 +34,8 @@ import { LibreriaFechas } from '../../../../common/lib/libreria-fechas'
 import { TablaFechaCortes } from './TablaFechaCortes'
 import CustomDialogActions from '../../../../common/components/ui/CustomDialogActions'
 import { LoadingButton } from '@mui/lab'
-import { Icono } from '../../../../common/components/ui'
+import { AlertDialog, Icono } from '../../../../common/components/ui'
+import dayjs from 'dayjs'
 
 export interface ModalFechaCorteType {
   gestion: number
@@ -39,6 +43,7 @@ export interface ModalFechaCorteType {
   nroGestionesPasadas: Number
   accionCorrecta: () => void
   accionCancelar: () => void
+  tipoPeriodoCierreAsistencia: TipoPeriodoCierreAsistencia
 }
 interface gestionPeriodosFormType {
   periodos: FechaCorteCRUDType[]
@@ -53,6 +58,7 @@ export const VistaModalFechaCorte = ({
   nroGestionesPasadas,
   accionCorrecta,
   accionCancelar,
+  tipoPeriodoCierreAsistencia,
 }: ModalFechaCorteType) => {
   const [loadingModal, setLoadingModal] = useState<boolean>(false)
   const [, setErrorFechaCortesData] = useState<unknown>()
@@ -118,6 +124,7 @@ export const VistaModalFechaCorte = ({
           gestion: gestion,
           mes: periodo.mes + 1,
           estado: periodo.estado,
+          tipoAsignacion: tipoPeriodoCierreAsistencia,
         }
         return creaActualizaPeriodo
       })
@@ -127,7 +134,11 @@ export const VistaModalFechaCorte = ({
           tipoAccion === AccionType.EDIT ? `/${gestion}` : ''
         }`,
         tipo: tipoAccion === AccionType.EDIT ? 'patch' : 'post',
-        body: { periodos: reqFechaCorte, tipo: TipoCorte.ASISTENCIA },
+        body: {
+          periodos: reqFechaCorte,
+          tipo: TipoCorte.ASISTENCIA,
+          tipoAsignacion: tipoPeriodoCierreAsistencia,
+        },
       })
       Alerta({
         mensaje: InterpreteMensajes(respuesta),
@@ -151,6 +162,7 @@ export const VistaModalFechaCorte = ({
         params: {
           limite: LIMITE_NRO_MESES,
           ...(!gestion ? {} : { filtro: gestion }),
+          tipoAsignacion: tipoPeriodoCierreAsistencia,
         },
       })
 
@@ -214,26 +226,41 @@ export const VistaModalFechaCorte = ({
    */
   const armarPeriodosGestion = (fechaInicialSemilla: string) => {
     let auxFechaInicial = LibreriaFechas.convertirADayJs(fechaInicialSemilla)
-    let auxFechaFinal = auxFechaInicial.add(1, 'month').subtract(1, 'day')
+    const esFinDeMes = auxFechaInicial.isSame(
+      auxFechaInicial.clone().endOf('month'),
+      'day'
+    )
+
     const fechas: FechaCorteCRUDType[] = instanciaArray(
       NRO_DE_MESES - Number(watch('mesInicial'))
     ).map((nroMes) => {
       const fechaInicial = auxFechaInicial.toString()
+      let auxFechaFinal
+      if (esFinDeMes) {
+        auxFechaFinal = auxFechaInicial.clone().endOf('month')
+      } else {
+        auxFechaFinal = auxFechaInicial
+          .clone()
+          .add(1, 'month')
+          .subtract(1, 'day')
+      }
+
       const fechaFinal =
         auxFechaFinal.year() > gestion
           ? LibreriaFechas.obtenerUltimaFechaDelAnio(gestion).toString()
           : auxFechaFinal.toString()
-      const mes = {
+
+      const mes: FechaCorteCRUDType = {
         mes: Number(watch('mesInicial')) + nroMes,
         fechaInicial,
         fechaFinal,
-        gestion: gestion,
+        gestion,
         estado: calculaEstado(fechaInicial, fechaFinal),
       }
       auxFechaInicial = auxFechaInicial.add(1, 'month')
-      auxFechaFinal = auxFechaFinal.add(1, 'month')
       return mes
     })
+
     return fechas
   }
 
@@ -297,6 +324,7 @@ export const VistaModalFechaCorte = ({
         tipo: 'patch',
         params: {
           filtro: TipoCorte.ASISTENCIA,
+          tipoAsignacion: tipoPeriodoCierreAsistencia,
         },
       })
       Alerta({
@@ -353,34 +381,40 @@ export const VistaModalFechaCorte = ({
   }, [watch('mesInicial')])
 
   return (
-    <form onSubmit={handleSubmit(guardarActualizarFechaCorte)}>
-      <DialogContent>
-        {verAlertConfirmacion ? (
-          <ListItemText
-            primary={
-              <Typography
-                variant="subtitle2"
-                textAlign={'center'}
-                sx={{ fontWeight: 600, fontSize: 22, mb: 2 }}
-              >
-                Mensaje de Confirmación
-              </Typography>
-            }
-            secondary={
-              <Typography variant="subtitle2" textAlign={'center'}>
-                Esta segúro de guardar las fechas del periodo de cierre de
-                asistencia para la gestión seleccionada?
-              </Typography>
-            }
-          />
-        ) : (
+    <>
+      <AlertDialog
+        isOpen={verAlertConfirmacion}
+        titulo={'Confirmar acción'}
+        texto={
+          '¿Esta segúro de guardar las fechas del periodo de cierre de asistencia para la gestión seleccionada?'
+        }
+      >
+        <Grid width={'100%'} display={'flex'} justifyContent={'space-between'}>
+          <Button
+            variant={'text'}
+            sx={{ boxShadow: 2 }}
+            onClick={cancelarConfirmacion}
+          >
+            Cancelar
+          </Button>
+          <Button
+            variant={'contained'}
+            sx={{ boxShadow: 2 }}
+            onClick={ConfirmarGuardado}
+          >
+            Si, guardar
+          </Button>
+        </Grid>
+      </AlertDialog>
+      <form onSubmit={handleSubmit(guardarActualizarFechaCorte)}>
+        <DialogContent>
           <Stack>
             <Stack direction={'row'} justifyContent={'space-between'}>
               <Stack direction={'row'} gap={1} alignItems={'center'}>
-                <Typography variant="subtitle2" fontWeight={'bold'}>
-                  GESTIÓN:
+                <Typography variant="subtitle2" fontWeight={'600'}>
+                  GESTIÓN
                 </Typography>
-                <Typography variant="subtitle2" fontWeight={'bold'}>
+                <Typography variant="subtitle2" fontWeight={'600'}>
                   {gestion}
                 </Typography>
               </Stack>
@@ -394,14 +428,13 @@ export const VistaModalFechaCorte = ({
                       label=""
                       name="mesInicial"
                       options={listaDeMesesDeAnio}
-                      disabled={nroGestionesPasadas !== 0}
                     />
                   </Box>
                 </Stack>
               )}
               {tipoAccion === AccionType.READ && (
                 <LoadingButton
-                  variant={'outlined'}
+                  variant={'text'}
                   loading={loadingModal}
                   color={'info'}
                   size="small"
@@ -410,7 +443,7 @@ export const VistaModalFechaCorte = ({
                     await verificarPeriodoCierre(gestion)
                   }}
                   loadingPosition="start"
-                  sx={{ textTransform: 'none' }}
+                  sx={{ textTransform: 'none', boxShadow: 2 }}
                 >
                   Actualizar estados
                 </LoadingButton>
@@ -475,8 +508,11 @@ export const VistaModalFechaCorte = ({
                               control={control}
                               name={`periodos.${index}.fechaInicial`}
                               label=""
+                              defaultMes={dayjs(
+                                new Date(gestion, periodo.mes, 1)
+                              )}
                               disabled={
-                                loadingModal || index !== 0
+                                periodo.estado === FechaCorteEstado.FINISHED
                               }
                               minDate={LibreriaFechas.obtenerFechaUnMesAnterior(
                                 periodo.mes + 1,
@@ -495,15 +531,25 @@ export const VistaModalFechaCorte = ({
                                     : false,
                                 validate: () => {
                                   if (
-                                    index !== 0 &&
-                                    LibreriaFechas.esAntesDe(
+                                    (index !== 0 &&
+                                      LibreriaFechas.esAntesDe(
+                                        getValues(
+                                          `periodos.${index}.fechaInicial`
+                                        ),
+                                        getValues(
+                                          `periodos.${index - 1}.fechaFinal`
+                                        )
+                                      )) ||
+                                    LibreriaFechas.formatearYYYYMMDD(
                                       getValues(
                                         `periodos.${index}.fechaInicial`
-                                      ),
-                                      getValues(
-                                        `periodos.${index - 1}.fechaFinal`
                                       )
-                                    )
+                                    ) ===
+                                      LibreriaFechas.formatearYYYYMMDD(
+                                        getValues(
+                                          `periodos.${index - 1}.fechaFinal`
+                                        )
+                                      )
                                   ) {
                                     return 'La fecha inical debe ser después de la fecha final del mes anterior'
                                   }
@@ -555,6 +601,9 @@ export const VistaModalFechaCorte = ({
                               control={control}
                               name={`periodos.${index}.fechaFinal`}
                               label=""
+                              defaultMes={dayjs(
+                                new Date(gestion, periodo.mes, 1)
+                              )}
                               onChange={(value) => {
                                 if (
                                   !LibreriaFechas.convertirADayJs(
@@ -582,7 +631,9 @@ export const VistaModalFechaCorte = ({
                                 periodo.mes + 1,
                                 gestion
                               )}
-                              disabled={loadingModal}
+                              disabled={
+                                periodo.estado === FechaCorteEstado.FINISHED
+                              }
                               rules={{
                                 required:
                                   (tipoAccion === AccionType.CREATE &&
@@ -645,34 +696,33 @@ export const VistaModalFechaCorte = ({
               <TablaFechaCortes fechaCortesData={periodos} />
             )}
           </Stack>
-        )}
-        <Box height={'10px'} />
-        <ProgresoLineal mostrar={loadingModal} />
-        <Box height={'5px'} />
-      </DialogContent>
-      <CustomDialogActions>
-        <Button
-          variant={'outlined'}
-          disabled={loadingModal}
-          onClick={verAlertConfirmacion ? cancelarConfirmacion : accionCancelar}
-        >
-          {verAlertConfirmacion
-            ? tipoAccion === AccionType.READ
-              ? 'Cerrar'
-              : 'Cancelar'
-            : tipoAccion === AccionType.EDIT || tipoAccion === AccionType.CREATE ?  'Cancelar' : 'Cerrar'}
-        </Button>
-        {tipoAccion !== AccionType.READ && (
+          <Box height={'10px'} />
+          <ProgresoLineal mostrar={loadingModal} />
+          <Box height={'5px'} />
+        </DialogContent>
+        <CustomDialogActions>
           <Button
-            variant={'contained'}
+            variant={'text'}
+            sx={{ boxShadow: 2 }}
             disabled={loadingModal}
-            type={verAlertConfirmacion ? 'button' : 'submit'}
-            onClick={verAlertConfirmacion ? ConfirmarGuardado : undefined}
+            onClick={accionCancelar}
           >
-            {verAlertConfirmacion ? 'Confirmar' : 'Guardar'}
+            {tipoAccion === AccionType.EDIT || tipoAccion === AccionType.CREATE
+              ? 'Cancelar'
+              : 'Cerrar'}
           </Button>
-        )}
-      </CustomDialogActions>
-    </form>
+          {tipoAccion !== AccionType.READ && (
+            <Button
+              variant={'contained'}
+              sx={{ boxShadow: 2 }}
+              disabled={loadingModal}
+              type={'submit'}
+            >
+              Guardar
+            </Button>
+          )}
+        </CustomDialogActions>
+      </form>
+    </>
   )
 }

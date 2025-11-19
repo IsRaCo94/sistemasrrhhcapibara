@@ -1,25 +1,11 @@
 import type { NextPage } from 'next'
-import {
-  Avatar,
-  Button,
-  // DialogActions,
-  Grid,
-  Typography,
-  useMediaQuery,
-  useTheme,
-} from '@mui/material'
+import { Box, Button, Card, Grid, Typography } from '@mui/material'
 import { useAuth } from '../../context/auth'
 import { LayoutUser } from '../../common/components/layouts'
 import { ReactNode, useEffect, useState } from 'react'
-import { CasbinTypes, ColumnaType } from '../../common/types'
-import {
-  AlertDialog,
-  CustomDataGrid,
-  CustomDialog,
-  Icono,
-  IconoTooltip,
-} from '../../common/components/ui'
-import { InterpreteMensajes, delay, siteName } from '../../common/utils'
+import { CasbinTypes } from '../../common/types'
+import { AlertDialog, CustomDialog } from '../../common/components/ui'
+import { InterpreteMensajes, delay, versionNumber } from '../../common/utils'
 import { Constantes } from '../../config'
 import { useRouter } from 'next/router'
 import { useAlerts, useSession } from '../../common/hooks'
@@ -27,11 +13,14 @@ import { imprimir } from '../../common/utils/imprimir'
 import { EntidadCRUDType } from '../../modules/admin/entidades/types/entidadesCRUDTypes'
 import { Programa } from '../../modules/admin/entidades/ui/programa/Programa'
 import { convertBase64ToBlob } from '@/common/utils/images'
+import BannerEntidad from '@/modules/admin/entidades/ui/dashborad/BannerEntidad'
+import InfoItem from '@/modules/admin/entidades/ui/dashborad/InfoPanel'
+import { formatoFecha } from '@/common/utils/fechas'
+import InfoChip from '@/modules/admin/entidades/ui/dashborad/InfoChip'
 
 const Entidades: NextPage = () => {
-  const [entidadesData, setEntidadesData] = useState<EntidadCRUDType[]>([])
+  const [entidadData, setEntidadData] = useState<EntidadCRUDType | null>(null)
   useState<Partial<EntidadCRUDType>>()
-  const [loading, setLoading] = useState<boolean>(true)
   const [codigoEntidad, setCodigoEntidad] = useState<string | null>(null)
   const [verNrosPrograma, setVerNumerosPrograma] = useState<boolean>(false)
   const { Alerta } = useAlerts()
@@ -54,25 +43,7 @@ const Entidades: NextPage = () => {
     delete: false,
   })
 
-  const theme = useTheme()
-  const xs = useMediaQuery(theme.breakpoints.only('xs'))
-  const sm = useMediaQuery(theme.breakpoints.only('sm'))
   const router = useRouter()
-
-  const columnas: Array<ColumnaType> = [
-    { campo: 'logo', nombre: 'Logo' },
-    { campo: 'nombre', nombre: 'Nombre' },
-    { campo: 'sigla', nombre: 'Sigla' },
-    { campo: 'codigoEntidad', nombre: 'Código Entidad' },
-    { campo: 'direccion', nombre: 'Dirección' },
-    { campo: 'nit', nombre: 'NIT' },
-    { campo: 'telefono', nombre: 'Telefono' },
-    { campo: 'correoElectronico', nombre: 'Correo Electrónico' },
-    { campo: 'fuente', nombre: 'Fuente' },
-    { campo: 'codigoFuente', nombre: 'Código Fuente' },
-    { campo: 'organismo', nombre: 'Organismo' },
-    { campo: 'codigoOrganismo', nombre: 'Código Organismo' },
-  ]
 
   const cancelarMostrarAlertaSincronizar = () => {
     setMostrarAlertaSincronizar(false)
@@ -84,130 +55,31 @@ const Entidades: NextPage = () => {
     await delay(500)
   }
 
-  const contenidoDataGrid: Array<Array<ReactNode>> = entidadesData.map(
-    (entidadData, indexEntidad) => [
-      <Grid key={`${entidadData.id}-${indexEntidad}-logo`}>
-        <Avatar
-          sx={{
-            translate: sm || xs ? '0 -0px' : '0px 0px',
-            width: sm || xs ? '200px' : '150px',
-            height: sm || xs ? '200px' : '150px',
-            margin: sm || xs ? 'auto' : '0',
-            fontSize: '3em',
-            bgcolor: theme.palette.primary.main,
-            border: `8px solid ${theme.palette.grey[200]}`,
-          }}
-          src={
-            entidadData.logoBase64
-              ? URL.createObjectURL(
-                  convertBase64ToBlob(entidadData?.logoBase64)
-                )
-              : ''
-          }
-        >
-          <Icono
-            fontSize="large"
-            sx={{
-              color: theme.palette.getContrastText(theme.palette.primary.main),
-            }}
-          >
-            apartment
-          </Icono>
-        </Avatar>
-      </Grid>,
-      <Typography
-        key={`${entidadData.id}-${indexEntidad}-nombre`}
-        variant={'subtitle2'}
-      >
-        {`${entidadData.nombre}`}
-      </Typography>,
-
-      <Typography
-        key={`${entidadData.id}-${indexEntidad}-sigla`}
-        variant={'subtitle2'}
-      >
-        {`${entidadData.sigla}`}
-      </Typography>,
-      <Typography
-        key={`${entidadData.id}-${indexEntidad}-codigoEntidad`}
-        variant={'subtitle2'}
-      >{`${entidadData.codigoEntidad}`}</Typography>,
-
-      <Typography
-        key={`${entidadData.id}-${indexEntidad}-direccion`}
-        variant={'subtitle2'}
-      >
-        {`${entidadData.direccion}`}
-      </Typography>,
-      <Typography
-        key={`${entidadData.id}-${indexEntidad}-nit`}
-        variant={'subtitle2'}
-      >{`${entidadData.nit}`}</Typography>,
-
-      <Typography
-        key={`${entidadData.id}-${indexEntidad}-telefono`}
-        variant={'subtitle2'}
-      >{`${entidadData.telefono}`}</Typography>,
-
-      <Typography
-        key={`${entidadData.id}-${indexEntidad}-correoElectronico`}
-        variant={'subtitle2'}
-      >{`${entidadData.correoElectronico}`}</Typography>,
-
-      <Typography
-        key={`${entidadData.id}-${indexEntidad}-fuente`}
-        variant={'subtitle2'}
-      >{`${entidadData.fuente}`}</Typography>,
-
-      <Typography
-        key={`${entidadData.id}-${indexEntidad}-codigoFuente`}
-        variant={'subtitle2'}
-      >
-        {`${entidadData.codigoFuente}`}
-      </Typography>,
-
-      <Typography
-        key={`${entidadData.id}-${indexEntidad}-organismo`}
-        variant={'subtitle2'}
-      >{`${entidadData.organismo}`}</Typography>,
-
-      <Typography
-        key={`${entidadData.id}-${indexEntidad}-codigoOrganismo`}
-        variant={'subtitle2'}
-      >{`${entidadData.codigoOrganismo}`}</Typography>,
-    ]
-  )
-
-  imprimir('grilla grid', contenidoDataGrid)
-  imprimir('entidadesData grid', entidadesData)
-
   const acciones: Array<ReactNode> = [
     permisos.update && (
-      <IconoTooltip
+      <Button
         id={'NroPrograma'}
-        titulo={'Nro Programa'}
         key={`accionActualizarEntidad`}
-        accion={() => {
-          verProgramas()
-        }}
-        icono={'table_view'}
-        name={'Numeros de Programa'}
-      />
+        variant="text"
+        sx={{ boxShadow: 2, marginY: 1, marginRight: 1 }}
+        onClick={() => verProgramas()}
+      >
+        Ver programas
+      </Button>
     ),
-    <IconoTooltip
+    <Button
       id={'actualizarEntidad'}
-      titulo={'Sincronizar entidad'}
       key={`accionActualizarEntidad`}
-      accion={() => {
-        setMostrarAlertaSincronizar(true)
-      }}
-      icono={'cloud_sync'}
-      name={'Actualizar lista de entidades'}
-    />,
+      variant="contained"
+      sx={{ boxShadow: 2, marginY: 1 }}
+      onClick={() => setMostrarAlertaSincronizar(true)}
+    >
+      Sincronizar entidad
+    </Button>,
   ]
 
   const verProgramas = () => {
-    setCodigoEntidad(entidadesData[0].id)
+    setCodigoEntidad(entidadData!.id)
     setVerNumerosPrograma(true)
   }
   const cerrarProgramas = () => {
@@ -216,25 +88,22 @@ const Entidades: NextPage = () => {
   }
   const obtenerEntidadesPeticion = async () => {
     try {
-      setLoading(true)
-
       const respuesta = await sesionPeticion({
         url: `${Constantes.baseUrl}/entidades`,
       })
-      setEntidadesData(respuesta.datos)
+      setEntidadData(respuesta.datos[0])
       setErrorEntidadesData(null)
     } catch (e) {
       imprimir(`Error al obtener entidades`, e)
       setErrorEntidadesData(e)
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
     } finally {
-      setLoading(false)
+      imprimir(errorEntidadesData)
     }
   }
 
   const sincronizarEntidadPeticion = async () => {
     try {
-      setLoading(true)
       const respuesta = await sesionPeticion({
         url: `${Constantes.baseUrl}/entidades/sincronizar`,
       })
@@ -243,9 +112,57 @@ const Entidades: NextPage = () => {
     } catch (e) {
       Alerta({ mensaje: `${InterpreteMensajes(e)}`, variant: 'error' })
     } finally {
-      setLoading(false)
     }
   }
+
+  const informacionGeneral = [
+    {
+      nombre: 'Código Entidad',
+      valor: entidadData?.codigoEntidad || 'Sin Codigo',
+    },
+    { nombre: 'Sigla', valor: entidadData?.sigla || 'Sin Sigla' },
+    { nombre: 'Nit', valor: entidadData?.nit || 'Sin Nit' },
+    {
+      nombre: 'Código Fuente',
+      valor: entidadData?.codigoFuente || 'Sin Fuente',
+    },
+    { nombre: 'Fuente', valor: entidadData?.fuente || 'Sin Fuente' },
+    { nombre: 'Organismo', valor: entidadData?.organismo || 'Sin Organismo' },
+    {
+      nombre: 'Código Organismo',
+      valor: entidadData?.codigoOrganismo || 'Sin Organismo',
+    },
+    { nombre: 'Dirección', valor: entidadData?.direccion || 'Sin Dirección' },
+  ]
+
+  const sistemaValores = [
+    { nombre: 'Versión de sistema', valor: `v${versionNumber()}` },
+    { nombre: 'Estado del Sistema', valor: 'Sincronizado' },
+    {
+      nombre: 'Fecha de Implementación',
+      valor:
+        formatoFecha(entidadData?.fechaCreacion ?? '', 'DD-MM-YYYY') ||
+        'Sin Configurar',
+    },
+    {
+      nombre: 'Última Modificación',
+      valor:
+        formatoFecha(entidadData?.fechaModificacion ?? '', 'DD-MM-YYYY') ||
+        'Sin Configurar',
+    },
+  ]
+  const contactoValores = [
+    {
+      nombre: 'Teléfono',
+      valor: entidadData?.telefono || 'Sin Telefono',
+      icono: 'phone',
+    },
+    {
+      nombre: 'Correo',
+      valor: entidadData?.correoElectronico || 'Sin Correo',
+      icono: 'email',
+    },
+  ]
 
   async function definirPermisos() {
     setPermisos(await permisoUsuario(router.pathname))
@@ -276,44 +193,121 @@ const Entidades: NextPage = () => {
       >
         <Grid container justifyContent={'space-between'}>
           <Button
-            variant={'outlined'}
+            variant={'text'}
+            sx={{ boxShadow: 2 }}
             onClick={cancelarMostrarAlertaSincronizar}
           >
             Cancelar
           </Button>
           <Button
             variant={'contained'}
+            sx={{ boxShadow: 2 }}
             onClick={async () => await aceptarMostrarAlertaSincronizar()}
           >
             Si, sincronizar
           </Button>
         </Grid>
       </AlertDialog>
-      <LayoutUser>
-        <CustomDialog
-          isOpen={verNrosPrograma}
-          handleClose={cerrarProgramas}
-          title={`Entidades - ${siteName()}`}
-          noTitle
-        >
-          {codigoEntidad && (
-            <Programa
-              codigoEntidad={codigoEntidad}
-              cerrarCarDerecha={cerrarProgramas}
-            />
-          )}
-        </CustomDialog>
-
-        <Grid container direction={'row'} spacing={0}>
-          <CustomDataGrid
-            titulo={'Entidad'}
-            error={!!errorEntidadesData}
-            cargando={loading}
-            acciones={acciones}
-            columnas={columnas}
-            contenidoDataGrid={contenidoDataGrid}
+      <CustomDialog
+        isOpen={verNrosPrograma}
+        handleClose={cerrarProgramas}
+        title={`Programas`}
+        maxWidth="md"
+      >
+        {codigoEntidad && (
+          <Programa
+            codigoEntidad={codigoEntidad}
+            cerrarCarDerecha={cerrarProgramas}
           />
-        </Grid>
+        )}
+      </CustomDialog>
+      <LayoutUser>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+          }}
+        >
+          <BannerEntidad
+            imagen={
+              entidadData && entidadData.logoBase64
+                ? URL.createObjectURL(
+                    convertBase64ToBlob(entidadData?.logoBase64)
+                  )
+                : ''
+            }
+            nombre={entidadData?.nombre || 'Sin Configurar'}
+            sigla={entidadData?.sigla || 'Sin Configurar'}
+            acciones={acciones}
+          />
+          <Grid container spacing={2} marginTop={1} paddingBottom={2}>
+            <Grid item xs={12} sm={12} md={6}>
+              <Card
+                sx={{
+                  boxShadow: 2,
+                  padding: 2,
+                  height: '100%',
+                  borderRadius: '15px',
+                }}
+              >
+                <Grid container padding={3}>
+                  <Grid item xs={12} p={0}>
+                    <Typography fontWeight={600} variant="h6" gutterBottom>
+                      Información General
+                    </Typography>
+                  </Grid>
+                  {informacionGeneral.map((item, index) => (
+                    <InfoItem
+                      key={'item-info' + index}
+                      texto={item.nombre}
+                      valor={item.valor}
+                    />
+                  ))}
+                </Grid>
+              </Card>
+            </Grid>
+            <Grid item xs={12} sm={12} md={6}>
+              <Card
+                sx={{
+                  boxShadow: 2,
+                  padding: 2,
+                  height: '100%',
+                  borderRadius: '15px',
+                }}
+              >
+                <Grid container padding={3}>
+                  <Grid item xs={12}>
+                    <Typography fontWeight={600} variant="h6" gutterBottom>
+                      Detalles de Contacto
+                    </Typography>
+                  </Grid>
+                  {contactoValores.map((item, index) => (
+                    <InfoChip
+                      key={'contact-info' + index}
+                      texto={item.nombre}
+                      icono={item.icono}
+                      valor={item.valor}
+                    />
+                  ))}
+
+                  <Grid item xs={12} mt={2}>
+                    <Typography fontWeight={600} variant="h6" gutterBottom>
+                      Detalles de Sistema
+                    </Typography>
+                  </Grid>
+                  {sistemaValores.map((item, index) => (
+                    <InfoItem
+                      key={'system-info' + index}
+                      texto={item.nombre}
+                      valor={item.valor}
+                    />
+                  ))}
+                </Grid>
+              </Card>
+            </Grid>
+          </Grid>
+        </Box>
       </LayoutUser>
     </>
   )
