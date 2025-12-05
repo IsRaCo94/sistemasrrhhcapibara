@@ -151,11 +151,7 @@ export class AuthenticationController extends BaseController {
       null
 
     req.session.destroy(() => ({}))
-    const issuer = await Issuer.discover(
-      this.configService.get('OIDC_ISSUER') || ''
-    )
-    const urlEndSession = issuer.metadata.end_session_endpoint
-
+    
     res.clearCookie('connect.sid')
     res.clearCookie('jid', jid)
     const idUsuario = req.headers.authorization
@@ -172,23 +168,36 @@ export class AuthenticationController extends BaseController {
       metadata: { usuario: idUsuario },
     })
 
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    const urlResponse = new URL(urlEndSession!)
+    try {
+      const issuer = await Issuer.discover(
+        this.configService.get('OIDC_ISSUER') || ''
+      )
+      const urlEndSession = issuer.metadata.end_session_endpoint
 
-    urlResponse.searchParams.append(
-      'post_logout_redirect_uri',
-      this.configService.get('OIDC_POST_LOGOUT_REDIRECT_URI') ?? ''
-    )
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      const urlResponse = new URL(urlEndSession!)
 
-    if (idToken) {
-      urlResponse.searchParams.append('id_token_hint', idToken)
+      urlResponse.searchParams.append(
+        'post_logout_redirect_uri',
+        this.configService.get('OIDC_POST_LOGOUT_REDIRECT_URI') ?? ''
+      )
+
+      if (idToken) {
+        urlResponse.searchParams.append('id_token_hint', idToken)
+      }
+
+      urlResponse.searchParams.append('mensaje', mensaje)
+
+      return res.status(200).json({
+        url: urlResponse.toString(),
+      })
+    } catch (error) {
+      // Si no hay conexión con ciudadanía digital, simplemente retornar success
+      return res.status(200).json({
+        finalizado: true,
+        mensaje: 'Sesión cerrada correctamente',
+      })
     }
-
-    urlResponse.searchParams.append('mensaje', mensaje)
-
-    return res.status(200).json({
-      url: urlResponse.toString(),
-    })
   }
 
   @UseGuards(JwtAuthGuard, CasbinGuard)

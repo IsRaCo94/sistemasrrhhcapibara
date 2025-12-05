@@ -23,8 +23,8 @@ const SeedDataSource = new DataSource({
     : {}),
   logger: new PrintSQL(),
   logging: true,
-  entities: ['src/**/*.entity.ts'],
-  migrations: ['database/seeds/*.ts'],
+  entities: [__dirname + '/src/**/*.entity{.ts,.js}'],
+  migrations: [__dirname + '/database/seeds/*.ts'],
 })
 
 export default SeedDataSource

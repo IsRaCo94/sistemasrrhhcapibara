@@ -17,6 +17,9 @@ import { AsignacionHorario } from '../../../application/control-asistencia/entit
 @Injectable()
 export class UnidadOrganizacionalRepository {
   constructor(private dataSource: DataSource) {
+    // Comentado temporalmente para permitir que las entidades se carguen primero
+    // TODO: Mover esta lógica a un método de inicialización
+    /*
     dataSource.getMetadata(UnidadOrganizacional).columns.map((x) => {
       if (x.databaseName === 'padreId') {
         x.isVirtual = false
@@ -26,6 +29,23 @@ export class UnidadOrganizacionalRepository {
       }
       return x
     })
+    */
+  }
+
+  private fixMetadata() {
+    try {
+      this.dataSource.getMetadata(UnidadOrganizacional).columns.map((x) => {
+        if (x.databaseName === 'padreId') {
+          x.isVirtual = false
+        }
+        if (x.databaseName === 'mpath') {
+          x.isVirtual = false
+        }
+        return x
+      })
+    } catch (error) {
+      // Ignorar si los metadatos aún no están disponibles
+    }
   }
 
   async listarEspecifico(paginacionQueryDto: PaginacionQueryDto) {

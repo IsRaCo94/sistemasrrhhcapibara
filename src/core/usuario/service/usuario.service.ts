@@ -367,9 +367,10 @@ export class UsuarioService extends BaseService {
     usuarioAuditoria: string
   ) {
     await this.validacionesUsuarioPorCI(usuarioDto)
+    const contrasenaGenerada = TextService.generateShortRandomText()
     const op = async (transaction: EntityManager) => {
       usuarioDto.contrasena = await TextService.encrypt(
-        TextService.generateShortRandomText()
+        contrasenaGenerada
       )
       usuarioDto.estado = Status.ACTIVE
       const usuarioCreado = await this.usuarioRepositorio.crear(
@@ -420,7 +421,7 @@ export class UsuarioService extends BaseService {
         transaction
       )
 
-      return usuarioCreado
+      return { ...usuarioCreado, contrasenaGenerada }
     }
     return await this.usuarioRepositorio.runTransaction(op)
   }
@@ -798,12 +799,12 @@ export class UsuarioService extends BaseService {
       throw new NotFoundException(Messages.INVALID_USER)
     }
 
+    const contrasenaGenerada = TextService.generateShortRandomText()
     const op = async (transaccion: EntityManager) => {
-      const contrasena = TextService.generateShortRandomText()
       await this.usuarioRepositorio.actualizar(
         idUsuario,
         {
-          contrasena: await TextService.encrypt(contrasena),
+          contrasena: await TextService.encrypt(contrasenaGenerada),
         },
         usuarioAuditoria,
         transaccion
@@ -827,7 +828,7 @@ export class UsuarioService extends BaseService {
         await this.enviarCorreoContrasenia(
           datosCorreo,
           usuarioActualizado.nombreUsuario,
-          contrasena
+          contrasenaGenerada
         ).catch((err) => this.logger.error(err))
       }
 
@@ -836,7 +837,7 @@ export class UsuarioService extends BaseService {
 
     const usuarioResult = await this.usuarioRepositorio.runTransaction(op)
 
-    return { id: usuarioResult.id, estado: usuarioResult.estado }
+    return { id: usuarioResult.id, estado: usuarioResult.estado, contrasenaGenerada }
   }
 
   async reenviarCorreoActivacion(idUsuario: string, usuarioAuditoria: string) {

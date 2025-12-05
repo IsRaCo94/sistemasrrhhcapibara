@@ -1,17 +1,17 @@
 export const administradores = [
   {
-    nombreUsuario: '',
-    correoElectronicoInstitucional: '',
+    nombreUsuario: 'admin',
+    correoElectronicoInstitucional: 'bilisrael94@gmail.com',
     idDepartamento: '1',
     persona: {
-      nombres: '',
-      nroDocumento: '',
+      nombres: 'admin',
+      nroDocumento: '123456',
       tipoDocumento: 'CI',
-      primerApellido: '',
-      fechaNacimiento: '', // YYYY-MM-DD
-      segundoApellido: '',
-      correoElectronicoPersonal: '',
-      telefono: '',
+      primerApellido: 'admin',
+      fechaNacimiento: '1994-02-27', // YYYY-MM-DD
+      segundoApellido: 'admin2',
+      correoElectronicoPersonal: 'bilisrael94@gmail.com',
+      telefono: '123456',
       genero: 'M', // M o F
     },
   },

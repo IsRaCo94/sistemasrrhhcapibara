@@ -23,11 +23,13 @@ import { RolRepository } from '../authorization/repository/rol.repository'
 import { Persona } from '../usuario/entity/persona.entity'
 import { Usuario } from '../usuario/entity/usuario.entity'
 import { RefreshTokens } from './entity/refreshTokens.entity'
+import { TokensProcesados } from './entity/tokens-procesados.entity'
 import { UsuarioRol } from '../authorization/entity/usuario-rol.entity'
 import { Rol } from '../authorization/entity/rol.entity'
 import { Provider } from '@nestjs/common/interfaces/modules/provider.interface'
 import { TokensProcesadosRepository } from './repository/tokensProcesados.repository'
 import { CryptoService } from './service/cifrarToken.service'
+import { Session } from './entity/session.entity'
 
 const OidcStrategyFactory: Provider = {
   provide: 'OidcStrategy',
@@ -60,8 +62,10 @@ const OidcStrategyFactory: Provider = {
       Persona,
       Usuario,
       RefreshTokens,
+      TokensProcesados,
       UsuarioRol,
       Rol,
+      Session,
     ]),
     MensajeriaModule,
   ],

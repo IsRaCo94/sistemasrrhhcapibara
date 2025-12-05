@@ -31,7 +31,6 @@ import {
   FECHA_INICIO_COMPARACION_HASH_MARCACION,
   TOLERANCIA_SOLICITUD,
   TOLERANCIA_SALIDA_SOLICITUD,
-  TipoPuestoRecorte,
 } from '../../../common/constants'
 import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity'
 import { Asistencia } from '../entity/asistencia.entity'
@@ -427,14 +426,14 @@ export class AsistenciaService extends BaseService {
     const fechaCorteItem =
       await this.fechaCorteService.obtenerFechaCorteSinReporte(
         fechaActualYYYYMMDD,
-        TipoPuestoRecorte.ITEM,
+        TiposAsignacionPuesto.ITEM,
         transaction
       )
 
     const fechaCorteConsultoria =
       await this.fechaCorteService.obtenerFechaCorteSinReporte(
         fechaActualYYYYMMDD,
-        TipoPuestoRecorte.CONSULTORIA,
+        TiposAsignacionPuesto.CONSULTORIA,
         transaction
       )
     if (!fechaCorteItem || !fechaCorteConsultoria) {

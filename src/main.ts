@@ -33,7 +33,7 @@ export const SessionAppDataSource = new DataSource({
   username: process.env.DB_USERNAME,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_DATABASE,
-  schema: process.env.DB_SCHEMA,
+  schema: process.env.DB_SCHEMA_USUARIOS,
   synchronize: false,
   ...(process.env.DB_USE_SSL === 'true'
     ? {
@@ -42,7 +42,7 @@ export const SessionAppDataSource = new DataSource({
         },
       }
     : {}),
-  entities: [__dirname + '/../src/**/*.entity{.ts,.js}'],
+  entities: [Session],
 })
 
 const logger = LoggerService.getInstance()

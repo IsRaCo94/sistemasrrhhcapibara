@@ -13,7 +13,7 @@ const AppDataSource = new DataSource({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_DATABASE,
   schema: process.env.DB_SCHEMA,
-  synchronize: false,
+  synchronize: true,
   ...(process.env.DB_USE_SSL === 'true'
     ? {
         ssl: {
@@ -23,7 +23,7 @@ const AppDataSource = new DataSource({
     : {}),
   logger: new PrintSQL(),
   logging: true,
-  entities: ['src/**/*.entity.ts'],
+  entities: [__dirname + '/src/**/*.entity{.ts,.js}'],
   migrations: ['database/migrations/*.ts'],
 })
 

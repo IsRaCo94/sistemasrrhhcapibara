@@ -73,6 +73,7 @@ import { AsignacionPuestoEventualRepository } from '../estructura-organizacional
 import { AsignacionPuestoRepository } from '../estructura-organizacional/repository/asignacion-puesto.repository'
 import { SaldoRepository } from '../solicitud-salida/repository/saldo.repository'
 import { SincronizacionRepository } from './repository/sincronizacion.repository'
+import { Sincronizacion } from './entity/sincronizacion.entity'
 
 @Module({
   imports: [
@@ -85,6 +86,7 @@ import { SincronizacionRepository } from './repository/sincronizacion.repository
       Feriados,
       Asistencia,
       FechaCorte,
+      Sincronizacion,
     ]),
     BiometricoAgeticModule,
     ZKTecoModule,
