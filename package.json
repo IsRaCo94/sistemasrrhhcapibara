@@ -10,7 +10,7 @@
     "start": "next start -p 8080",
     "lint": "next lint",
     "post-update": "echo \"codesandbox preview only, need an update\" && yarn upgrade --latest",
-    "preinstall": "mkdir -p node_modules; touch ./node_modules/.metadata_never_index",
+    "preinstall": "if not exist node_modules mkdir node_modules && type nul > node_modules\\.metadata_never_index",
     "release": "standard-version",
     "prepare": "husky install",
     "storybook": "storybook dev -p 6006",
