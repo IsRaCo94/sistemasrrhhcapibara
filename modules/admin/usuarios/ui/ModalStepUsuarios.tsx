@@ -176,10 +176,20 @@ export const VistaModalStepUsuario = ({
         tipo: !!usuarioId ? 'patch' : 'post',
         body: datos,
       })
-      Alerta({
-        mensaje: InterpreteMensajes(respuesta),
-        variant: 'success',
-      })
+      
+      // Mostrar contraseña generada si existe
+      if (respuesta?.datos?.contrasenaGenerada) {
+        Alerta({
+          mensaje: `${InterpreteMensajes(respuesta)}\n\n🔑 Contraseña temporal: ${respuesta.datos.contrasenaGenerada}\n\n⚠️ IMPORTANTE: Copia esta contraseña y comunícala al usuario. No se volverá a mostrar.`,
+          variant: 'success',
+        })
+      } else {
+        Alerta({
+          mensaje: InterpreteMensajes(respuesta),
+          variant: 'success',
+        })
+      }
+      
       accionCorrecta()
     } catch (e: any) {
       const traducirMensajes = {

@@ -13,6 +13,7 @@ export const Constantes = {
     process.env.NEXT_PUBLIC_CIUDADANIA_RECUPERAR_CONTRASENA,
   configuracionAplicacion: process.env.NEXT_PUBLIC_CONFIGURACION_APLICACION,
   timeOut: Number(process.env.NEXT_PUBLIC_TIMEOUT || 30000),
+  uiDelay: Number(process.env.NEXT_PUBLIC_UI_DELAY || 500),
   seleccionTodos: 'SELECCIONAR_TODOS',
   cantidadPeriodos: 'CANTIDAD_PERIODOS_HORARIO',
   atraso: 'ATRASO',

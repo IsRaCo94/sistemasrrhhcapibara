@@ -742,10 +742,20 @@ const Personal: NextPage = () => {
         tipo: 'patch',
       })
       imprimir(`respuesta restablecer usuario: ${respuesta}`)
-      Alerta({
-        mensaje: InterpreteMensajes(respuesta),
-        variant: 'success',
-      })
+      
+      // Mostrar contraseña generada si existe
+      if (respuesta?.datos?.contrasenaGenerada) {
+        Alerta({
+          mensaje: `${InterpreteMensajes(respuesta)}\n\n🔑 Contraseña temporal: ${respuesta.datos.contrasenaGenerada}\n\n⚠️ IMPORTANTE: Copia esta contraseña y comunícala al usuario. No se volverá a mostrar.`,
+          variant: 'success',
+        })
+      } else {
+        Alerta({
+          mensaje: InterpreteMensajes(respuesta),
+          variant: 'success',
+        })
+      }
+      
       await obtenerUsuariosPeticion()
     } catch (e) {
       imprimir(`Error al restablecer usuario`, e)
